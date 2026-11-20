@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function BrandIdentityPage() {
   return (
-    <main className="mx-auto w-full max-w-[1920px] overflow-x-hidden bg-cream">
+    <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
       <Navbar active="Services" />
       <InnerHero
         title="Build a Brand That People Recognize and Trust."

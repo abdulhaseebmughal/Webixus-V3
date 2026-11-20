@@ -75,24 +75,25 @@ const TILES: Tile[] = [
 export default function Work() {
   return (
     <section className="relative w-full rounded-t-[100px] bg-white px-6 py-16 shadow-[0px_1px_75px_rgba(0,0,0,0.05)] lg:h-[2330px] lg:overflow-hidden lg:p-0">
-      <span className="flex h-16 w-[225px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)] lg:absolute lg:left-[100px] lg:top-[180px]">
+      <span data-reveal className="flex h-16 w-[225px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)] lg:absolute lg:left-[100px] lg:top-[180px]">
         Proven Results
       </span>
 
-      <h2 className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[100px] lg:top-[288px] lg:mt-0 lg:whitespace-nowrap">
+      <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[100px] lg:top-[288px] lg:mt-0 lg:whitespace-nowrap">
         How We&apos;ve Helped Clients Thrive
       </h2>
-      <p className="mt-4 text-[20px] leading-[30px] tracking-[-0.006em] lg:absolute lg:left-[100px] lg:top-[370px] lg:mt-0 lg:w-[819px] lg:text-[28px] lg:leading-[36px]">
-        Feedback from clients who have worked with Webixus, sharing their experiences with project
-        delivery, communication and final results.
+      <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] tracking-[-0.006em] lg:absolute lg:left-[100px] lg:top-[370px] lg:mt-0 lg:w-[819px] lg:text-[28px] lg:leading-[36px]">
+        A selection of projects where strategy, design and technology came together to deliver
+        real, measurable results for the businesses we work with.
       </p>
 
-      <div className="mt-12 flex flex-col gap-8 lg:mt-0 lg:block">
+      <div className="mt-12 grid gap-6 md:grid-cols-2 lg:mt-0 lg:block">
         {TILES.map((t, i) => (
           <a
             key={i}
             href="/portfolio"
-            className="group relative block h-[480px] w-full overflow-hidden rounded-[5px] lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:h-[var(--h)] lg:w-[885px]"
+            data-reveal
+            className="group relative block h-[480px] md:h-[400px] md:odd:last:col-span-2 w-full overflow-hidden rounded-[5px] lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:h-[var(--h)] lg:w-[885px]"
             style={{ ["--l" as string]: `${t.left}px`, ["--t" as string]: `${t.top}px`, ["--h" as string]: `${t.h}px` }}
           >
             <Image
@@ -100,12 +101,12 @@ export default function Work() {
               alt=""
               fill
               sizes="885px"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
-            <h3 className="absolute left-[30px] top-[28px] font-[Arial,Helvetica,sans-serif] text-[clamp(22px,1.6vw,31px)] leading-[38.6px] tracking-[-0.512px] text-white underline decoration-[3px]">
+            <h3 className="absolute left-[30px] top-[28px] font-[Arial,Helvetica,sans-serif] text-[clamp(22px,1.6vw,31px)] lg:text-[30.72px] leading-[38.6px] tracking-[-0.512px] text-white underline decoration-[3px]">
               {t.title}
             </h3>
-            <span className="absolute right-[30px] top-[30px] flex size-[38px] items-center justify-center rounded-[38px] bg-white">
+            <span className="absolute right-[30px] top-[30px] flex size-[38px] items-center justify-center rounded-[38px] bg-white transition-transform duration-300 group-hover:rotate-45">
               <Image src="/assets/work/arrow-up-right.svg" alt="" width={24} height={24} unoptimized />
             </span>
             {t.tags.map((tag) => (

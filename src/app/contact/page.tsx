@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto w-full max-w-[1920px] overflow-x-hidden bg-cream">
+    <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
       <Navbar active="Contact" />
       <InnerHero
         title="Your Next Big Move Starts Here."

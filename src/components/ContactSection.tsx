@@ -1,4 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
+import { ScrollText } from "@/components/ScrollWords";
+
+// Inquiries are sent by opening the visitor's email app addressed here.
+const INBOX = "abdulhaseebmughal2006@gmail.com";
 
 const PILL =
   "flex h-16 w-[217px] items-center justify-center rounded-[40px] border border-[#161a18] bg-white text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]";
@@ -18,7 +25,7 @@ const OPTIONS = [
 const CARDS = [
   {
     label: "Email us",
-    value: "hello@optivio.com",
+    value: "Haseeb@webixus.com",
     note: "We reply to every message within one business day.",
     top: 341,
     h: 200,
@@ -43,18 +50,36 @@ const CARDS = [
 ];
 
 export default function ContactSection() {
+  const [sent, setSent] = useState(false);
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    const get = (k: string) => String(d.get(k) || "").trim();
+    const subject = `New project inquiry from ${get("name")}`;
+    const body = [
+      `Name: ${get("name")}`,
+      `Email: ${get("email")}`,
+      `Website: ${get("website") || "-"}`,
+      `Company: ${get("company") || "-"}`,
+      `Needs help with: ${get("topic")}`,
+      `Monthly digest: ${d.get("digest") ? "Yes" : "No"}`,
+      "",
+      get("message"),
+    ].join("\n");
+    window.location.href = `mailto:${INBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSent(true);
+  };
+
   return (
     <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[1635px] lg:p-0">
-      <span className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px]`}>A project in mind</span>
-      <p className="mt-10 text-[clamp(24px,2.3vw,44px)] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[701px] lg:top-[151px] lg:mt-0 lg:w-[1019px]">
-        We&apos;re here to help with your next project, partnership, or just a friendly conversation.
-      </p>
+      <span data-reveal className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px]`}>A project in mind</span>
+      <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[701px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="We're here to help with your next project, partnership, or just a friendly conversation." />
 
       <form
         className="relative mt-12 overflow-hidden rounded-[20px] bg-[#f2f2f2] p-6 lg:absolute lg:left-[200px] lg:top-[341px] lg:mt-0 lg:h-[1143px] lg:w-[1020px] lg:p-0"
-        action="mailto:abdulhaseebmughal2006@gmail.com"
-        method="post"
-        encType="text/plain"
+        onSubmit={onSubmit}
+        data-reveal
       >
         <h2 className="text-[37.7px] leading-[45px] text-black lg:absolute lg:left-[56.56px] lg:top-[56px]">
           Get In Touch
@@ -115,16 +140,26 @@ export default function ContactSection() {
         </label>
         <button
           type="submit"
-          className="mt-6 flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black lg:absolute lg:left-[53px] lg:top-[1060px] lg:mt-0"
+          className="btn-hover mt-6 flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black lg:absolute lg:left-[53px] lg:top-[1060px] lg:mt-0"
         >
-          Find Your System
+          Send Message
         </button>
+        {sent && (
+          <p
+            role="status"
+            className="mt-3 text-[16px] leading-6 text-black/60 lg:absolute lg:left-[278px] lg:top-[1071px] lg:mt-0"
+          >
+            Your email app has opened with your message ready to send.
+          </p>
+        )}
       </form>
 
       <div className="mt-8 flex flex-col gap-6 lg:mt-0 lg:block">
-        {CARDS.map((c) => (
+        {CARDS.map((c, i) => (
           <div
             key={c.label}
+            data-reveal
+            data-reveal-delay={i * 120}
             className={`rounded-[28px] px-[37px] py-8 lg:absolute lg:left-[1249px] lg:top-[var(--t)] lg:h-[var(--h)] lg:w-[471px] lg:py-0 ${c.cls}`}
             style={{ ["--t" as string]: `${c.top}px`, ["--h" as string]: `${c.h}px` }}
           >
@@ -137,7 +172,7 @@ export default function ContactSection() {
             </p>
           </div>
         ))}
-        <div className="relative h-[330px] w-full overflow-hidden rounded-[28px] lg:absolute lg:left-[1249px] lg:top-[1036px] lg:w-[471px]">
+        <div data-reveal className="relative h-[330px] w-full overflow-hidden rounded-[28px] lg:absolute lg:left-[1249px] lg:top-[1036px] lg:w-[471px]">
           <Image src="/assets/contact/team.png" alt="" fill sizes="471px" className="object-cover" />
         </div>
       </div>

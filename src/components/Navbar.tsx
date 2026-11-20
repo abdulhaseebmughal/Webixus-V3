@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import ServicesMenu from "@/components/ServicesMenu";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // Logo letter shapes, positioned inside a 144x100 box (px values derived from the Figma frame).
 const LOGO_PARTS = [
@@ -24,23 +25,62 @@ const LINKS = [
   { label: "About", href: "/about" },
   { label: "Services", href: "/services", menu: true },
   { label: "Portfolio", href: "/portfolio", menu: true },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Offers", href: "/offers" },
   { label: "Blog", href: "/blog" },
   { label: "Resources", href: "/resources" },
 ];
 
 export default function Navbar({ active = "Home" }: { active?: string }) {
   const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const pathname = usePathname();
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setMobileOpen(false);
+        setLangOpen(false);
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Hide the bar while scrolling down, bring it back when scrolling up.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setHidden(y > last && y > 200);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Close menus after navigating.
+  useEffect(() => {
+    setOpen(false);
+    setMobileOpen(false);
+    setLangOpen(false);
+  }, [pathname]);
+
+  const anyOpen = open || mobileOpen || langOpen;
+
   return (
     <header
-      onMouseLeave={() => setOpen(false)}
-      className="relative z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 lg:px-[100px]">
+      onMouseLeave={() => {
+        setOpen(false);
+        setLangOpen(false);
+      }}
+      className={`sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 transition-transform duration-300 ease-out lg:px-[100px] ${
+        hidden && !anyOpen ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       {/* Logo */}
       <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[144px] shrink-0">
         {LOGO_PARTS.map((p) => (
@@ -51,6 +91,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             width={Math.round(p.w * 100) / 100}
             height={Math.round(p.h * 100) / 100}
             unoptimized
+            priority
             className="absolute max-w-none"
             style={{ left: p.l, top: p.t, width: p.w, height: p.h }}
           />
@@ -66,7 +107,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             onMouseEnter={() => setOpen(l.label === "Services")}
             onFocus={() => setOpen(l.label === "Services")}
             aria-expanded={l.label === "Services" ? open : undefined}
-            className={`relative flex items-center gap-[6px] text-[16px] uppercase leading-[21px] tracking-[0.17px] ${
+            className={`relative flex items-center gap-[6px] text-[16px] uppercase leading-[21px] tracking-[0.17px] transition-opacity duration-200 hover:opacity-60 ${
               l.label === active ? "font-semibold" : "font-normal"
             }`}
           >
@@ -96,9 +137,13 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
       </nav>
 
       <div className="flex items-center gap-5">
+        <div className="relative hidden sm:block">
         <button
           type="button"
-          className="relative hidden h-[46px] w-[143px] rounded-[80px] border border-black/20 text-[16px] font-semibold capitalize tracking-[0.16px] sm:block"
+          aria-haspopup="listbox"
+          aria-expanded={langOpen}
+          onClick={() => setLangOpen((v) => !v)}
+          className="relative block h-[46px] w-[143px] rounded-[80px] border border-black/20 text-[16px] font-semibold capitalize tracking-[0.16px] transition-colors duration-200 hover:border-black/40"
         >
           <span className="absolute left-[12.5px] top-[13.5px] h-5 w-5">
             {FLAG_PARTS.map((f) => (
@@ -120,17 +165,87 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             width={12}
             height={7}
             unoptimized
-            className="absolute left-[108px] top-5"
+            className={`absolute left-[108px] top-5 transition-transform duration-200 ${langOpen ? "rotate-180" : ""}`}
           />
         </button>
+        {langOpen && (
+          <ul
+            role="listbox"
+            aria-label="Language"
+            className="menu-in absolute right-0 top-[56px] w-[180px] overflow-hidden rounded-[16px] border border-black/10 bg-white py-2 text-[16px] shadow-[0_12px_30px_rgba(0,0,0,0.08)]"
+          >
+            <li role="option" aria-selected="true">
+              <button
+                type="button"
+                onClick={() => setLangOpen(false)}
+                className="flex w-full items-center justify-between px-5 py-2 text-left font-semibold"
+              >
+                English
+                <span aria-hidden>✓</span>
+              </button>
+            </li>
+          </ul>
+        )}
+        </div>
         <Link
           href="/contact"
-          className="flex h-[46px] w-[180px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px]"
+          className="btn-hover hidden h-[46px] w-[180px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] sm:flex"
         >
           Get In Touch
         </Link>
+
+        {/* Mobile menu toggle */}
+        <button
+          type="button"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((v) => !v)}
+          className="relative flex size-[46px] items-center justify-center rounded-full border border-black/20 lg:hidden"
+        >
+          <span
+            className={`absolute h-[2px] w-[18px] bg-black transition-transform duration-300 ${
+              mobileOpen ? "rotate-45" : "-translate-y-[5px]"
+            }`}
+          />
+          <span
+            className={`absolute h-[2px] w-[18px] bg-black transition-transform duration-300 ${
+              mobileOpen ? "-rotate-45" : "translate-y-[5px]"
+            }`}
+          />
+        </button>
       </div>
+
       {open && <ServicesMenu onNavigate={() => setOpen(false)} />}
+
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile"
+          className="menu-in absolute left-0 right-0 top-[100px] z-40 max-h-[calc(100vh-100px)] overflow-y-auto border-b border-black/20 bg-cream px-6 pb-8 pt-4 lg:hidden"
+        >
+          <ul>
+            {LINKS.map((l) => (
+              <li key={l.label} className="border-b border-black/10">
+                <Link
+                  href={l.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`block py-4 text-[18px] uppercase tracking-[0.17px] ${
+                    l.label === active ? "font-semibold" : "font-normal"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/contact"
+            onClick={() => setMobileOpen(false)}
+            className="mt-6 flex h-[46px] w-full items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px]"
+          >
+            Get In Touch
+          </Link>
+        </nav>
+      )}
     </header>
   );
 }

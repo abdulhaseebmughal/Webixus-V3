@@ -68,22 +68,24 @@ export default function Packages() {
       id="packages"
       className="relative w-full px-6 py-16 lg:h-[1170px] lg:p-0"
     >
-      <span className="flex h-16 w-[214px] items-center justify-center rounded-[40px] border border-black text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px]">
+      <span data-reveal className="flex h-16 w-[214px] items-center justify-center rounded-[40px] border border-black text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px]">
         Our Packages
       </span>
-      <h2 className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[722px] lg:top-[168px] lg:mt-0 lg:w-[956px]">
+      <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[722px] lg:top-[168px] lg:mt-0 lg:w-[956px]">
         The Right System for Your Next Stage.
       </h2>
-      <p className="mt-4 text-[20px] leading-[1.5] tracking-[-0.03em] opacity-50 lg:absolute lg:left-[722px] lg:top-[250px] lg:mt-0 lg:w-[996px] lg:text-[24px] lg:leading-[36px] lg:tracking-[-0.08em]">
+      <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[1.5] tracking-[-0.03em] opacity-50 lg:absolute lg:left-[722px] lg:top-[250px] lg:mt-0 lg:w-[996px] lg:text-[24px] lg:leading-[36px] lg:tracking-[-0.08em]">
         Whether you&apos;re building your online presence, establishing credibility, or
         strengthening your market position, choose a system designed around your business goals.
       </p>
 
       <div className="mt-14 flex flex-col items-center gap-14 lg:mt-0 lg:block">
-        {PLANS.map((p) => (
+        {PLANS.map((p, i) => (
           <article
             key={p.name}
-            className={`relative h-[600px] w-[486px] max-w-full rounded-[16px] bg-[#f8f8f8] text-[#2a2b2f] lg:absolute lg:top-[420px] ${p.left}`}
+            data-reveal
+            data-reveal-delay={i * 120}
+            className={`lift relative h-[600px] w-[486px] max-w-full rounded-[16px] bg-[#f8f8f8] text-[#2a2b2f] lg:absolute lg:top-[420px] ${p.left}`}
           >
             <span className="absolute right-[20px] top-[-12px] flex h-[26px] w-[155px] items-center justify-center rounded-[50px] bg-[#8bc43d] text-[12px] font-medium leading-[18px] tracking-[-0.05em] text-black">
               {p.tag}
@@ -104,7 +106,7 @@ export default function Packages() {
             </p>
             <a
               href="/contact"
-              className="absolute left-[32px] right-[32px] top-[240px] flex h-[44px] items-center justify-center rounded-[50px] bg-[#8bc43d] text-[16px] leading-6 tracking-[-0.05em] text-black backdrop-blur-[6px]"
+              className="btn-hover absolute left-[32px] right-[32px] top-[240px] flex h-[44px] items-center justify-center rounded-[50px] bg-[#8bc43d] text-[16px] leading-6 tracking-[-0.05em] text-black backdrop-blur-[6px]"
             >
               Discuss This Package
             </a>

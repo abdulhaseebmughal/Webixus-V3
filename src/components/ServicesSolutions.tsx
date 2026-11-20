@@ -101,10 +101,10 @@ export default function ServicesSolutions() {
       id="solutions"
       className="relative z-10 -mt-[111px] w-full rounded-t-[50px] bg-black px-6 pb-40 pt-[160px] lg:h-[1402px] lg:p-0"
     >
-      <span className="flex h-16 w-[250px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[200px] lg:top-[151px]">
+      <span data-reveal className="flex h-16 w-[250px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[200px] lg:top-[151px]">
         Webixus Solutions
       </span>
-      <h2 className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] text-white lg:absolute lg:left-[893px] lg:top-[213px] lg:mt-0 lg:w-[843px]">
+      <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] text-white lg:absolute lg:left-[893px] lg:top-[213px] lg:mt-0 lg:w-[843px]">
         Digital solutions designed to help businesses{" "}
         <span className="text-[#cbcbcb]">turn online traffic into qualified leads, customers</span>
       </h2>
@@ -113,7 +113,9 @@ export default function ServicesSolutions() {
         {SERVICES.map((s) => (
           <article
             key={s.title}
-            className="relative h-[359px] overflow-hidden rounded-[20px] bg-[#fbfef3] mx-auto w-[486px] max-w-full lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:mx-0"
+            data-reveal
+            data-reveal-delay={s.col * 120}
+            className="lift group relative h-[359px] overflow-hidden rounded-[20px] bg-[#fbfef3] mx-auto w-[486px] max-w-full lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:mx-0"
             style={{
               ["--l" as string]: `${COL_LEFT[s.col]}px`,
               ["--t" as string]: `${ROW_TOP[s.row]}px`,
@@ -125,7 +127,7 @@ export default function ServicesSolutions() {
               width={43}
               height={43}
               unoptimized
-              className="absolute right-[30px] top-[30px] max-w-none"
+              className="absolute right-[30px] top-[30px] max-w-none transition-transform duration-500 ease-out group-hover:rotate-90"
             />
             <h3
               className="absolute left-[30.78px] right-[110px] -translate-y-1/2 font-display text-[36px] leading-[50px] tracking-[-0.012em] text-black"

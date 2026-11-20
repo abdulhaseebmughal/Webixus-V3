@@ -79,40 +79,45 @@ const SERVICES: Service[] = [
 export default function Services() {
   return (
     <section className="relative w-full rounded-[50px] bg-black px-6 py-16 lg:h-[1316px] lg:p-0">
-      <span className="flex h-16 w-[250px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[200px] lg:top-[151px]">
+      <span data-reveal className="flex h-16 w-[250px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[200px] lg:top-[151px]">
         Webixus Solutions
       </span>
 
-      <h2 className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] text-white lg:absolute lg:left-[893px] lg:top-[151px] lg:mt-0 lg:w-[843px]">
+      <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] text-white lg:absolute lg:left-[893px] lg:top-[151px] lg:mt-0 lg:w-[843px]">
         Digital solutions designed to help businesses{" "}
         <span className="text-[#cbcbcb]">turn online traffic into qualified leads, customers</span>
       </h2>
 
-      <div className="mt-12 grid grid-cols-[repeat(auto-fit,486px)] justify-center gap-[30px] lg:absolute lg:left-[200px] lg:top-[417px] lg:mt-0 lg:grid-cols-[repeat(3,486px)] lg:gap-x-[31px] lg:justify-start">
-        {SERVICES.map((s) => (
-          <article key={s.title} className="relative h-[359px] w-[486px] max-w-full overflow-hidden rounded-[20px] bg-[#fbfef3]">
-            <div className="absolute right-[30px] top-[30px] size-[43px]">
+      <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-[30px] lg:absolute lg:left-[200px] lg:top-[417px] lg:mt-0 lg:grid-cols-[repeat(3,486px)] lg:gap-x-[31px] lg:justify-start">
+        {SERVICES.map((s, i) => (
+          <article
+            key={s.title}
+            data-reveal
+            data-reveal-delay={(i % 3) * 120}
+            className="lift group relative w-full overflow-hidden rounded-[20px] bg-[#fbfef3] px-[30px] pb-[30px] pt-[96px] lg:h-[359px] lg:w-[486px] lg:p-0"
+          >
+            <div className="absolute right-[30px] top-[30px] size-[43px] transition-transform duration-500 ease-out group-hover:rotate-90">
               <Image src="/assets/core/growth-icon.svg" alt="" fill unoptimized className="max-w-none" />
             </div>
 
             <h3
-              className={`absolute left-[31px] -translate-y-1/2 text-[36px] leading-[50px] tracking-[-0.012em] ${
+              className={`text-[30px] leading-[40px] tracking-[-0.012em] lg:absolute lg:left-[31px] lg:-translate-y-1/2 lg:text-[36px] lg:leading-[50px] ${
                 s.serif ? "font-serif font-medium" : "font-display"
-              } ${s.titleMaxWidth ? "" : "whitespace-nowrap"}`}
+              } ${s.titleMaxWidth ? "" : "lg:whitespace-nowrap"}`}
               style={{ top: s.titleMaxWidth ? 120 : 145, maxWidth: s.titleMaxWidth }}
             >
               {s.title}
             </h3>
 
-            <p className="absolute left-[30px] right-[30px] top-[190px] text-[16px] leading-6">{s.text}</p>
+            <p className="mt-4 text-[16px] leading-6 lg:absolute lg:left-[30px] lg:right-[30px] lg:top-[190px] lg:mt-0">{s.text}</p>
 
-            <div className="absolute left-[30px] right-[30px] top-[258px] flex flex-col gap-[10px]">
+            <div className="mt-6 flex flex-wrap gap-[10px] lg:absolute lg:flex-col lg:flex-nowrap lg:left-[30px] lg:right-[30px] lg:top-[258px] lg:mt-0">
               {[s.chips.slice(0, s.chips.length === 5 ? 3 : 2), s.chips.slice(s.chips.length === 5 ? 3 : 2)].map((row, r) => (
-                <ul key={r} className="flex gap-[11px] whitespace-nowrap">
+                <ul key={r} className="contents lg:flex lg:gap-[11px]">
                   {row.map(([label, lime]) => (
                     <li
                       key={label}
-                      className={`flex h-[30px] items-center rounded-[40px] px-[18px] text-[20px] leading-5 text-[#0a0a0a] ${
+                      className={`flex h-[30px] items-center whitespace-nowrap rounded-[40px] px-[14px] text-[16px] leading-5 text-[#0a0a0a] lg:px-[18px] lg:text-[20px] ${
                         lime ? "bg-[rgba(188,234,62,0.2)]" : "bg-[#f6f6f6]"
                       }`}
                     >

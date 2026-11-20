@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Huge original exports (40-50 MB). The site uses the web-sized copies next to them.
+/public/Offers images/web solution/stallyckan.png
+/public/Offers images/Brand  solution/brand guidliness/stallyckan.png

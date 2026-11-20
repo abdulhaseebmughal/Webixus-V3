@@ -40,8 +40,10 @@ const CMD_ICON = {
 export function CmdIcon({ variant }: { variant: keyof typeof CMD_ICON }) {
   const { first, insets } = CMD_ICON[variant];
   const files = [first, ...V];
+  // The insets are percentages of the original 357x374 card, so they are resolved
+  // against a fixed box of that size; the icon stays undistorted when the card is fluid.
   return (
-    <>
+    <div className="pointer-events-none absolute left-0 top-0 h-[374px] w-[357px]">
       {insets.map((ins, i) => (
         <div
           key={i}
@@ -53,7 +55,7 @@ export function CmdIcon({ variant }: { variant: keyof typeof CMD_ICON }) {
           </div>
         </div>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -103,14 +105,22 @@ export const CARDS: Card[] = [
   },
 ];
 
+// Soft hover tints, one per card: light blue, yellow, pink, green.
+const TINTS = [
+  ["#eaf2fb", "#d3e3f5"],
+  ["#fdf6dc", "#f4e6b0"],
+  ["#fcebee", "#f5d3da"],
+  ["#eaf6e0", "#d3ebbf"],
+] as const;
+
 export default function CoreValue() {
   return (
     <section className="relative w-full px-6 py-16 lg:h-[906px] lg:p-0">
-      <span className="flex h-16 w-[214px] items-center justify-center rounded-[40px] border border-black text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px]">
+      <span data-reveal className="flex h-16 w-[214px] items-center justify-center rounded-[40px] border border-black text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px]">
         Our Core Value
       </span>
 
-      <h2 className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[980px] lg:top-[150px] lg:mt-0 lg:w-[739px]">
+      <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[980px] lg:top-[150px] lg:mt-0 lg:w-[739px]">
         Built Around Your Business, Not a One Size Fits All Package
       </h2>
 
@@ -130,13 +140,16 @@ export function CoreCards({
 }) {
   return (
     <div
-      className={`grid grid-cols-[repeat(auto-fit,357px)] justify-center gap-[30px] lg:grid-cols-[repeat(4,357px)] lg:justify-start ${className}`}
+      className={`grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-[30px] lg:grid-cols-[repeat(4,357px)] lg:justify-start ${className}`}
     >
-      {cards.map((c) => (
+      {cards.map((c, i) => (
         <article
           key={c.title}
-          className={`relative h-[374px] w-[357px] overflow-hidden rounded-[20px] ${
-            c.highlight ? "bg-[#fbfef3]" : "border border-[#fbfef3] bg-cream"
+          data-reveal
+          data-reveal-delay={i * 120}
+          style={{ ["--tint" as string]: TINTS[i % 4][0], ["--tint-line" as string]: TINTS[i % 4][1] }}
+          className={`lift tint-card relative h-[374px] w-full overflow-hidden lg:w-[357px] rounded-[20px] ${
+            c.highlight ? "border border-[#fbfef3] bg-[#fbfef3]" : "border border-[#fbfef3] bg-cream"
           }`}
         >
           {c.icon === "growth" ? (
@@ -147,7 +160,7 @@ export function CoreCards({
             <CmdIcon variant={c.icon} />
           )}
           <h3
-            className={`absolute left-[30px] -translate-y-1/2 whitespace-nowrap font-serif ${titleSize} font-medium leading-[50px] tracking-[-0.012em]`}
+            className={`absolute left-[30px] right-[30px] -translate-y-1/2 font-serif lg:right-auto lg:whitespace-nowrap ${titleSize} font-medium leading-[50px] tracking-[-0.012em]`}
             style={{ top: c.titleY }}
           >
             {c.title}

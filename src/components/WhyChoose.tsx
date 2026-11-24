@@ -1,6 +1,7 @@
 import Image from "next/image";
 import CountUp from "@/components/CountUp";
 import ScrollWords from "@/components/ScrollWords";
+import Link from "next/link";
 
 const CARDS = [
   {
@@ -44,9 +45,9 @@ export default function WhyChoose() {
       />
 
       <div className="relative lg:static">
-        <span data-reveal className="flex h-16 w-[247px] items-center justify-center rounded-[40px] bg-lime text-[20px] capitalize leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px]">
+        <Link href="/about" data-reveal className="flex h-16 w-[247px] items-center justify-center rounded-[40px] bg-lime text-[20px] capitalize leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
           Why Choose Webixus
-        </span>
+        </Link>
 
         <p
           data-reveal
@@ -59,7 +60,7 @@ export default function WhyChoose() {
             work as separate pieces. Webixus brings these capabilities together into connected
           </span>{" "}
           <span>
-            <ScrollWords text="digital solutions built around your business goals—helping you establish a stronger digital presence, reach the right audience, build better experiences, and create systems that can grow with you." />
+            <ScrollWords text="digital solutions built around your business goals, helping you establish a stronger digital presence, reach the right audience, build better experiences, and create systems that can grow with you." />
           </span>
         </p>
 
@@ -100,7 +101,7 @@ export default function WhyChoose() {
         </div>
 
         <p data-reveal className="mt-10 text-[clamp(16px,1.25vw,24px)] lg:text-[24px] leading-[25px] lg:absolute lg:left-[209px] lg:top-[1056px] lg:mt-0">
-          One partner for strategy, design, technology, marketing, acquisition, and automation —
+          One partner for strategy, design, technology, marketing, acquisition, and automation,
           built around{" "}
           <span className="text-lime underline">the way your business needs to grow.</span>
         </p>

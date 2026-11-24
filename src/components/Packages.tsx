@@ -55,7 +55,7 @@ const PLANS: Plan[] = [
       "Advanced SEO and keyword research",
       "Trustpilot and review growth system",
       "Inquiry capture system",
-      "Domain and hosting — 1 year free",
+      "Domain and hosting, 1 year free",
       "3 full revision rounds",
     ],
     left: "lg:left-[1233px]",

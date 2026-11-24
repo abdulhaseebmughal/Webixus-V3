@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const QUESTIONS: [question: string, answer: string][] = [
   [
@@ -134,9 +135,9 @@ export default function Faq() {
         ))}
       </div>
 
-      <span data-reveal className="flex h-16 w-[174px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px]">
+      <Link href="/contact" data-reveal className="flex h-16 w-[174px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px] btn-hover">
         Our Faqs
-      </span>
+      </Link>
 
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.18] tracking-[-0.036em] lg:absolute lg:left-[200px] lg:top-[244px] lg:mt-0 lg:w-[579px]">
         Everything You Need to Know Before We Build.
@@ -206,7 +207,7 @@ export default function Faq() {
         ref={circleRef}
         className="relative mx-auto mt-16 flex size-[300px] items-center justify-center rounded-full bg-white/10 backdrop-blur-[5px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:pointer-events-none lg:absolute lg:left-[745px] lg:top-[958px] lg:mt-0 lg:size-[430px]"
       >
-        <span aria-hidden className="spin-slow pointer-events-none absolute inset-0 rounded-full border-[1.34px] border-dashed border-[#c9d1d1]" />
+        <span aria-hidden className="spin-slow pointer-events-none absolute inset-0 rounded-full border-[1.34px] border-[#c9d1d1]" />
         <p className="relative w-[86%] text-center font-display text-[clamp(28px,2.3vw,44px)] lg:text-[44px] capitalize leading-[1.18] text-black">
           Whatever <span>your website runs on.</span> We speak it.
         </p>

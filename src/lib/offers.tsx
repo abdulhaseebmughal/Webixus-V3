@@ -116,6 +116,7 @@ export const PLANS: PricingPlan[] = [
         title: "AI Consulting",
         text: "Get answers instantly from Webeee, our AI consultant, right here on the Webixus website.",
         cta: { label: "Chat with Webeee", href: "/contact" },
+        outlined: true,
       },
     ],
   },
@@ -160,7 +161,7 @@ export const OFFER_PAGES: OfferPage[] = [
         ],
       },
       {
-        title: "AI-Driven SaaS Product – EMS",
+        title: "AI-Driven SaaS Product (EMS)",
         description:
           "A custom AI-powered SaaS platform, built as an EMS that brings your people, data and daily workflows into one smart dashboard.",
         meta: "Replace scattered spreadsheets and manual admin with one product your team actually enjoys using, ready to scale.",

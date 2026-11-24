@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ScrollText } from "@/components/ScrollWords";
+import Link from "next/link";
 
 // Inquiries are sent by opening the visitor's email app addressed here.
 const INBOX = "abdulhaseebmughal2006@gmail.com";
@@ -73,7 +74,7 @@ export default function ContactSection() {
 
   return (
     <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[1635px] lg:p-0">
-      <span data-reveal className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px]`}>A project in mind</span>
+      <Link href="/offers" data-reveal className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px] btn-hover`}>A project in mind</Link>
       <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[701px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="We're here to help with your next project, partnership, or just a friendly conversation." />
 
       <form
@@ -160,8 +161,14 @@ export default function ContactSection() {
             key={c.label}
             data-reveal
             data-reveal-delay={i * 120}
-            className={`rounded-[28px] px-[37px] py-8 lg:absolute lg:left-[1249px] lg:top-[var(--t)] lg:h-[var(--h)] lg:w-[471px] lg:py-0 ${c.cls}`}
-            style={{ ["--t" as string]: `${c.top}px`, ["--h" as string]: `${c.h}px` }}
+            className={`lift tint-card rounded-[28px] px-[37px] py-8 lg:absolute lg:left-[1249px] lg:top-[var(--t)] lg:h-[var(--h)] lg:w-[471px] lg:py-0 ${c.cls}`}
+            style={{
+              ["--t" as string]: `${c.top}px`,
+              ["--h" as string]: `${c.h}px`,
+              // Soft colour on hover: green, blue, yellow.
+              ["--tint" as string]: ["#eaf6e0", "#eaf2fb", "#fdf6dc"][i % 3],
+              ["--tint-line" as string]: ["#d3ebbf", "#d3e3f5", "#f4e6b0"][i % 3],
+            }}
           >
             <p className="text-[16.5px] leading-[25px] text-[#1a1a1c]/60 lg:absolute lg:top-[52px]">{c.label}</p>
             <p className="mt-1 text-[23.6px] leading-[28px] text-[#1a1a1c] lg:absolute lg:top-[86px] lg:mt-0">

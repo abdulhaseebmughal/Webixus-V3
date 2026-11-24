@@ -27,7 +27,7 @@ const OFFERS: Offer[] = [
     title: "AI Solutions",
     tag: "Automate & Scale",
     text: "Intelligent systems that take repetitive work off your team and keep leads, clients and data moving on their own.",
-    items: ["Train On Your Voice", "AI-Driven SaaS Product – EMS"],
+    items: ["Train On Your Voice", "AI-Driven SaaS Product (EMS)"],
     page: "/offers/ai-solutions",
     theme: {
       card: "bg-black text-white",
@@ -343,7 +343,7 @@ export default function OffersStack() {
               type="button"
               onClick={() => select(i)}
               aria-pressed={front === i}
-              className={`h-11 rounded-[40px] border px-4 text-[14px] transition-colors duration-300 lg:h-12 lg:px-6 lg:text-[16px] ${
+              className={`btn-hover h-11 rounded-[40px] border px-4 text-[14px] transition-colors duration-300 lg:h-12 lg:px-6 lg:text-[16px] ${
                 front === i ? "border-lime bg-lime text-black" : "border-black/20 bg-white/60 text-[#222] hover:border-black/60"
               }`}
             >

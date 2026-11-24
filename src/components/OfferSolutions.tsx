@@ -123,7 +123,7 @@ export default function OfferSolutions({ solutions }: { solutions: Solution[] })
                     <div className="solution-rise" style={{ ["--i" as string]: 0 }}>
                       <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]">Project Preview</p>
                       {/* Empty frame, ready for a project screenshot later. */}
-                      <div className="mt-5 aspect-[16/7] rounded-[18px] border-2 border-dashed border-black/15 bg-white/50 lg:mt-6 lg:rounded-[24px]" />
+                      <div className="mt-5 aspect-[16/7] rounded-[18px] border border-black/10 bg-white/50 lg:mt-6 lg:rounded-[24px]" />
                     </div>
                   )}
 

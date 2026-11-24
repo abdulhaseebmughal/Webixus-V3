@@ -5,6 +5,7 @@ import OffersStack from "@/components/OffersStack";
 import WhyChoose from "@/components/WhyChoose";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Offers | Webixus",
@@ -28,9 +29,9 @@ export default function OffersPage() {
         className="relative z-10 -mt-[50px] scroll-mt-[90px] rounded-t-[50px] bg-cream px-6 pb-20 pt-16 md:px-10 lg:px-[200px] lg:pb-[150px] lg:pt-[150px]"
       >
         <div className="lg:flex lg:items-start lg:justify-between">
-          <span data-reveal className="flex h-16 w-[180px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a]">
+          <Link href="#offer-cards" data-reveal className="flex h-16 w-[180px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] btn-hover">
             Our Offers
-          </span>
+          </Link>
           <div className="mt-8 lg:mt-0 lg:w-[780px]">
             <h2 data-reveal data-reveal-delay="100" className="font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:text-[55.68px]">
               Five Ways We Help Businesses Grow
@@ -42,7 +43,7 @@ export default function OffersPage() {
           </div>
         </div>
 
-        <div className="mt-14 lg:mt-[110px]">
+        <div id="offer-cards" className="mt-14 scroll-mt-[100px] lg:mt-[110px]">
           <OffersStack />
         </div>
       </section>

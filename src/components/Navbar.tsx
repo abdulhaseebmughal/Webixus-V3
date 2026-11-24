@@ -143,7 +143,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
           aria-haspopup="listbox"
           aria-expanded={langOpen}
           onClick={() => setLangOpen((v) => !v)}
-          className="relative block h-[46px] w-[143px] rounded-[80px] border border-black/20 text-[16px] font-semibold capitalize tracking-[0.16px] transition-colors duration-200 hover:border-black/40"
+          className="btn-hover relative block h-[46px] w-[143px] rounded-[80px] border border-black/20 text-[16px] font-semibold capitalize tracking-[0.16px] transition-colors duration-200 hover:border-black/40"
         >
           <span className="absolute left-[12.5px] top-[13.5px] h-5 w-5">
             {FLAG_PARTS.map((f) => (
@@ -200,7 +200,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((v) => !v)}
-          className="relative flex size-[46px] items-center justify-center rounded-full border border-black/20 lg:hidden"
+          className="btn-hover relative flex size-[46px] items-center justify-center rounded-full border border-black/20 lg:hidden"
         >
           <span
             className={`absolute h-[2px] w-[18px] bg-black transition-transform duration-300 ${
@@ -240,7 +240,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
           <Link
             href="/contact"
             onClick={() => setMobileOpen(false)}
-            className="mt-6 flex h-[46px] w-full items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px]"
+            className="btn-hover mt-6 flex h-[46px] w-full items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px]"
           >
             Get In Touch
           </Link>

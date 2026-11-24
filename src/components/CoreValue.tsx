@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 type Insets = readonly [string, string, string, string]; // top right bottom left (Figma values)
 
@@ -116,9 +117,9 @@ const TINTS = [
 export default function CoreValue() {
   return (
     <section className="relative w-full px-6 py-16 lg:h-[906px] lg:p-0">
-      <span data-reveal className="flex h-16 w-[214px] items-center justify-center rounded-[40px] border border-black text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px]">
+      <Link href="/about" data-reveal className="flex h-16 w-[214px] items-center justify-center rounded-[40px] border border-black text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px] btn-hover">
         Our Core Value
-      </span>
+      </Link>
 
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[980px] lg:top-[150px] lg:mt-0 lg:w-[739px]">
         Built Around Your Business, Not a One Size Fits All Package

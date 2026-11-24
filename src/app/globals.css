@@ -577,6 +577,74 @@ html {
   }
 }
 
+/* Stacking service cards (ServiceStack.tsx): each card sticks a little lower than the one before */
+.service-stack {
+  --stack-top: 96px;
+  --stack-gap: 14px;
+}
+@media (min-width: 768px) {
+  .service-stack {
+    --stack-top: 110px;
+    --stack-gap: 18px;
+  }
+}
+@media (min-width: 1280px) {
+  .service-stack {
+    --stack-top: 150px;
+    --stack-gap: 26px;
+  }
+}
+.service-stack-slot {
+  position: sticky;
+  top: calc(var(--stack-top) + var(--i) * var(--stack-gap));
+}
+.service-stack-slot + .service-stack-slot {
+  margin-top: 36px;
+}
+.service-stack-slot [data-stack-card] {
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* Client reviews: one endless, steady row; each review follows the last without a stop.
+   The row holds the reviews twice, so moving it by half its width loops seamlessly. */
+.review-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.review-track {
+  animation: review-marquee 40s linear infinite;
+}
+@media (min-width: 1280px) {
+  .review-track {
+    animation-duration: 60s;
+  }
+}
+/* Hold still while someone is reading a review with the mouse over it */
+@media (hover: hover) {
+  .review-marquee:hover .review-track {
+    animation-play-state: paused;
+  }
+}
+@keyframes review-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+/* A review rises softly when the cursor rests on it */
+.review-card {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .review-card:hover {
+    transform: translateY(-14px);
+    box-shadow: 0 26px 44px -26px rgba(0, 0, 0, 0.28);
+  }
+}
+
 /* Words that fill with colour while scrolling (see ScrollWords.tsx) */
 .scroll-word {
   --w: clamp(0, calc((var(--p, 0) * (var(--n) + 4) - var(--i)) / 4), 1);
@@ -591,16 +659,43 @@ html {
 }
 
 
-/* Pill buttons */
+/* Buttons keep their own rounded corners; on hover a fill sweeps across from the left.
+   The sweep is a background image, so it follows the button's shape and never changes its position or layout. */
 .btn-hover {
-  transition: transform 0.25s var(--ease-out), opacity 0.25s ease;
+  --sweep: #0a0a0a;
+  --sweep-text: #ffffff;
+  background-image: linear-gradient(var(--sweep), var(--sweep));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-position: right center;
+  transition: background-size 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease, border-color 0.35s ease, opacity 0.25s ease;
 }
-.btn-hover:hover {
-  transform: translateY(-2px);
+/* Dark buttons sweep to lime; white and light outline buttons sweep to lime or white */
+.btn-hover.bg-black,
+.btn-hover.bg-white {
+  --sweep: #bcea3e;
+  --sweep-text: #0a0a0a;
+}
+.btn-hover.border-white\/70 {
+  --sweep: #ffffff;
+  --sweep-text: #0a0a0a;
+}
+@media (hover: hover) {
+  .btn-hover:hover {
+    background-size: 100% 100%;
+    background-position: left center;
+    color: var(--sweep-text);
+    border-color: var(--sweep);
+  }
 }
 .btn-hover:active {
-  transform: translateY(0);
   opacity: 0.85;
+}
+/* Buttons that also reveal on scroll keep both transitions */
+.btn-hover[data-reveal] {
+  transition-property: opacity, translate, transform, background-size, color, border-color;
+  transition-duration: 0.9s, 0.9s, 0.35s, 0.55s, 0.35s, 0.35s;
+  transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), cubic-bezier(0.22, 1, 0.36, 1), ease, ease;
 }
 
 /* Hero headline: words rise in one after another on load */
@@ -647,7 +742,7 @@ html {
   }
 }
 
-/* Slow rotation for the dashed FAQ ring */
+/* Slow rotation for the FAQ ring */
 .spin-slow {
   animation: spin-slow 40s linear infinite;
 }
@@ -731,8 +826,16 @@ html {
   .solution-panel,
   .solution-rise,
   .case-card,
-  .book {
+  .book,
+  .review-card {
     transition: none !important;
+  }
+  /* Reviews: no movement; the row can be scrolled by hand instead */
+  .review-marquee {
+    overflow-x: auto;
+  }
+  .review-copy[aria-hidden="true"] {
+    display: none;
   }
   .js .offer-stage .offer-drop {
     translate: none !important;
@@ -742,6 +845,7 @@ html {
   .word-in,
   .hero-zoom,
   .story-loop.is-visible,
+  .review-track,
   .offer-rise,
   .book-hint,
   .float-slow,

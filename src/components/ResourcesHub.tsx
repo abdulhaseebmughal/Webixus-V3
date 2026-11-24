@@ -49,13 +49,23 @@ const RESOURCES = [
   },
 ];
 
+// Soft colour each card turns on hover: green, blue, yellow, pink.
+const HOVER_TINTS = [
+  ["#eaf6e0", "#d3ebbf"],
+  ["#eaf2fb", "#d3e3f5"],
+  ["#fdf6dc", "#f4e6b0"],
+  ["#fcebee", "#f5d3da"],
+  ["#eaf2fb", "#d3e3f5"],
+  ["#eaf6e0", "#d3ebbf"],
+] as const;
+
 export default function ResourcesHub() {
   return (
     <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-24 pt-[60px] lg:px-[197px] lg:pb-[150px] lg:pt-[151px]">
       <div className="flex flex-col gap-10 lg:flex-row lg:gap-0">
-        <span data-reveal className={`${PILL} shrink-0`}>
+        <Link href="/blog" data-reveal className={`${PILL} shrink-0 btn-hover`}>
           Resources
-        </span>
+        </Link>
         <ScrollText
           data-reveal
           data-reveal-delay="100"
@@ -69,7 +79,8 @@ export default function ResourcesHub() {
             href={r.href}
             data-reveal
             data-reveal-delay={(i % 3) * 120}
-            className={`lift group relative flex min-h-[300px] flex-col rounded-[20px] p-[30px] ${r.cls}`}
+            className={`lift tint-card group relative flex min-h-[300px] flex-col rounded-[20px] p-[30px] ${r.cls}`}
+            style={{ ["--tint" as string]: HOVER_TINTS[i % HOVER_TINTS.length][0], ["--tint-line" as string]: HOVER_TINTS[i % HOVER_TINTS.length][1] }}
           >
             <span className="font-serif text-[32px] font-medium leading-[40px] tracking-[-0.012em] text-black">
               {r.title}

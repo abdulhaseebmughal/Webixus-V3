@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ScrollText } from "@/components/ScrollWords";
+import Link from "next/link";
 
 const PILL =
   "flex h-16 w-[217px] items-center justify-center rounded-[40px] border border-[#161a18] bg-white text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]";
@@ -52,7 +53,7 @@ const CARDS = [
 export default function BlogList() {
   return (
     <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[2144px] lg:p-0">
-      <span data-reveal className={`${PILL} lg:absolute lg:left-[197px] lg:top-[151px]`}>Our Latest Blogs</span>
+      <Link href="/resources" data-reveal className={`${PILL} lg:absolute lg:left-[197px] lg:top-[151px] btn-hover`}>Our Latest Blogs</Link>
       <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[698px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="Discover our latest insights, expert strategies, and practical ideas to help your business grow through better design, technology, and digital marketing." />
 
       {/* Featured post */}

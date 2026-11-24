@@ -29,6 +29,8 @@ export interface PlanOption {
   price?: string;
   priceNote?: string;
   cta: { label: string; href: string };
+  /** Draws a darker border around this portion so it clearly reads as its own section. */
+  outlined?: boolean;
 }
 
 export interface PricingPlan {
@@ -127,7 +129,13 @@ export function PricingModule({
                   // Two portions inside the card, each with its own price / button.
                   <div className="flex flex-1 flex-col gap-4">
                     {plan.options.map((o) => (
-                      <div key={o.title} className="flex flex-1 flex-col rounded-[18px] bg-accent px-5 py-5 text-center lg:px-6 lg:py-6">
+                      <div
+                        key={o.title}
+                        className={cn(
+                          "flex flex-1 flex-col rounded-[18px] border-[1.5px] bg-accent px-5 py-5 text-center lg:px-6 lg:py-6",
+                          o.outlined ? "border-black/35" : "border-transparent",
+                        )}
+                      >
                         <p className="font-display text-[24px] leading-tight text-black lg:text-[28px]">{o.title}</p>
                         <p className="mt-2 text-sm leading-[21px] text-muted-foreground lg:text-[15px] lg:leading-[23px]">{o.text}</p>
                         {o.price && (

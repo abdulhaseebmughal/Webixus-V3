@@ -34,7 +34,7 @@ export default function NewsletterForm({ to }: { to: string }) {
       <button
         type="submit"
         aria-label="Subscribe"
-        className="absolute right-0 top-[2px] flex size-[27px] items-center justify-center rounded-[27px] bg-lime transition-transform duration-200 hover:translate-x-[3px] lg:left-[377px] lg:right-auto"
+        className="btn-hover absolute right-0 top-[2px] flex size-[27px] items-center justify-center rounded-[27px] bg-lime transition-transform duration-200 hover:translate-x-[3px] lg:left-[377px] lg:right-auto"
       >
         <Image src="/assets/footer/1d424.svg" alt="" width={10.16} height={8.53} unoptimized />
       </button>

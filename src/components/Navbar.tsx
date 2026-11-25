@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import ServicesMenu from "@/components/ServicesMenu";
+import { SERVICES, serviceHref, subHref } from "@/data/services";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -18,68 +18,125 @@ const LOGO_PARTS = [
   { src: "logo-23ded", l: 0.03, t: 25.33, w: 14.1, h: 25.61 },
   { src: "logo-90ae2", l: 4.06, t: 25.35, w: 17.32, h: 37.6 },
 ];
-const FLAG_PARTS = ["88d45", "35466", "12722", "e0b6a", "acf02"];
 
-const LINKS = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Services", href: "/services", menu: true },
-  { label: "Portfolio", href: "/portfolio", menu: true },
-  { label: "Offers", href: "/offers" },
+const RESOURCE_LINKS = [
   { label: "Blog", href: "/blog" },
-  { label: "Resources", href: "/resources" },
+  { label: "FAQs", href: "/resources#faq" },
 ];
 
+// Which `active` values highlight which nav item.
+const ACTIVE_FOR: Record<string, string[]> = {
+  Services: ["Services"],
+  Work: ["Work", "Portfolio"],
+  About: ["About"],
+  Resources: ["Resources", "Blog"],
+};
+
+type MenuId = "services" | "resources";
+
+const LINK = "text-[16px] uppercase leading-[21px] tracking-[0.17px] transition-opacity duration-150 hover:opacity-60";
+const SUB_LINK = "block py-[6px] text-[16px] leading-6 transition-opacity duration-150 hover:opacity-60";
+const CTA_HREF = "/contact"; // no cal.com link exists in the project yet; keeps the current Get In Touch target.
+
+function ChevronIcon() {
+  return <Image src="/assets/nav/chevron.svg" alt="" width={12} height={7} unoptimized />;
+}
+
 export default function Navbar({ active = "Home" }: { active?: string }) {
-  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState<MenuId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const [mobileSection, setMobileSection] = useState<MenuId | null>(null);
+  const [lang, setLang] = useState<"EN" | "SV">("EN");
+  const headerRef = useRef<HTMLElement>(null);
+  const triggers = useRef<Record<MenuId, HTMLButtonElement | null>>({ services: null, resources: null });
   const pathname = usePathname();
 
+  const isActive = (key: string) => ACTIVE_FOR[key]?.includes(active);
+
+  // Esc closes everything and returns focus to the trigger that opened the menu.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        setMobileOpen(false);
-        setLangOpen(false);
-      }
+      if (e.key !== "Escape") return;
+      if (menu) triggers.current[menu]?.focus();
+      setMenu(null);
+      setMobileOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [menu]);
 
-  // Hide the bar while scrolling down, bring it back when scrolling up.
+  // Click or tap outside the header closes the menus.
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      setHidden(y > last && y > 200);
-      last = y;
+    const onDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMenu(null);
+        setMobileOpen(false);
+      }
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
   }, []);
 
   // Close menus after navigating.
   useEffect(() => {
-    setOpen(false);
+    setMenu(null);
     setMobileOpen(false);
-    setLangOpen(false);
   }, [pathname]);
 
-  const anyOpen = open || mobileOpen || langOpen;
+  useEffect(() => {
+    const saved = window.localStorage.getItem("lang");
+    if (saved === "SV") setLang("SV");
+  }, []);
+
+  const chooseLang = (l: "EN" | "SV") => {
+    setLang(l);
+    window.localStorage.setItem("lang", l);
+    document.documentElement.lang = l === "SV" ? "sv" : "en";
+  };
+
+  const closeAll = () => {
+    setMenu(null);
+    setMobileOpen(false);
+  };
+  // Hover opens on mouse only; touch and keyboard use the click handler.
+  const hoverOpen = (id: MenuId) => (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse") setMenu(id);
+  };
+
+  const trigger = (id: MenuId, label: string, key: string) => (
+    <button
+      type="button"
+      ref={(el) => {
+        triggers.current[id] = el;
+      }}
+      aria-expanded={menu === id}
+      aria-controls={`menu-${id}`}
+      onClick={() => setMenu((m) => (m === id ? null : id))}
+      className={`relative flex items-center gap-[6px] ${LINK} ${isActive(key) ? "font-semibold" : "font-normal"}`}
+    >
+      {label}
+      <ChevronIcon />
+    </button>
+  );
+
+  const plain = (href: string, label: string, key: string) => (
+    <Link
+      href={href}
+      onFocus={() => setMenu(null)}
+      className={`relative flex items-center ${LINK} ${isActive(key) ? "font-semibold" : "font-normal"}`}
+    >
+      {label}
+      {isActive(key) && (
+        <Image src="/assets/nav/active-dot.svg" alt="" width={3} height={3} unoptimized className="absolute -right-[5px] top-[1px]" />
+      )}
+    </Link>
+  );
 
   return (
     <header
-      onMouseLeave={() => {
-        setOpen(false);
-        setLangOpen(false);
-      }}
-      className={`sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 transition-transform duration-300 ease-out lg:px-[100px] ${
-        hidden && !anyOpen ? "-translate-y-full" : "translate-y-0"
-      }`}
+      ref={headerRef}
+      onMouseLeave={() => setMenu(null)}
+      className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:px-[100px]"
     >
       {/* Logo */}
       <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[144px] shrink-0">
@@ -98,100 +155,89 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
         ))}
       </Link>
 
-      {/* Primary links, centred on the page */}
-      <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-10 lg:flex">
-        {LINKS.map((l) => (
-          <Link
-            key={l.label}
-            href={l.href}
-            onMouseEnter={() => setOpen(l.label === "Services")}
-            onFocus={() => setOpen(l.label === "Services")}
-            aria-expanded={l.label === "Services" ? open : undefined}
-            className={`relative flex items-center gap-[6px] text-[16px] uppercase leading-[21px] tracking-[0.17px] transition-opacity duration-200 hover:opacity-60 ${
-              l.label === active ? "font-semibold" : "font-normal"
-            }`}
-          >
-            {l.label}
-            {l.label === active && (
-              <Image
-                src="/assets/nav/active-dot.svg"
-                alt=""
-                width={3}
-                height={3}
-                unoptimized
-                className="absolute -right-[2px] top-[1px]"
-              />
-            )}
-            {l.menu && (
-              <Image
-                src="/assets/nav/chevron.svg"
-                alt=""
-                width={12}
-                height={7}
-                unoptimized
-                className={`transition-transform ${l.label === "Services" && open ? "rotate-180" : ""}`}
-              />
-            )}
-          </Link>
-        ))}
+      {/* Primary links */}
+      <nav aria-label="Primary" className="hidden items-center gap-10 xl:flex">
+        <div className="flex h-[100px] items-center" onPointerEnter={hoverOpen("services")}>
+          {trigger("services", "Services", "Services")}
+        </div>
+        <div className="flex h-[100px] items-center" onPointerEnter={() => setMenu(null)}>
+          {plain("/portfolio", "Work", "Work")}
+        </div>
+        <div className="flex h-[100px] items-center" onPointerEnter={() => setMenu(null)}>
+          {plain("/about", "About", "About")}
+        </div>
+        <div className="relative flex h-[100px] items-center" onPointerEnter={hoverOpen("resources")}>
+          {trigger("resources", "Resources", "Resources")}
+          {menu === "resources" && (
+            <ul
+              id="menu-resources"
+              className="nav-fade absolute left-1/2 top-full min-w-[200px] -translate-x-1/2 border border-black/20 bg-cream px-6 py-4"
+            >
+              {RESOURCE_LINKS.map((r) => (
+                <li key={r.label}>
+                  <Link href={r.href} onClick={closeAll} className={SUB_LINK}>
+                    {r.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </nav>
 
-      <div className="flex items-center gap-5">
-        <div className="relative hidden sm:block">
-        <button
-          type="button"
-          aria-haspopup="listbox"
-          aria-expanded={langOpen}
-          onClick={() => setLangOpen((v) => !v)}
-          className="btn-hover relative block h-[46px] w-[143px] rounded-[80px] border border-black/20 text-[16px] font-semibold capitalize tracking-[0.16px] transition-colors duration-200 hover:border-black/40"
+      {/* Services panel: four columns */}
+      {menu === "services" && (
+        <div
+          id="menu-services"
+          className="nav-fade absolute inset-x-0 top-full hidden border-b border-black/20 bg-cream px-[100px] py-10 xl:block"
         >
-          <span className="absolute left-[12.5px] top-[13.5px] h-5 w-5">
-            {FLAG_PARTS.map((f) => (
-              <Image
-                key={f}
-                src={`/assets/nav/flag-${f}.svg`}
-                alt=""
-                width={20}
-                height={20}
-                unoptimized
-                className="absolute inset-0 size-full max-w-none"
-              />
+          <div className="grid grid-cols-4 gap-10">
+            {SERVICES.map((svc) => (
+              <div key={svc.slug}>
+                <Link href={serviceHref(svc)} onClick={closeAll} className="block font-display text-[26px] leading-[1.15] transition-opacity duration-150 hover:opacity-60">
+                  {svc.title}
+                </Link>
+                <ul className="mt-3">
+                  {svc.subs.map((sub) => (
+                    <li key={sub.label}>
+                      <Link href={subHref(svc, sub)} onClick={closeAll} className={SUB_LINK}>
+                        {sub.label}
+                        {sub.note && <span className="block text-[12px] leading-4 opacity-60">{sub.note}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </span>
-          English
-          <Image
-            src="/assets/nav/lang-arrow.svg"
-            alt=""
-            width={12}
-            height={7}
-            unoptimized
-            className={`absolute left-[108px] top-5 transition-transform duration-200 ${langOpen ? "rotate-180" : ""}`}
-          />
-        </button>
-        {langOpen && (
-          <ul
-            role="listbox"
-            aria-label="Language"
-            className="menu-in absolute right-0 top-[56px] w-[180px] overflow-hidden rounded-[16px] border border-black/10 bg-white py-2 text-[16px] shadow-[0_12px_30px_rgba(0,0,0,0.08)]"
-          >
-            <li role="option" aria-selected="true">
-              <button
-                type="button"
-                onClick={() => setLangOpen(false)}
-                className="flex w-full items-center justify-between px-5 py-2 text-left font-semibold"
-              >
-                English
-                <span aria-hidden>✓</span>
-              </button>
-            </li>
-          </ul>
-        )}
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center justify-self-end gap-5">
+        <div
+          role="group"
+          aria-label="Language"
+          className="hidden h-[46px] items-center rounded-[80px] border border-black/20 p-[3px] text-[16px] font-semibold tracking-[0.16px] sm:flex"
+        >
+          {(["EN", "SV"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={lang === l}
+              onClick={() => chooseLang(l)}
+              className={`h-full rounded-[80px] px-4 transition-opacity duration-150 ${
+                lang === l ? "bg-black text-white" : "hover:opacity-60"
+              }`}
+            >
+              {l}
+            </button>
+          ))}
         </div>
         <Link
-          href="/contact"
-          className="btn-hover hidden h-[46px] w-[180px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] sm:flex"
+          href={CTA_HREF}
+          className="btn-hover hidden h-[46px] items-center justify-center whitespace-nowrap rounded-[80px] bg-lime px-6 text-[16px] font-semibold capitalize tracking-[0.16px] sm:flex"
         >
-          Get In Touch
+          Book a Free Growth Check
         </Link>
 
         {/* Mobile menu toggle */}
@@ -199,51 +245,112 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
           type="button"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
           onClick={() => setMobileOpen((v) => !v)}
-          className="btn-hover relative flex size-[46px] items-center justify-center rounded-full border border-black/20 lg:hidden"
+          className="relative flex size-[46px] items-center justify-center rounded-full border border-black/20 xl:hidden"
         >
-          <span
-            className={`absolute h-[2px] w-[18px] bg-black transition-transform duration-300 ${
-              mobileOpen ? "rotate-45" : "-translate-y-[5px]"
-            }`}
-          />
-          <span
-            className={`absolute h-[2px] w-[18px] bg-black transition-transform duration-300 ${
-              mobileOpen ? "-rotate-45" : "translate-y-[5px]"
-            }`}
-          />
+          <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#000" strokeWidth="2" aria-hidden>
+            {mobileOpen ? <path d="M2 2l14 10M16 2L2 12" /> : <path d="M0 2h18M0 7h18M0 12h18" />}
+          </svg>
         </button>
       </div>
 
-      {open && <ServicesMenu onNavigate={() => setOpen(false)} />}
-
       {mobileOpen && (
         <nav
+          id="mobile-menu"
           aria-label="Mobile"
-          className="menu-in absolute left-0 right-0 top-[100px] z-40 max-h-[calc(100vh-100px)] overflow-y-auto border-b border-black/20 bg-cream px-6 pb-8 pt-4 lg:hidden"
+          className="nav-fade absolute left-0 right-0 top-full z-40 max-h-[calc(100vh-100px)] overflow-y-auto border-b border-black/20 bg-cream px-6 pb-8 pt-2 xl:hidden"
         >
           <ul>
-            {LINKS.map((l) => (
+            <li className="border-b border-black/10">
+              <button
+                type="button"
+                aria-expanded={mobileSection === "services"}
+                aria-controls="m-services"
+                onClick={() => setMobileSection((m) => (m === "services" ? null : "services"))}
+                className={`flex w-full items-center justify-between py-4 text-left text-[18px] uppercase tracking-[0.17px] ${isActive("Services") ? "font-semibold" : ""}`}
+              >
+                Services
+                <ChevronIcon />
+              </button>
+              {mobileSection === "services" && (
+                <div id="m-services" className="pb-4">
+                  {SERVICES.map((svc) => (
+                    <div key={svc.slug} className="mb-4">
+                      <Link href={serviceHref(svc)} onClick={closeAll} className="block py-1 font-display text-[22px]">
+                        {svc.title}
+                      </Link>
+                      <ul>
+                        {svc.subs.map((sub) => (
+                          <li key={sub.label}>
+                            <Link href={subHref(svc, sub)} onClick={closeAll} className={SUB_LINK}>
+                              {sub.label}
+                        {sub.note && <span className="block text-[12px] leading-4 opacity-60">{sub.note}</span>}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </li>
+            {[
+              { href: "/portfolio", label: "Work", key: "Work" },
+              { href: "/about", label: "About", key: "About" },
+            ].map((l) => (
               <li key={l.label} className="border-b border-black/10">
-                <Link
-                  href={l.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`block py-4 text-[18px] uppercase tracking-[0.17px] ${
-                    l.label === active ? "font-semibold" : "font-normal"
-                  }`}
-                >
+                <Link href={l.href} onClick={closeAll} className={`block py-4 text-[18px] uppercase tracking-[0.17px] ${isActive(l.key) ? "font-semibold" : ""}`}>
                   {l.label}
                 </Link>
               </li>
             ))}
+            <li className="border-b border-black/10">
+              <button
+                type="button"
+                aria-expanded={mobileSection === "resources"}
+                aria-controls="m-resources"
+                onClick={() => setMobileSection((m) => (m === "resources" ? null : "resources"))}
+                className={`flex w-full items-center justify-between py-4 text-left text-[18px] uppercase tracking-[0.17px] ${isActive("Resources") ? "font-semibold" : ""}`}
+              >
+                Resources
+                <ChevronIcon />
+              </button>
+              {mobileSection === "resources" && (
+                <ul id="m-resources" className="pb-4">
+                  {RESOURCE_LINKS.map((r) => (
+                    <li key={r.label}>
+                      <Link href={r.href} onClick={closeAll} className={SUB_LINK}>
+                        {r.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
           </ul>
-          <Link
-            href="/contact"
-            onClick={() => setMobileOpen(false)}
-            className="btn-hover mt-6 flex h-[46px] w-full items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px]"
-          >
-            Get In Touch
-          </Link>
+          <div className="mt-6 flex items-center gap-3">
+            <div role="group" aria-label="Language" className="flex h-[46px] items-center rounded-[80px] border border-black/20 p-[3px] text-[16px] font-semibold">
+              {(["EN", "SV"] as const).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  aria-pressed={lang === l}
+                  onClick={() => chooseLang(l)}
+                  className={`h-full rounded-[80px] px-4 ${lang === l ? "bg-black text-white" : ""}`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            <Link
+              href={CTA_HREF}
+              onClick={closeAll}
+              className="btn-hover flex h-[46px] flex-1 items-center justify-center rounded-[80px] bg-lime px-4 text-center text-[16px] font-semibold capitalize tracking-[0.16px]"
+            >
+              Book a Free Growth Check
+            </Link>
+          </div>
         </nav>
       )}
     </header>

@@ -8,6 +8,8 @@ export type Solution = {
   description: string;
   metaLabel: string;
   meta: string;
+  /** Optional id for the card, so the navbar can deep-link to it (/services/slug#anchor). */
+  anchor?: string;
   /** Soft panel background (Tailwind gradient stops). */
   tint: string;
   /** Real work to show, in order. Without any, an empty preview frame is shown. */
@@ -123,15 +125,45 @@ export const PLANS: PricingPlan[] = [
 ];
 
 /** Builds the solution cards for an offer, numbering them and cycling the soft tints. */
-function solutions(prefix: string, items: Omit<Solution, "id" | "label" | "tint" | "metaLabel">[]): Solution[] {
+function solutions(
+  prefix: string,
+  items: (Omit<Solution, "id" | "label" | "tint" | "metaLabel"> & { metaLabel?: string })[],
+): Solution[] {
   return items.map((item, i) => ({
     ...item,
     id: item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-    label: `${prefix} ${String(i + 1).padStart(2, "0")}`,
-    metaLabel: "The Goal",
+    label: prefix,
+    metaLabel: item.metaLabel ?? "The Goal",
     tint: TINT_ORDER[i % TINT_ORDER.length],
   }));
 }
+
+/** Marketing work lives on the Brand & Marketing page, after the brand solutions. */
+const MARKETING_SOLUTIONS = solutions("Marketing Solution", [
+      {
+        title: "Paid Ads Management",
+        anchor: "paid-ads",
+        description: "Planned, tested and managed ad campaigns on the platforms where your buyers spend time.",
+        meta: "Spend your budget where it brings real, measurable returns.",
+      },
+      {
+        title: "SEO & AI search (AEO)",
+        anchor: "seo-aeo",
+        description: "Search and answer-engine optimisation so you appear on Google and in AI assistants.",
+        meta: "Be the business people and AI tools recommend when it matters.",
+      },
+      {
+        title: "Lead Funnels & B2B Outreach",
+        anchor: "lead-gen",
+        description: "Funnels, prospect lists and outreach sequences that start real conversations.",
+        meta: "Keep a steady flow of qualified leads coming into your pipeline.",
+      },
+      {
+        title: "Analytics & Reporting",
+        description: "Tracking, dashboards and clear reports that show what is working and what is not.",
+        meta: "Make decisions from real numbers instead of guesswork.",
+      },
+]);
 
 export const OFFER_PAGES: OfferPage[] = [
   {
@@ -176,6 +208,13 @@ export const OFFER_PAGES: OfferPage[] = [
           },
         ],
       },
+      {
+        title: "CRM & lead funnels",
+        anchor: "crm-lead-funnels",
+        description: "Set up the system behind your leads.",
+        metaLabel: "What We Do",
+        meta: "We connect your forms, pages and follow ups to a CRM so every enquiry is captured, tracked and followed up.",
+      },
     ]),
   },
   {
@@ -190,6 +229,7 @@ export const OFFER_PAGES: OfferPage[] = [
     solutions: solutions("Web Solution", [
       {
         title: "Business Website",
+        anchor: "business-websites",
         description: "Fast, clear business websites that explain what you do and make it easy for the right customers to get in touch.",
         meta: "Earn trust in seconds and turn more of your traffic into real enquiries.",
         projects: [
@@ -246,16 +286,18 @@ export const OFFER_PAGES: OfferPage[] = [
   },
   {
     slug: "brand-solutions",
-    name: "Brand Solutions",
+    name: "Brand & Marketing",
     hero: {
       title: "Brands That Are Clear, Distinct and Remembered.",
       text: "Strategy, identity and design systems that make your business recognisable and consistent everywhere it shows up.",
     },
     heading: "Choose the Solution That Fits",
     intro: "Open a solution to see what is included and the plans available.",
-    solutions: solutions("Brand Solution", [
+    solutions: [
+      ...solutions("Brand Solution", [
       {
         title: "Brand Strategy",
+        anchor: "brand-identity-strategy",
         description: "Positioning, messaging and personality defined around who you serve and what makes you different.",
         meta: "Give every decision, page and post one clear direction.",
       },
@@ -302,6 +344,8 @@ export const OFFER_PAGES: OfferPage[] = [
         meta: "Look polished and recognisable everywhere your brand appears, on screen and in hand.",
       },
     ]),
+      ...MARKETING_SOLUTIONS,
+    ],
   },
   {
     slug: "content-solutions",
@@ -328,7 +372,8 @@ export const OFFER_PAGES: OfferPage[] = [
         },
       },
       {
-        title: "Short Form",
+        title: "Reels & Short Videos",
+        anchor: "short-form-video",
         description: "Scroll-stopping reels and shorts edited for Instagram, TikTok and YouTube Shorts.",
         meta: "Stay visible every week with short videos that stop the scroll and build familiarity.",
         showcase: {
@@ -358,37 +403,12 @@ export const OFFER_PAGES: OfferPage[] = [
           ],
         },
       },
-    ]),
-  },
-  {
-    slug: "marketing-solutions",
-    name: "Marketing Solutions",
-    hero: {
-      title: "Marketing That Brings In Qualified Leads.",
-      text: "Growth campaigns and acquisition systems that bring in the right people and measurable, reportable results.",
-    },
-    heading: "Choose the Solution That Fits",
-    intro: "Open a solution to see what is included and the plans available.",
-    solutions: solutions("Marketing Solution", [
       {
-        title: "Paid Ads Management",
-        description: "Planned, tested and managed ad campaigns on the platforms where your buyers spend time.",
-        meta: "Spend your budget where it brings real, measurable returns.",
-      },
-      {
-        title: "SEO & AEO",
-        description: "Search and answer-engine optimisation so you appear on Google and in AI assistants.",
-        meta: "Be the business people and AI tools recommend when it matters.",
-      },
-      {
-        title: "Lead Funnels & B2B Outreach",
-        description: "Funnels, prospect lists and outreach sequences that start real conversations.",
-        meta: "Keep a steady flow of qualified leads coming into your pipeline.",
-      },
-      {
-        title: "Analytics & Reporting",
-        description: "Tracking, dashboards and clear reports that show what is working and what is not.",
-        meta: "Make decisions from real numbers instead of guesswork.",
+        title: "AI-powered content",
+        anchor: "ai-powered-content",
+        description: "Content made faster with AI and checked by people.",
+        metaLabel: "What You Get",
+        meta: "Scripts, captions, visuals and short videos in your voice.",
       },
     ]),
   },

@@ -1,10 +1,12 @@
 import Image from "next/image";
+import NewsletterForm from "@/components/NewsletterForm";
+import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 
 // [label, centre-y relative to the footer top]
 const COMPANY: [string, number][] = [
   ["About", 310.2],
   ["Case Studies", 336.9],
-  ["Pricing", 364.1],
+  ["Offers", 364.1],
   ["FAQ", 391.8],
   ["Privacy Policy", 419],
   ["Terms of Service", 446.2],
@@ -43,14 +45,32 @@ const FULL_LOGO = [
   { f: "a994d", l: 105.98, t: 91.55, w: 30.23, h: 65.63 },
 ];
 
+// Where each footer label points. Labels without an entry (legal pages, social
+// profiles) have no destination yet and render as plain text until a URL is added here.
+const HREFS: Record<string, string> = {
+  About: "/about",
+  "Case Studies": "/portfolio",
+  Offers: "/offers",
+  FAQ: "#faq",
+  "Digital Marketing": "/services#solutions",
+  "Visual Designing": "/services/brand-identity",
+  "Platforms Development": "/services#solutions",
+  "Software Development": "/services#solutions",
+  "Video Production": "/services#solutions",
+  "Client Acquisition Systems": "/services#solutions",
+  "Intelligent Automation Systems": "/services#solutions",
+};
+
+const LINK_HOVER = "transition-opacity duration-200 hover:opacity-60";
+
 function Column({ items, left }: { items: [string, number][]; left: number }) {
   return (
     <>
       {items.map(([label, y]) => (
         <a
           key={label}
-          href="#"
-          className="absolute hidden -translate-y-1/2 whitespace-nowrap text-[18px] leading-[25.2px] tracking-[-0.04em] text-white lg:block"
+          href={HREFS[label]}
+          className={`absolute hidden -translate-y-1/2 whitespace-nowrap text-[18px] leading-[25.2px] tracking-[-0.04em] text-white lg:block ${HREFS[label] ? LINK_HOVER : ""}`}
           style={{ left, top: y }}
         >
           {label}
@@ -65,7 +85,9 @@ function MobileList({ items }: { items: [string, number][] }) {
     <ul className="space-y-2 text-[18px] text-white lg:hidden">
       {items.map(([label]) => (
         <li key={label}>
-          <a href="#">{label}</a>
+          <a href={HREFS[label]} className={HREFS[label] ? LINK_HOVER : ""}>
+            {label}
+          </a>
         </li>
       ))}
     </ul>
@@ -80,7 +102,7 @@ export default function Footer({
   logo?: "mark" | "full";
 }) {
   return (
-    <footer className="relative w-full overflow-hidden rounded-t-[100px] border border-black bg-black px-6 pb-10 pt-20 text-white lg:h-[975px] lg:p-0">
+    <footer className="relative w-full overflow-hidden rounded-t-[100px] border border-black bg-black px-6 pb-10 pt-20 text-white lg:h-[1040px] lg:p-0">
       {/* Logo: the home page uses the mark only, inner pages use the full wordmark. */}
       {logo === "mark" ? (
         <div className="relative h-[90px] lg:absolute lg:left-[125px] lg:top-[87.4px] lg:h-[87px] lg:w-[60px]">
@@ -114,28 +136,14 @@ export default function Footer({
         </div>
       )}
 
-      <h2 className="mt-6 text-[clamp(32px,2.4vw,46px)] leading-[1.1] tracking-[-0.022em] lg:absolute lg:left-[99px] lg:top-[298px] lg:mt-0">
+      <h2 data-reveal className="mt-6 text-[clamp(32px,2.4vw,46px)] lg:text-[46px] leading-[1.1] tracking-[-0.022em] lg:absolute lg:left-[99px] lg:top-[298px] lg:mt-0">
         Stay connected
       </h2>
       <p className="mt-3 max-w-[544px] text-[16px] leading-[20.8px] tracking-[-0.04em] opacity-60 lg:absolute lg:left-[99px] lg:top-[379px] lg:mt-0">
         Join our newsletter and stay updated on the latest trends in digital design
       </p>
 
-      <form className="relative mt-6 h-[46px] max-w-[404px] lg:absolute lg:left-[99px] lg:top-[466px] lg:mt-0 lg:w-[404px]">
-        <input
-          type="email"
-          placeholder="E-mail"
-          aria-label="E-mail"
-          className="h-full w-full border-0 border-b-2 border-white/10 bg-transparent pr-12 text-[20px] tracking-[-0.04em] text-white placeholder:text-white/40 focus:outline-none"
-        />
-        <button
-          type="submit"
-          aria-label="Subscribe"
-          className="absolute left-[377px] top-[2px] flex size-[27px] items-center justify-center rounded-[27px] bg-lime"
-        >
-          <Image src="/assets/footer/1d424.svg" alt="" width={10.16} height={8.53} unoptimized />
-        </button>
-      </form>
+      <NewsletterForm to={email} />
 
       <div className="mt-10 grid grid-cols-2 gap-8 lg:hidden">
         <MobileList items={COMPANY} />
@@ -154,7 +162,7 @@ export default function Footer({
       </a>
       <a
         href={`mailto:${email}`}
-        className="mt-2 block font-[Inter,sans-serif] text-[clamp(22px,1.7vw,32px)] leading-[55px] tracking-[-0.06em] lg:absolute lg:right-[139px] lg:top-[120px] lg:mt-0 lg:text-right"
+        className="mt-2 block font-[Inter,sans-serif] text-[clamp(22px,1.7vw,32px)] lg:text-[32px] leading-[55px] tracking-[-0.06em] lg:absolute lg:right-[139px] lg:top-[120px] lg:mt-0 lg:text-right"
       >
         {email}
       </a>
@@ -165,12 +173,22 @@ export default function Footer({
         Copyright © 2026 Webixus. All rights reserved.
       </p>
 
-      <p
-        aria-hidden
-        className="pointer-events-none mt-10 select-none whitespace-nowrap text-center font-display text-[21.5vw] leading-[0.5] text-white lg:absolute lg:left-0 lg:top-[795px] lg:mt-0 lg:w-full lg:leading-[206px]"
-      >
-        WEBIXUS
-      </p>
+      {/* Big wordmark printed in halftone dots: they part around the pointer and glow brand green */}
+      <div data-reveal="fade" className="relative -mx-6 mt-10 h-[26vw] lg:absolute lg:left-0 lg:top-[640px] lg:mx-0 lg:mt-0 lg:h-[360px] lg:w-full">
+        <HalftoneWordmarkFooter
+          as="div"
+          showTop={false}
+          wordmark="WEBIXUS"
+          preset="webixus"
+          fontFamily="var(--font-display)"
+          fontWeight={500}
+          fit={0.92}
+          padBottom={0.1}
+          grain={0.35}
+          height=""
+          className="h-full"
+        />
+      </div>
     </footer>
   );
 }

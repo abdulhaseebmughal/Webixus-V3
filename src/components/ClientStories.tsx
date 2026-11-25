@@ -1,144 +1,98 @@
 import Image from "next/image";
+import Link from "next/link";
 
-type Story = {
-  quote: readonly string[];
+type Review = {
+  quote: string;
   name: string;
   role: string;
   avatar: string;
-  icon: string;
-  iconSize: readonly [number, number];
+  rating?: string;
   theme: {
     card: string;
     text: string;
     name: string;
     role: string;
-    nameWeight: string;
+    icon: string;
+    bg?: string;
   };
-  bg?: string;
-  /** Position and tilt of the card on the 1920px canvas (from Figma). */
-  pos: { left: number; top: number; rotate: number };
 };
 
-const STORIES: Story[] = [
+const IMG = "/Offers%20images/web%20solution";
+
+// Real client reviews (taken word for word from their LinkedIn reviews and messages).
+const REVIEWS: Review[] = [
   {
-    quote: [
-      "Our previous campaigns felt like throwing spaghetti at",
-      "the wall. The team at Scalient brought incredible",
-      "discipline and data analysis to our budget. They",
-      "reduced our Customer Acquisition Cost",
-    ],
-    name: "Alistair Finch",
-    role: "Chief Operating Officer (COO)",
-    avatar: "avatar-2.png",
-    icon: "quote-dark-a.svg",
-    iconSize: [59.3, 50.5],
+    quote:
+      "You are the best! You are way too cheap. Save your price on different packages. We Swedes are suspicious when things are too cheap but we also love it when good things are actually affordable.",
+    name: "Jeanette Kobilsek",
+    role: "Founder, Stallyckan i Mark",
+    avatar: `${IMG}/jenne.jpg`,
     theme: {
-      card: "bg-white drop-shadow-[0px_28px_32px_rgba(0,0,0,0.04)]",
-      text: "text-[#080d0d]",
-      name: "text-[#080d0d]",
-      role: "text-[#6f7781]",
-      nameWeight: "font-normal",
-    },
-    pos: { left: -418.1, top: 540, rotate: -2 },
-  },
-  {
-    quote: [
-      "They delivered a comprehensive strategy that",
-      "immediately focused our entire team. The difference",
-      "in our engagement metrics was noticeable within the",
-      "first 60 days, giving us the confidence we to scale.",
-    ],
-    name: "Edward Hayes",
-    role: "Chief Operating Officer (COO)",
-    avatar: "avatar-1.png",
-    icon: "quote-light.svg",
-    iconSize: [59.3, 49],
-    bg: "card1-bg.png",
-    theme: {
-      card: "",
+      card: "bg-black",
       text: "text-white",
-      name: "text-white",
-      role: "text-[#6f7781]",
-      nameWeight: "font-semibold",
+      name: "text-white font-semibold",
+      role: "text-white/60",
+      icon: "quote-light.svg",
+      bg: "card1-bg.png",
     },
-    pos: { left: 520.7, top: 494.2, rotate: 0 },
   },
   {
-    quote: [
-      "The creative concepts they developed for our new",
-      "product launch were fresh, engaging, and perfectly on",
-      "brand. They really understood our target audience",
-      "better than we did!",
-    ],
-    name: "James O'Connell",
-    role: "Founder & Head of Strategy",
-    avatar: "avatar-3.png",
-    icon: "quote-dark-b.svg",
-    iconSize: [59.3, 50.5],
+    quote:
+      "When Abdul offered to build my portfolio, my first instinct was caution. I think before I click. But he answered every question directly and delivered with integrity from start to finish. Full project documentation before a single line of code. Communication was clear at every stage. On time. No shortcuts. The final site captures exactly who I am and what I do. If you need someone who builds with intention, Abdul is your person.",
+    name: "Tabiri Augustus",
+    role: "AI Learning Strategist, UENR Ghana",
+    avatar: `${IMG}/tabiri.jpg`,
+    rating: "5.0",
+    theme: {
+      card: "bg-white shadow-[0px_28px_32px_rgba(0,0,0,0.04)]",
+      text: "text-[#080d0d]",
+      name: "text-[#080d0d] font-semibold",
+      role: "text-[#6f7781]",
+      icon: "quote-dark-a.svg",
+    },
+  },
+  {
+    quote:
+      "I had the pleasure of working with Abdul Haseeb, who designed my business website, and I can confidently say the experience exceeded my expectations. If you are looking for someone reliable, skilled, and easy to work with for your website, I highly recommend Abdul Haseeb.",
+    name: "Rachel Edionwele",
+    role: "Skills & Entrepreneurship Advocate, Bakery Founder",
+    avatar: `${IMG}/rach.jpg`,
+    rating: "5.0",
     theme: {
       card: "bg-[#f0f1fe]",
       text: "text-[#111616]",
-      name: "text-[#111616]",
+      name: "text-[#111616] font-semibold",
       role: "text-[#576739]",
-      nameWeight: "font-semibold",
+      icon: "quote-dark-b.svg",
     },
-    pos: { left: 1501.1, top: 524.5, rotate: 4 },
   },
 ];
 
-function StoryCard({ s, desktop }: { s: Story; desktop: boolean }) {
-  const place = desktop
-    ? { left: s.pos.left, top: s.pos.top, transform: `rotate(${s.pos.rotate}deg)` }
-    : undefined;
+function ReviewCard({ r }: { r: Review }) {
   return (
     <figure
-      className={`${desktop ? "absolute" : "relative"} h-[475px] w-[864px] shrink-0 rounded-[25.78px] ${s.theme.card}`}
-      style={place}
+      className={`review-card relative flex w-[82vw] max-w-[440px] shrink-0 flex-col overflow-hidden rounded-[20px] p-7 sm:w-[440px] sm:p-10 lg:w-[720px] lg:max-w-none lg:rounded-[25.78px] lg:p-[48px] ${r.theme.card}`}
     >
-      {s.bg && (
-        <Image
-          src={`/assets/stories/${s.bg}`}
-          alt=""
-          fill
-          sizes="864px"
-          className="rounded-[25.78px] object-cover"
-        />
-      )}
+      {r.theme.bg && <Image src={`/assets/stories/${r.theme.bg}`} alt="" fill sizes="(min-width: 1280px) 720px, 440px" className="object-cover" />}
       <Image
-        src={`/assets/stories/${s.icon}`}
+        src={`/assets/stories/${r.theme.icon}`}
         alt=""
-        width={s.iconSize[0]}
-        height={s.iconSize[1]}
+        width={58}
+        height={50}
         unoptimized
-        className="absolute left-[51.56px] top-[51.56px] max-w-none"
-        style={{ width: s.iconSize[0], height: s.iconSize[1] }}
+        className="relative h-[38px] w-[44px] object-contain lg:h-[50px] lg:w-[58px]"
       />
-      <blockquote
-        className={`absolute left-[51.56px] top-[139.7px] text-[29.26px] leading-[43.314px] ${s.theme.text}`}
-      >
-        {s.quote.map((line) => (
-          <p key={line} className="whitespace-nowrap">
-            {line}
-          </p>
-        ))}
+      <blockquote className={`relative mt-6 flex-1 text-[16px] leading-[26px] sm:text-[18px] sm:leading-[29px] lg:mt-8 lg:text-[21px] lg:leading-[33px] ${r.theme.text}`}>
+        <p>{r.quote}</p>
       </blockquote>
-      <Image
-        src={`/assets/stories/${s.avatar}`}
-        alt=""
-        width={72}
-        height={72}
-        className="absolute left-[51.56px] top-[351.5px] size-[72px] rounded-full object-cover"
-      />
-      <figcaption>
-        <span
-          className={`absolute left-[139.2px] top-[355.8px] whitespace-nowrap text-[25.5px] leading-[28.876px] ${s.theme.name} ${s.theme.nameWeight}`}
-        >
-          {s.name}
-        </span>
-        <span
-          className={`absolute left-[139.2px] top-[389.9px] whitespace-nowrap text-[20px] leading-[28.876px] ${s.theme.role}`}
-        >
-          {s.role}
+      <figcaption className="relative mt-7 flex items-center gap-4 lg:mt-9">
+        <Image src={r.avatar} alt={r.name} width={64} height={64} className="size-[52px] shrink-0 rounded-full object-cover lg:size-[64px]" />
+        <span className="flex flex-col">
+          <span className={`text-[18px] leading-[24px] lg:text-[24px] lg:leading-[30px] ${r.theme.name}`}>{r.name}</span>
+          <span className={`text-[14px] leading-[20px] lg:text-[17px] lg:leading-[24px] ${r.theme.role}`}>
+            {r.role}
+            {r.rating && <span aria-label={`Rated ${r.rating} out of 5`}> · ★ {r.rating}</span>}
+          </span>
         </span>
       </figcaption>
     </figure>
@@ -147,31 +101,32 @@ function StoryCard({ s, desktop }: { s: Story; desktop: boolean }) {
 
 export default function ClientStories() {
   return (
-    <section className="relative w-full overflow-hidden px-6 py-16 lg:h-[1120px] lg:p-0">
-      <span className="flex h-16 w-[200px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px]">
-        Client Stories
-      </span>
+    <section className="relative w-full overflow-hidden py-16 lg:pb-[118px] lg:pt-[388px]">
+      <div className="px-6 lg:px-0">
+        <Link href="/portfolio" data-reveal className="flex h-16 w-[200px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
+          Client Stories
+        </Link>
 
-      <h2 className="mt-8 whitespace-normal font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[902px] lg:top-[150px] lg:mt-0 lg:w-[749px] lg:whitespace-nowrap">
-        How We&apos;ve Helped Clients Thrive
-      </h2>
-      <p className="mt-4 text-[20px] leading-[30px] lg:absolute lg:left-[902px] lg:top-[232px] lg:mt-0 lg:w-[818px] lg:text-[28px] lg:leading-[36px] lg:tracking-[-0.006em]">
-        Feedback from clients who have worked with Webixus, sharing their experiences with project
-        delivery, communication and final results.
-      </p>
-
-      {/* Small screens: horizontally scrollable row. */}
-      <div className="mt-12 flex gap-6 overflow-x-auto pb-4 lg:hidden">
-        {[STORIES[1], STORIES[0], STORIES[2]].map((s) => (
-          <StoryCard key={s.name} s={s} desktop={false} />
-        ))}
+        <h2 data-reveal data-reveal-delay="100" className="mt-8 whitespace-normal font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[902px] lg:top-[150px] lg:mt-0 lg:w-[749px] lg:whitespace-nowrap">
+          How We&apos;ve Helped Clients Thrive
+        </h2>
+        <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] lg:absolute lg:left-[902px] lg:top-[232px] lg:mt-0 lg:w-[818px] lg:text-[28px] lg:leading-[36px] lg:tracking-[-0.006em]">
+          Feedback from clients who have worked with Webixus, sharing their experiences with project
+          delivery, communication and final results.
+        </p>
       </div>
 
-      {/* Desktop: tilted cards positioned on the 1920px canvas, centred in the viewport. */}
-      <div className="absolute left-1/2 top-0 hidden h-full w-[1920px] -translate-x-1/2 lg:block">
-        {STORIES.map((s) => (
-          <StoryCard key={s.name} s={s} desktop />
-        ))}
+      {/* One review after another in a steady, endless row (the second copy makes the loop seamless) */}
+      <div data-reveal className="review-marquee mt-4 py-8 lg:mt-0">
+        <div className="review-track flex w-max">
+          {[0, 1].map((copy) => (
+            <div key={copy} aria-hidden={copy === 1 ? true : undefined} className="review-copy flex shrink-0 gap-5 pr-5 lg:gap-8 lg:pr-8">
+              {REVIEWS.map((r) => (
+                <ReviewCard key={r.name} r={r} />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

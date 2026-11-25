@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-[1920px] overflow-x-hidden bg-cream">
+    <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
       <Navbar />
       <Hero />
       <About />

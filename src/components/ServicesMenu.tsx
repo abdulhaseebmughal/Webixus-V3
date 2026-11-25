@@ -30,7 +30,7 @@ export default function ServicesMenu({ onNavigate }: { onNavigate: () => void })
   return (
     <div
       role="menu"
-      className="absolute left-1/2 top-[100px] z-40 hidden h-[804px] w-[1200px] max-w-[calc(100vw-32px)] -translate-x-1/2 overflow-hidden rounded-[20px] bg-white shadow-[0_30px_80px_rgba(0,0,0,0.18)] lg:block"
+      className="menu-in absolute left-1/2 top-[100px] z-40 hidden h-[804px] w-[1200px] max-w-[calc(100vw-32px)] -translate-x-1/2 overflow-hidden rounded-[20px] bg-white shadow-[0_30px_80px_rgba(0,0,0,0.18)] lg:block"
     >
       {/* soft green wash from the Figma popup */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px] opacity-50">
@@ -52,7 +52,7 @@ export default function ServicesMenu({ onNavigate }: { onNavigate: () => void })
       <Link
         href="/contact"
         onClick={onNavigate}
-        className="absolute left-[30px] top-[334px] flex h-[46px] w-[180px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black"
+        className="btn-hover absolute left-[30px] top-[334px] flex h-[46px] w-[180px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black"
       >
         Get In Touch
       </Link>

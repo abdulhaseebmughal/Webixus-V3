@@ -11,27 +11,27 @@ export default function PricingHero() {
           fill
           priority
           sizes="1868px"
-          className="object-cover object-top"
+          className="hero-zoom object-cover object-top"
         />
         <div className="absolute left-6 top-[100px] max-w-[754px] lg:left-[136px] lg:top-[210px]">
-          <h1 className="font-display text-[clamp(44px,3.33vw,64px)] leading-[1.156] tracking-[0.0002em]">
+          <h1 data-reveal className="font-display text-[clamp(44px,3.33vw,64px)] lg:text-[63.94px] leading-[1.156] tracking-[0.0002em]">
             The Right System for Your Next Stage of Growth.
           </h1>
-          <p className="mt-[20px] max-w-[736px] text-[17px] leading-[25px]">
+          <p data-reveal data-reveal-delay="150" className="mt-[20px] max-w-[736px] text-[17px] leading-[25px]">
             Every business needs a different starting point. Whether you&apos;re building your
             online presence, establishing credibility, or strengthening your market position,
             choose a system designed around your goals.
           </p>
-          <div className="mt-[20px] flex flex-wrap gap-5">
+          <div data-reveal data-reveal-delay="300" className="mt-[20px] flex flex-wrap gap-5">
             <Link
               href="/contact"
-              className="flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-white text-[16px] font-semibold capitalize tracking-[0.01em] text-black"
+              className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-white text-[16px] font-semibold capitalize tracking-[0.01em] text-black"
             >
               Start a Project
             </Link>
             <Link
               href="/pricing#packages"
-              className="flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.01em] text-black"
+              className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.01em] text-black"
             >
               Find Your System
             </Link>

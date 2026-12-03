@@ -149,7 +149,7 @@ export function CoreCards({
           data-reveal
           data-reveal-delay={i * 120}
           style={{ ["--tint" as string]: TINTS[i % 4][0], ["--tint-line" as string]: TINTS[i % 4][1] }}
-          className={`lift tint-card relative h-[374px] w-full overflow-hidden lg:w-[357px] rounded-[20px] ${
+          className={`tint-card relative h-[374px] w-full overflow-hidden lg:w-[357px] rounded-[20px] ${
             c.highlight ? "border border-[#fbfef3] bg-[#fbfef3]" : "border border-[#fbfef3] bg-cream"
           }`}
         >

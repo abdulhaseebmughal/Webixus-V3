@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import ReviewMarquee from "@/components/ReviewMarquee";
 
 type Review = {
   quote: string;
@@ -33,7 +34,7 @@ const REVIEWS: Review[] = [
       name: "text-white font-semibold",
       role: "text-white/60",
       icon: "quote-light.svg",
-      bg: "card1-bg.png",
+      bg: "card1-bg.jpg",
     },
   },
   {
@@ -71,9 +72,9 @@ const REVIEWS: Review[] = [
 function ReviewCard({ r }: { r: Review }) {
   return (
     <figure
-      className={`review-card relative flex w-[82vw] max-w-[440px] shrink-0 flex-col overflow-hidden rounded-[20px] p-7 sm:w-[440px] sm:p-10 lg:w-[720px] lg:max-w-none lg:rounded-[25.78px] lg:p-[48px] ${r.theme.card}`}
+      className={`review-card relative flex w-[82vw] max-w-[440px] shrink-0 flex-col overflow-hidden rounded-[20px] p-7 sm:w-[440px] sm:p-10 lg:w-[864px] lg:max-w-none lg:rounded-[25.78px] lg:p-[54px] ${r.theme.card}`}
     >
-      {r.theme.bg && <Image src={`/assets/stories/${r.theme.bg}`} alt="" fill sizes="(min-width: 1280px) 720px, 440px" className="object-cover" />}
+      {r.theme.bg && <Image src={`/assets/stories/${r.theme.bg}`} alt="" fill sizes="(min-width: 1280px) 864px, 440px" className="object-cover" />}
       <Image
         src={`/assets/stories/${r.theme.icon}`}
         alt=""
@@ -82,7 +83,7 @@ function ReviewCard({ r }: { r: Review }) {
         unoptimized
         className="relative h-[38px] w-[44px] object-contain lg:h-[50px] lg:w-[58px]"
       />
-      <blockquote className={`relative mt-6 flex-1 text-[16px] leading-[26px] sm:text-[18px] sm:leading-[29px] lg:mt-8 lg:text-[21px] lg:leading-[33px] ${r.theme.text}`}>
+      <blockquote className={`relative mt-6 flex-1 text-[16px] leading-[26px] sm:text-[18px] sm:leading-[29px] lg:mt-8 lg:text-[25px] lg:leading-[38px] ${r.theme.text}`}>
         <p>{r.quote}</p>
       </blockquote>
       <figcaption className="relative mt-7 flex items-center gap-4 lg:mt-9">
@@ -117,17 +118,15 @@ export default function ClientStories() {
       </div>
 
       {/* One review after another in a steady, endless row (the second copy makes the loop seamless) */}
-      <div data-reveal className="review-marquee mt-4 py-8 lg:mt-0">
-        <div className="review-track flex w-max">
-          {[0, 1].map((copy) => (
-            <div key={copy} aria-hidden={copy === 1 ? true : undefined} className="review-copy flex shrink-0 gap-5 pr-5 lg:gap-8 lg:pr-8">
-              {REVIEWS.map((r) => (
-                <ReviewCard key={r.name} r={r} />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      <ReviewMarquee>
+        {[0, 1].map((copy) => (
+          <div key={copy} aria-hidden={copy === 1 ? true : undefined} className="review-copy flex shrink-0 gap-12 pr-12 lg:gap-[72px] lg:pr-[72px]">
+            {REVIEWS.map((r) => (
+              <ReviewCard key={r.name} r={r} />
+            ))}
+          </div>
+        ))}
+      </ReviewMarquee>
     </section>
   );
 }

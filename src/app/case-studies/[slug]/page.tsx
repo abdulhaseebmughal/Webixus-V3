@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import InnerHero from "@/components/InnerHero";
 import Footer from "@/components/Footer";
 import StallyckanCase from "@/components/case-studies/StallyckanCase";
 import RachelCase from "@/components/case-studies/RachelCase";
@@ -27,8 +26,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
   return (
     <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
-      <Navbar active="Offers" />
-      <InnerHero title={cs.hero.title} text={cs.hero.text} ctaHref="#case" ctaLabel="Read Case Study" />
+      <Navbar active="Portfolio" />
       {slug === "stallyckan" ? (
         <StallyckanCase />
       ) : slug === "rachel-edionwele" ? (
@@ -36,7 +34,7 @@ export default async function CaseStudyPage({ params }: Props) {
       ) : (
         <ProjectCase data={PROJECT_CASES[slug]} />
       )}
-      <Footer email="abdulhaseebmughal2006@gmail.com" logo="full" />
+      <Footer email="haseeb@webixus.com" logo="full" />
     </main>
   );
 }

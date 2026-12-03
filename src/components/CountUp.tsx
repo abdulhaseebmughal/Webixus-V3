@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Counts a value such as "150+" or "98%" up from zero when it scrolls into view. */
+/** Counts a value such as "80+" or "10+" up from zero when it scrolls into view. */
 export default function CountUp({ value, duration = 1600 }: { value: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [text, setText] = useState(value);

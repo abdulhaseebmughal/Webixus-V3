@@ -21,7 +21,7 @@ export default function BlogPage() {
       />
       <BlogList />
       <Faq />
-      <Footer email="abdulhaseebmughal2006@gmail.com" logo="full" />
+      <Footer email="haseeb@webixus.com" logo="full" />
     </main>
   );
 }

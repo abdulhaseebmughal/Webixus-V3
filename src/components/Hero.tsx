@@ -1,26 +1,23 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Star } from "lucide-react";
 import CountUp from "@/components/CountUp";
+import GlowHorizon from "@/components/ui/glow-horizon";
 
 const HEADLINE = ["Building", "Brands", "for", "What’s", "Next."];
 
 const STATS = [
-  { value: "20+", label: "Years Experience", w: 241 },
-  { value: "150+", label: "Projects Delivered", w: 249 },
-  { value: "98%", label: "Client Satisfaction", w: 0 },
+  { value: "4.9", label: "Star Rating", w: 241, star: true },
+  { value: "80+", label: "Projects Delivered", w: 249 },
+  { value: "10+", label: "Countries", w: 0 },
 ];
 
 export default function Hero() {
   return (
     <section className="relative h-[1000px] w-full overflow-hidden text-white">
-      <Image
-        src="/assets/hero/hero-bg.png"
-        alt=""
-        fill
-        priority
-        sizes="1920px"
-        className="hero-zoom object-cover object-top"
-      />
+      {/* Background: a glow in the brand green (#8BC43D) rising from the bottom edge, on black */}
+      <div aria-hidden className="absolute inset-0 overflow-hidden bg-black">
+        <GlowHorizon variant="bottom" className="top-[150px]" />
+      </div>
 
       <div className="absolute left-6 top-[120px] w-[calc(100%-48px)] max-w-[650px] lg:left-[150px]">
         <h1 className="font-display text-[clamp(48px,4.7vw,90px)] lg:text-[90px] leading-[1] tracking-[0.02px]">
@@ -33,11 +30,11 @@ export default function Hero() {
             </span>
           ))}
         </h1>
-        <p data-reveal data-reveal-delay="450" className="mt-[40px] max-w-[650px] text-[17px] leading-[25px]">
+        <p className="hero-in mt-[40px] max-w-[650px] text-[17px] leading-[25px]" style={{ ["--d" as string]: "380ms" }}>
           We build distinctive brands, high-performing websites, intelligent digital products and
           growth systems designed to turn ideas into measurable business results.
         </p>
-        <div data-reveal data-reveal-delay="600" className="mt-[20px] flex gap-5">
+        <div className="hero-in mt-[20px] flex gap-5" style={{ ["--d" as string]: "520ms" }}>
           <Link
             href="/contact"
             className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-white text-[16px] font-semibold capitalize tracking-[0.16px] text-black"
@@ -57,14 +54,13 @@ export default function Hero() {
         {STATS.map((s, i) => (
           <div
             key={s.label}
-            data-reveal
-            data-reveal-delay={750 + i * 120}
-            style={s.w ? { ["--w" as string]: `${s.w}px` } : undefined}
-            className={`sm:pr-12 lg:pr-0 ${s.w ? "lg:w-[var(--w)]" : ""}`}
+            style={{ ["--d" as string]: `${650 + i * 110}ms`, ...(s.w ? { ["--w" as string]: `${s.w}px` } : {}) }}
+            className={`hero-in sm:pr-12 lg:pr-0 ${s.w ? "lg:w-[var(--w)]" : ""}`}
           >
             <dt className="sr-only">{s.label}</dt>
             <dd className="text-[34px] font-semibold leading-[40px] tracking-[-1px] sm:text-[56px] sm:leading-[56px] sm:tracking-[-1.5px]">
               <CountUp value={s.value} />
+              {s.star && <Star aria-hidden className="ml-2 inline-block size-[0.62em] -translate-y-[0.08em] fill-white text-white sm:ml-3" strokeWidth={1.5} />}
             </dd>
             <p className="text-[13px] font-medium leading-[18px] sm:text-[18px] sm:leading-[27px]">{s.label}</p>
           </div>

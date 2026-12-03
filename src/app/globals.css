@@ -40,12 +40,12 @@ html {
 --------------------------------------------------------------------------- */
 [data-reveal] {
   transition-property: opacity, translate, transform;
-  transition-duration: 0.9s, 0.9s, 0.35s;
+  transition-duration: 0.75s, 0.8s, 0.35s;
   transition-timing-function: var(--ease-out);
 }
 .js [data-reveal]:not(.is-visible) {
   opacity: 0;
-  translate: 0 32px;
+  translate: 0 26px;
 }
 .js [data-reveal="fade"]:not(.is-visible) {
   translate: none;
@@ -608,42 +608,6 @@ html {
 
 /* Client reviews: one endless, steady row; each review follows the last without a stop.
    The row holds the reviews twice, so moving it by half its width loops seamlessly. */
-.review-marquee {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-}
-.review-track {
-  animation: review-marquee 40s linear infinite;
-}
-@media (min-width: 1280px) {
-  .review-track {
-    animation-duration: 60s;
-  }
-}
-/* Hold still while someone is reading a review with the mouse over it */
-@media (hover: hover) {
-  .review-marquee:hover .review-track {
-    animation-play-state: paused;
-  }
-}
-@keyframes review-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-/* A review rises softly when the cursor rests on it */
-.review-card {
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (hover: hover) {
-  .review-card:hover {
-    transform: translateY(-14px);
-    box-shadow: 0 26px 44px -26px rgba(0, 0, 0, 0.28);
-  }
-}
 
 /* Words that fill with colour while scrolling (see ScrollWords.tsx) */
 .scroll-word {
@@ -668,7 +632,7 @@ html {
   background-repeat: no-repeat;
   background-size: 0% 100%;
   background-position: right center;
-  transition: background-size 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease, border-color 0.35s ease, opacity 0.25s ease;
+  transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, border-color 0.25s ease, opacity 0.2s ease;
 }
 /* Dark buttons sweep to lime; white and light outline buttons sweep to lime or white */
 .btn-hover.bg-black,
@@ -694,7 +658,7 @@ html {
 /* Buttons that also reveal on scroll keep both transitions */
 .btn-hover[data-reveal] {
   transition-property: opacity, translate, transform, background-size, color, border-color;
-  transition-duration: 0.9s, 0.9s, 0.35s, 0.55s, 0.35s, 0.35s;
+  transition-duration: 0.9s, 0.9s, 0.35s, 0.4s, 0.25s, 0.25s;
   transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), cubic-bezier(0.22, 1, 0.36, 1), ease, ease;
 }
 
@@ -793,11 +757,11 @@ html {
 
 /* Page enter */
 .page-in {
-  animation: page-in 0.5s ease both;
+  animation: page-in 0.3s ease-out both;
 }
 @keyframes page-in {
   from {
-    opacity: 0;
+    opacity: 0.88;
   }
   to {
     opacity: 1;
@@ -853,10 +817,253 @@ html {
   .marquee-left,
   .marquee-right,
   .menu-in,
-  .page-in {
+  .page-in,
+  .glow-root,
+  .glow-arc,
+  .hero-in {
     animation: none !important;
   }
   [data-parallax] {
     translate: none !important;
   }
 }
+
+/* Navbar dropdowns: opacity fade only */
+.nav-fade {
+  animation: nav-fade 0.12s ease-out both;
+}
+@keyframes nav-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Anything that can be clicked shows the hand cursor */
+a[href],
+button:not(:disabled),
+[role="button"],
+[role="menuitem"],
+summary,
+select,
+label[for] {
+  cursor: pointer;
+}
+
+/* Glow horizon entrance (see components/ui/glow-horizon.tsx): rises into place and fades in.
+   Only transform-type properties and opacity move, and it starts at first paint. */
+.glow-root {
+  translate: var(--glow-rest);
+  animation: glow-rise 2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes glow-rise {
+  from {
+    translate: var(--glow-enter);
+    scale: var(--glow-scale-from);
+    opacity: 0;
+  }
+  to {
+    translate: var(--glow-rest);
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+.glow-arc {
+  animation: glow-arc 2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes glow-arc {
+  from {
+    translate: var(--glow-offset);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* Hero content: enters on its own at first paint (no JavaScript needed), one piece after another */
+.hero-in {
+  animation: hero-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Keyboard focus: one clear ring everywhere */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[role="link"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #8bc43d;
+  outline-offset: 3px;
+}
+/* Taps respond at once, with no zoom delay or grey flash */
+a,
+button,
+[role="button"],
+[role="link"],
+summary,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   Service mascot: thought bubble and chat (see CardCritter.tsx, CritterChat.tsx)
+--------------------------------------------------------------------------- */
+.crit-bubble {
+  position: relative;
+  display: grid;
+  min-width: 132px;
+  max-width: 190px;
+  padding: 9px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.35);
+  font-size: 14px;
+  line-height: 1.25;
+  color: #2b2f2a;
+  animation: crit-bubble-in 0.5s var(--ease-out) both 0.6s;
+}
+.crit-bubble::before,
+.crit-bubble::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+}
+.crit-bubble::before { left: -8px; bottom: -6px; width: 11px; height: 11px; }
+.crit-bubble::after { left: -18px; bottom: -14px; width: 6px; height: 6px; }
+.crit-slot {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  animation: crit-slot 16s linear infinite;
+}
+.crit-slot:nth-child(2) { animation-delay: 4s; }
+.crit-slot:nth-child(3) { animation-delay: 8s; }
+.crit-slot:nth-child(4) { animation-delay: 12s; }
+@keyframes crit-slot {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  22% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+@keyframes crit-bubble-in {
+  from { opacity: 0; scale: 0.8; }
+  to { opacity: 1; scale: 1; }
+}
+.crit-dots { display: inline-flex; gap: 4px; padding: 5px 0; }
+.crit-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #5b6157;
+  animation: crit-dot 1.1s ease-in-out infinite;
+}
+.crit-dots i:nth-child(2) { animation-delay: 0.15s; }
+.crit-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes crit-dot {
+  0%, 60%, 100% { opacity: 0.3; translate: 0 0; }
+  30% { opacity: 1; translate: 0 -3px; }
+}
+.crit-modal { animation: crit-modal-in 0.32s var(--ease-out) both; }
+.crit-backdrop { animation: crit-fade-in 0.25s ease both; }
+@keyframes crit-modal-in {
+  from { opacity: 0; translate: 0 18px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes crit-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.crit-msg { animation: crit-fade-in 0.25s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .crit-bubble, .crit-modal, .crit-backdrop, .crit-msg { animation: none; }
+  .crit-slot { animation: none; }
+  .crit-slot:first-child { opacity: 1; }
+  .crit-dots i { animation: none; opacity: 0.6; }
+}
+
+/* Portfolio hero: the reel fades into black on the left, behind the headline */
+@media (min-width: 1280px) {
+  .reel-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34%);
+    mask-image: linear-gradient(to right, transparent 0, #000 34%);
+  }
+}
+
+/* Service mascots on the home About section: they roll in from the screen edges, land with a little hop, then their bubble appears */
+.buddy-drop {
+  animation: buddy-in 1.7s cubic-bezier(0.22, 0.8, 0.3, 1) var(--bd, 0s) both;
+}
+@keyframes buddy-in {
+  0% { translate: var(--bx) 0; rotate: var(--br); opacity: 0; }
+  10% { opacity: 1; }
+  60% { translate: 0 0; rotate: 0deg; }
+  74% { translate: 0 -38px; }
+  86% { translate: 0 0; }
+  93% { translate: 0 -11px; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buddy-drop { animation: none; }
+}
+
+/* Service guide: the mascot pops back to full size when it turns into another agent; its bubble can point the other way */
+.guide-pop {
+  transform-origin: 50% 85%;
+  animation: guide-pop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes guide-pop {
+  0% { scale: 0.5; opacity: 0; }
+  50% { opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+.crit-bubble-r::before { left: auto; right: -8px; }
+.crit-bubble-r::after { left: auto; right: -18px; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-pop { animation: none; }
+}
+
+/* Service showcase: opens under the folders like an accordion */
+.svc-acc {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.svc-acc[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.svc-acc-in {
+  animation: crit-fade-in 0.45s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-acc { transition: none; }
+  .svc-acc-in { animation: none; }
+}
+
+/* Phone mascot: its "Ask me!" line fades in, stays a few seconds, then fades out */
+.crit-hint { animation: crit-hint 4.5s ease both; }
+@keyframes crit-hint {
+  0% { opacity: 0; translate: -6px 0; }
+  10%, 80% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .crit-hint { animation: none; } }
+
+/* Client Voices: entries fade in when they join the feed (filtering, Load more) */
+.voice-in { animation: crit-fade-in 0.35s ease both; }
+@media (prefers-reduced-motion: reduce) { .voice-in { animation: none; } }

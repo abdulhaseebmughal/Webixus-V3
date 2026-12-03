@@ -49,14 +49,14 @@ export default function BuiltToMake() {
               alt=""
               fill
               sizes="729px"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              className="object-cover"
             />
             <Image
               src={`/assets/work/${t.overlay}.png`}
               alt=""
               fill
               sizes="729px"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent from-[25%] to-black/90 lg:from-[42.4%] lg:to-black/80" />
             <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 p-6 sm:p-[30px] lg:contents">
@@ -72,7 +72,7 @@ export default function BuiltToMake() {
             </a>
             </div>
           </article>
-        ))}
+         ))}
       </div>
     </section>
   );

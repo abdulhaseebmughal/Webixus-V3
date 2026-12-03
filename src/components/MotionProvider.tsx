@@ -20,39 +20,61 @@ export default function MotionProvider() {
     const reveal = (el: HTMLElement) => {
       const delay = Number(el.dataset.revealDelay || 0);
       if (delay) el.style.transitionDelay = `${delay}ms`;
+      const wait = delay || parseInt(el.style.transitionDelay || "0", 10) || 0;
       el.classList.add("is-visible");
       // Clear the delay afterwards so hover effects respond instantly.
       window.setTimeout(() => {
         el.style.transitionDelay = "";
-      }, delay + 1000);
+      }, wait + 900);
     };
 
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            reveal(e.target as HTMLElement);
-            io.unobserve(e.target);
-          }
-        }
+        // Everything that arrives in the same frame is revealed top to bottom, a beat apart, so a row of cards
+        // flows in instead of popping together. An element with its own data-reveal-delay keeps that delay.
+        const batch = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+        batch.forEach((e, i) => {
+          const el = e.target as HTMLElement;
+          if (!el.dataset.revealDelay && batch.length > 1) el.style.transitionDelay = `${Math.min(i, 5) * 70}ms`;
+          reveal(el);
+          io.unobserve(el);
+        });
       },
-      // No negative bottom margin: elements at the very end of the page must still be able to reveal.
-      { threshold: 0.1 },
+      // Start a little before the element enters, so its fade is under way (not just beginning) as it comes into
+      // view. No negative bottom margin: elements at the very end of the page must still be able to reveal.
+      { threshold: 0, rootMargin: "0px 0px 7% 0px" },
     );
 
+    // The elements that move or fill with scroll. Looked up when the page changes, not on every scroll frame.
+    const watched = new WeakSet<Element>();
+    let par: HTMLElement[] = [];
+    let prog: HTMLElement[] = [];
     const scan = () => {
-      document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible):not([data-observed])").forEach((el) => {
-        el.dataset.observed = "";
+      // Remember what this run is already watching in memory, not in the DOM: React Strict Mode (dev)
+      // runs this effect twice, and a marker left on the elements by the first run would stop the
+      // second run from ever observing them, so nothing would reveal.
+      document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)").forEach((el) => {
+        if (watched.has(el)) return;
+        watched.add(el);
         if (reduced) el.classList.add("is-visible");
         else io.observe(el);
       });
+      par = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
+      prog = [...document.querySelectorAll<HTMLElement>("[data-scroll-progress]")];
     };
     scan();
 
     // Re-scan on DOM changes (client navigation) and refresh scroll-driven values.
+    // Coalesced to one scan per frame: a burst of DOM changes (hydration, a chart or canvas mounting) costs one pass.
+    let scanQueued = false;
     const mo = new MutationObserver(() => {
-      scan();
-      if (!reduced) onScroll();
+      if (scanQueued) return;
+      scanQueued = true;
+      requestAnimationFrame(() => {
+        scanQueued = false;
+        scan();
+        if (!reduced) onScroll();
+      });
     });
     mo.observe(document.body, { childList: true, subtree: true });
 
@@ -63,8 +85,6 @@ export default function MotionProvider() {
     const parallax = () => {
       raf = 0;
       const vh = window.innerHeight;
-      const par = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
-      const prog = [...document.querySelectorAll<HTMLElement>("[data-scroll-progress]")];
       const parRects = par.map((el) => el.getBoundingClientRect());
       const progRects = prog.map((el) => el.getBoundingClientRect());
 

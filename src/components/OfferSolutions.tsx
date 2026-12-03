@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PricingModule } from "@/components/ui/pricing-module";
@@ -10,11 +10,38 @@ import Logo3D from "@/components/Logo3D";
 import Book3D from "@/components/Book3D";
 import CarouselStacked from "@/components/ui/carousel-07";
 import VideoLightbox from "@/components/VideoLightbox";
+import CardCritter from "@/components/CardCritter";
 import type { ShowcaseVideo } from "@/lib/offers";
 
 /** Expandable solution cards for an offer page: project preview, live link and the three plans. */
 export default function OfferSolutions({ solutions }: { solutions: Solution[] }) {
   const [open, setOpen] = useState<string | null>(null);
+
+  // Arriving with #anchor (from the folders, the menu or a shared link) opens that card and brings it into view.
+  useEffect(() => {
+    const openFromHash = (hash: string) => {
+      const id = decodeURIComponent(hash.replace(/^#/, ""));
+      const target = solutions.find((s) => s.anchor && s.anchor === id);
+      if (!target) return;
+      setOpen(target.id);
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+    };
+    openFromHash(window.location.hash);
+    const onHash = () => openFromHash(window.location.hash);
+    // Links to another card on the same page change the address without a hashchange event.
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.("a[href*='#']") as HTMLAnchorElement | null;
+      if (!a) return;
+      const u = new URL(a.href, window.location.href);
+      if (u.pathname === window.location.pathname && u.hash) openFromHash(u.hash);
+    };
+    window.addEventListener("hashchange", onHash);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      document.removeEventListener("click", onClick);
+    };
+  }, [solutions]);
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
@@ -27,18 +54,20 @@ export default function OfferSolutions({ solutions }: { solutions: Solution[] })
         return (
           <article
             key={s.id}
+            id={s.anchor}
             data-reveal
             data-reveal-delay={Math.min(index, 3) * 120}
-            className={`solution-card overflow-hidden rounded-[24px] bg-gradient-to-br lg:rounded-[32px] ${s.tint}`}
+            className={`solution-card relative scroll-mt-[120px] overflow-hidden rounded-[24px] bg-gradient-to-br lg:rounded-[32px] ${s.tint}`}
             data-open={isOpen ? "true" : "false"}
           >
+            <CardCritter open={isOpen} variant={index} seed={index + 1} solution={{ id: s.id, title: s.title, label: s.label }} tint={s.tint} />
             {/* Summary: label, title, description and goal. The whole row toggles the details. */}
             <button
               type="button"
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => setOpen(isOpen ? null : s.id)}
-              className="group relative block w-full p-6 pr-20 text-left md:p-10 md:pr-28 lg:px-[60px] lg:py-[56px] lg:pr-[160px]"
+              className="group relative block w-full p-6 pr-20 text-left md:p-10 md:pr-28 pt-[76px] md:pt-[84px] lg:px-[60px] lg:py-[56px] lg:pr-[160px]"
             >
               <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]">
                 {s.label}
@@ -86,7 +115,7 @@ export default function OfferSolutions({ solutions }: { solutions: Solution[] })
                         <div className="mt-5 grid gap-6 lg:mt-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end lg:gap-12">
                           <ProjectShot project={project} />
                           <div>
-                            <h4 className="font-display text-[30px] leading-[1.1] text-black lg:text-[44px]">{project.title}</h4>
+                            <h4 {...(pi === 0 ? { "data-critter-ledge": "" } : {})} className="font-display text-[30px] leading-[1.1] text-black lg:text-[44px]">{project.title}</h4>
                             <p className="mt-3 text-[16px] leading-[26px] text-[#4b4f4a] lg:text-[18px] lg:leading-[29px]">{project.text}</p>
                             {(project.url || project.caseStudy) && (
                               <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
@@ -127,18 +156,22 @@ export default function OfferSolutions({ solutions }: { solutions: Solution[] })
                     </div>
                   )}
 
-                  {/* Pricing */}
-                  <div className="solution-rise mt-10 lg:mt-16" style={{ ["--i" as string]: pricingStep }}>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]">Pricing</p>
-                  </div>
-                  <PricingModule
-                    plans={PLANS}
-                    buttonLabel="Get Started"
-                    buttonHref="/contact"
-                    className="mt-5 lg:mt-6"
-                    cardWrapperClassName="solution-rise"
-                    cardWrapperStyle={(i) => ({ ["--i" as string]: pricingStep + 1 + i })}
-                  />
+                  {/* Pricing: only the cards that have plans */}
+                  {s.showPricing && (
+                    <>
+                      <div className="solution-rise mt-10 lg:mt-16" style={{ ["--i" as string]: pricingStep }}>
+                        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]">Pricing</p>
+                      </div>
+                      <PricingModule
+                        plans={PLANS}
+                        buttonLabel="Get Started"
+                        buttonHref="/contact"
+                        className="mt-5 lg:mt-6"
+                        cardWrapperClassName="solution-rise"
+                        cardWrapperStyle={(i) => ({ ["--i" as string]: pricingStep + 1 + i })}
+                      />
+                    </>
+                  )}
                 </div>
               </div>
             </div>

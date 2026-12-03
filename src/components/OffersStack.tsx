@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SERVICES, serviceHref } from "@/data/services";
 
 type Offer = {
   id: string;
@@ -12,66 +13,31 @@ type Offer = {
   items: string[];
   /** Detail page for this offer; the front card and its button open it.  */
   page?: string;
-  theme: {
+  theme: Theme;
+};
+
+type Theme = {
     card: string; // background / text colour of the card
     muted: string; // secondary text
     chip: string; // deliverable chip
     cta: string; // call-to-action button
     bg?: string; // optional artwork from the existing site assets
-  };
 };
 
-const OFFERS: Offer[] = [
-  {
-    id: "ai-solutions",
-    title: "AI Solutions",
+/** Card look per service. Titles, copy, items and links come from src/data/services.ts. */
+const LOOK: Record<string, { tag: string; theme: Theme }> = {
+  "ai-solutions": {
     tag: "Automate & Scale",
-    text: "Intelligent systems that take repetitive work off your team and keep leads, clients and data moving on their own.",
-    items: ["Train On Your Voice", "AI-Driven SaaS Product (EMS)"],
-    page: "/offers/ai-solutions",
     theme: {
       card: "bg-black text-white",
       muted: "text-white/70",
       chip: "bg-white/10 text-white",
       cta: "bg-lime text-black",
-      bg: "/assets/stories/card1-bg.png",
+      bg: "/assets/stories/card1-bg.jpg",
     },
   },
-  {
-    id: "web-solutions",
-    page: "/offers/web-solutions",
-    title: "Web Solutions",
-    tag: "Build & Convert",
-    text: "Fast, conversion-focused websites and web platforms built to earn trust and turn visitors into enquiries.",
-    items: ["Business Website", "Brand Portfolio"],
-    theme: {
-      card: "bg-lime text-black",
-      muted: "text-black/70",
-      chip: "bg-black/10 text-black",
-      cta: "bg-black text-white",
-    },
-  },
-  {
-    id: "brand-solutions",
-    page: "/offers/brand-solutions",
-    title: "Brand Solutions",
-    tag: "Stand Out",
-    text: "A clear, distinctive identity that makes your business recognisable and consistent everywhere it shows up.",
-    items: ["Brand Strategy", "Logo & Visual Identity", "Brand Guidelines", "Brand Collateral Design"],
-    theme: {
-      card: "bg-[#f0f1fe] text-[#111616]",
-      muted: "text-[#111616]/70",
-      chip: "bg-white text-[#111616]",
-      cta: "bg-black text-white",
-    },
-  },
-  {
-    id: "content-solutions",
-    page: "/offers/content-solutions",
-    title: "Content Solutions",
+  "content-solutions": {
     tag: "Engage & Explain",
-    text: "Video, visuals and copy that explain what you do, hold attention and keep your audience coming back.",
-    items: ["Long Form", "Short Form", "UGC"],
     theme: {
       card: "bg-white text-black",
       muted: "text-[#6f7781]",
@@ -79,22 +45,35 @@ const OFFERS: Offer[] = [
       cta: "bg-lime text-black",
     },
   },
-  {
-    id: "marketing-solutions",
-    page: "/offers/marketing-solutions",
-    title: "Marketing Solutions",
-    tag: "Grow & Acquire",
-    text: "Growth campaigns and acquisition systems that bring in qualified leads and measurable, reportable results.",
-    items: ["Paid Ads Management", "SEO & AEO", "Lead Funnels & B2B Outreach", "Analytics & Reporting"],
+  "web-solutions": {
+    tag: "Build & Convert",
     theme: {
-      card: "bg-black text-white",
-      muted: "text-white/70",
-      chip: "bg-white/10 text-white",
-      cta: "bg-white text-black",
-      bg: "/assets/why/bg.png",
+      card: "bg-lime text-black",
+      muted: "text-black/70",
+      chip: "bg-black/10 text-black",
+      cta: "bg-black text-white",
     },
   },
-];
+  "brand-solutions": {
+    tag: "Stand Out & Grow",
+    theme: {
+      card: "bg-[#f0f1fe] text-[#111616]",
+      muted: "text-[#111616]/70",
+      chip: "bg-white text-[#111616]",
+      cta: "bg-black text-white",
+    },
+  },
+};
+
+const OFFERS: Offer[] = SERVICES.map((s) => ({
+  id: s.slug,
+  title: s.title,
+  tag: LOOK[s.slug].tag,
+  text: s.short,
+  items: s.subs.map((sub) => sub.label),
+  page: serviceHref(s),
+  theme: LOOK[s.slug].theme,
+}));
 
 /**
  * Where a card sits for each depth (0 = front). x / y are multiples of the
@@ -110,9 +89,7 @@ const SLOTS = [
 ];
 
 /** Extra spin each card has while it drops in from the top of the screen. */
-const DROP_SPIN = [-16, 12, -9, 18, -13];
-
-const pad = (n: number) => String(n).padStart(2, "0");
+const DROP_SPIN = [-16, 12, -9, 18];
 
 export default function OffersStack() {
   // order[0] is the card at the front, order[1] directly behind it, and so on.
@@ -285,8 +262,7 @@ export default function OffersStack() {
                   )}
                   <div className="relative flex h-full flex-col">
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-[30px] leading-none md:text-[34px] lg:text-[44px]">{pad(i + 1)}</span>
-                      <span className={`rounded-[40px] px-4 py-2 text-[13px] font-medium uppercase tracking-[0.08em] lg:text-[14px] ${offer.theme.chip}`}>
+                      <span className={`ml-auto rounded-[40px] px-4 py-2 text-[13px] font-medium uppercase tracking-[0.08em] lg:text-[14px] ${offer.theme.chip}`}>
                         {offer.tag}
                       </span>
                     </div>
@@ -314,9 +290,6 @@ export default function OffersStack() {
                       >
                         Discuss This Offer
                       </Link>
-                      <span className={`text-[13px] lg:text-[15px] ${offer.theme.muted}`}>
-                        {pad(i + 1)} / {pad(OFFERS.length)}
-                      </span>
                     </div>
                   </div>
                 </article>

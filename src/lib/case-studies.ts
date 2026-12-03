@@ -3,6 +3,9 @@ export type CaseStudyMeta = {
   slug: string;
   name: string;
   hero: { title: string; text: string };
+  /** Picture for the case studies index (4:3) and what kind of project it was */
+  cover: string;
+  kind: string;
 };
 
 export const CASE_STUDIES: CaseStudyMeta[] = [
@@ -13,6 +16,8 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
       title: "Stallyckan i Mark: A Founding Partnership.",
       text: "How one sentence from a therapeutic farm in Sweden changed the direction of Team Webixus.",
     },
+    cover: "/Offers%20images/web%20solution/stallyckan-cover.jpg",
+    kind: "Business Website",
   },
   {
     slug: "rachel-edionwele",
@@ -21,6 +26,8 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
       title: "From Invisible to Found Online.",
       text: "How a bakery founder in Ghana turned real talent into a business people can find, trust and order from.",
     },
+    cover: "/Offers%20images/web%20solution/rech.jpeg",
+    kind: "Business Website",
   },
   {
     slug: "tabiri-augustus",
@@ -29,6 +36,8 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
       title: "Tabiri Augustus: A Personal Brand for an AI Educator.",
       text: "A portfolio website that turns Tabiri's mission and method into a clear path to a free session.",
     },
+    cover: "/Offers%20images/web%20solution/Web-development-tabiri-cover-img.jpeg",
+    kind: "Brand Portfolio",
   },
   {
     slug: "nneka-akwitti",
@@ -37,6 +46,8 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
       title: "Nneka Akwitti: Beth Consulting.",
       text: "A brand website that presents operational expertise with calm clarity and a clear path to a consultation.",
     },
+    cover: "/Offers%20images/web%20solution/nneka-cover-img.png",
+    kind: "Brand Portfolio",
   },
 ];
 

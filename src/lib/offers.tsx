@@ -12,6 +12,8 @@ export type Solution = {
   anchor?: string;
   /** Soft panel background (Tailwind gradient stops). */
   tint: string;
+  /** Shows the three plans under the card. Only the AI voice card has pricing for now. */
+  showPricing?: boolean;
   /** Real work to show, in order. Without any, an empty preview frame is shown. */
   projects?: Project[];
   /** Brand work shown instead of projects: turnable 3D logos, or a gallery with the 3D guidelines book. */
@@ -178,6 +180,7 @@ export const OFFER_PAGES: OfferPage[] = [
     solutions: solutions("AI Solution", [
       {
         title: "Train On Your Voice",
+        showPricing: true,
         description:
           "An AI assistant trained on your own writing, talks and expertise, so every visitor gets answers in your words, at any hour.",
         meta: "Turn your knowledge into an always-on guide that answers questions, qualifies leads and sounds like you, not like a bot.",

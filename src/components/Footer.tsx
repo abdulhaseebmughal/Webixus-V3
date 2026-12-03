@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SERVICES as SERVICE_DATA, serviceHref } from "@/data/services";
 import NewsletterForm from "@/components/NewsletterForm";
 import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 
@@ -6,25 +7,19 @@ import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 const COMPANY: [string, number][] = [
   ["About", 310.2],
   ["Case Studies", 336.9],
-  ["Offers", 364.1],
+  ["Services", 364.1],
   ["FAQ", 391.8],
   ["Privacy Policy", 419],
   ["Terms of Service", 446.2],
 ];
-const SERVICES: [string, number][] = [
-  ["Digital Marketing", 309.7],
-  ["Visual Designing", 336.9],
-  ["Platforms Development", 364.1],
-  ["Software Development", 394.3],
-  ["Video Production", 421.5],
-  ["Client Acquisition Systems", 448.7],
-  ["Intelligent Automation Systems", 475.8],
-];
+const SERVICE_Y = [309.7, 336.9, 364.1, 391.3];
+const SERVICES: [string, number][] = SERVICE_DATA.map((s, i) => [s.title, SERVICE_Y[i]]);
 const SOCIAL: [string, number][] = [
-  ["Twitter", 310.2],
-  ["Behance", 337.4],
-  ["Instagram", 364.6],
-  ["Dribbble", 391.8],
+  ["LinkedIn", 310.2],
+  ["Twitter", 337.4],
+  ["Behance", 364.6],
+  ["Instagram", 391.8],
+  ["Dribbble", 419],
 ];
 
 const LOGO = [
@@ -50,16 +45,15 @@ const FULL_LOGO = [
 const HREFS: Record<string, string> = {
   About: "/about",
   "Case Studies": "/portfolio",
-  Offers: "/offers",
+  Services: "/services",
   FAQ: "#faq",
-  "Digital Marketing": "/services#solutions",
-  "Visual Designing": "/services/brand-identity",
-  "Platforms Development": "/services#solutions",
-  "Software Development": "/services#solutions",
-  "Video Production": "/services#solutions",
-  "Client Acquisition Systems": "/services#solutions",
-  "Intelligent Automation Systems": "/services#solutions",
+  LinkedIn: "https://www.linkedin.com/company/webixus",
+  ...Object.fromEntries(SERVICE_DATA.map((s) => [s.title, serviceHref(s)])),
 };
+
+// External links open in a new tab.
+const external = (href?: string) =>
+  href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 const LINK_HOVER = "transition-opacity duration-200 hover:opacity-60";
 
@@ -70,6 +64,7 @@ function Column({ items, left }: { items: [string, number][]; left: number }) {
         <a
           key={label}
           href={HREFS[label]}
+          {...external(HREFS[label])}
           className={`absolute hidden -translate-y-1/2 whitespace-nowrap text-[18px] leading-[25.2px] tracking-[-0.04em] text-white lg:block ${HREFS[label] ? LINK_HOVER : ""}`}
           style={{ left, top: y }}
         >
@@ -85,7 +80,7 @@ function MobileList({ items }: { items: [string, number][] }) {
     <ul className="space-y-2 text-[18px] text-white lg:hidden">
       {items.map(([label]) => (
         <li key={label}>
-          <a href={HREFS[label]} className={HREFS[label] ? LINK_HOVER : ""}>
+          <a href={HREFS[label]} {...external(HREFS[label])} className={HREFS[label] ? LINK_HOVER : ""}>
             {label}
           </a>
         </li>
@@ -95,7 +90,7 @@ function MobileList({ items }: { items: [string, number][] }) {
 }
 
 export default function Footer({
-  email = "Haseeb@webixus.com",
+  email = "haseeb@webixus.com",
   logo = "mark",
 }: {
   email?: string;
@@ -140,7 +135,7 @@ export default function Footer({
         Stay connected
       </h2>
       <p className="mt-3 max-w-[544px] text-[16px] leading-[20.8px] tracking-[-0.04em] opacity-60 lg:absolute lg:left-[99px] lg:top-[379px] lg:mt-0">
-        Join our newsletter and stay updated on the latest trends in digital design
+        One practical AI growth idea a week. No spam.
       </p>
 
       <NewsletterForm to={email} />

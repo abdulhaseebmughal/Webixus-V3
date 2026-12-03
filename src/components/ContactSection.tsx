@@ -4,9 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import { ScrollText } from "@/components/ScrollWords";
 import Link from "next/link";
-
-// Inquiries are sent by opening the visitor's email app addressed here.
-const INBOX = "abdulhaseebmughal2006@gmail.com";
+import { SERVICES } from "@/data/services";
+import { buildInquiryMailto } from "@/app/contact/actions";
 
 const PILL =
   "flex h-16 w-[217px] items-center justify-center rounded-[40px] border border-[#161a18] bg-white text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]";
@@ -14,14 +13,7 @@ const LABEL = "block text-[16px] uppercase leading-[21px] text-black";
 const FIELD =
   "block h-[68px] w-full rounded-[118px] border-[1.18px] border-black/15 bg-transparent px-[28px] text-[18.85px] text-black outline-none placeholder:text-black/45 focus:border-black/40";
 
-const OPTIONS = [
-  "Technical SEO audit",
-  "New website",
-  "Branding & design",
-  "Software development",
-  "Automation & AI",
-  "Something else",
-];
+const OPTIONS = [...SERVICES.map((s) => s.title), "Something else"];
 
 const CARDS = [
   {
@@ -53,28 +45,21 @@ const CARDS = [
 export default function ContactSection() {
   const [sent, setSent] = useState(false);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    const get = (k: string) => String(d.get(k) || "").trim();
-    const subject = `New project inquiry from ${get("name")}`;
-    const body = [
-      `Name: ${get("name")}`,
-      `Email: ${get("email")}`,
-      `Website: ${get("website") || "-"}`,
-      `Company: ${get("company") || "-"}`,
-      `Needs help with: ${get("topic")}`,
-      `Monthly digest: ${d.get("digest") ? "Yes" : "No"}`,
-      "",
-      get("message"),
-    ].join("\n");
-    window.location.href = `mailto:${INBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    // The inbox address lives on the server (CONTACT_INBOX); the action returns the ready-to-open mailto link.
+    const res = await buildInquiryMailto(new FormData(e.currentTarget));
+    if (!res.ok) {
+      window.alert("Sorry, we couldn't prepare your message. Please email us directly.");
+      return;
+    }
+    window.location.href = res.url;
     setSent(true);
   };
 
   return (
     <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[1635px] lg:p-0">
-      <Link href="/offers" data-reveal className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px] btn-hover`}>A project in mind</Link>
+      <Link href="/services" data-reveal className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px] btn-hover`}>A project in mind</Link>
       <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[701px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="We're here to help with your next project, partnership, or just a friendly conversation." />
 
       <form

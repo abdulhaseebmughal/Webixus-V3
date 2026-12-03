@@ -14,7 +14,7 @@ const CARDS = [
     textTop: 204,
   },
   {
-    stat: "9+",
+    stat: "10+",
     label: "Countries Served",
     text: "Our work supports clients across international markets, bringing a broader understanding of businesses, audiences, and digital requirements",
     bg: "bg-white",
@@ -23,9 +23,9 @@ const CARDS = [
     textTop: 204,
   },
   {
-    stat: "6+",
-    label: "Core Digital Capabilities",
-    text: "From marketing and visual design to software, video, client acquisition, and intelligent automation, Webixus brings multiple capabilities together under one roof.",
+    stat: "2024",
+    label: "Building Since",
+    text: "Webixus started in 2024 and brings marketing, visual design, software, video, client acquisition, and intelligent automation together under one roof.",
     bg: "bg-[#f0f1fe]",
     lgLeft: "lg:left-[1232px]",
     labelY: 149,
@@ -79,7 +79,7 @@ export default function WhyChoose() {
               key={c.label}
               data-reveal
               data-reveal-delay={i * 120}
-              className={`lift relative w-full overflow-hidden rounded-[20px] p-[30px] lg:h-[300px] lg:p-0 shadow-[0px_4px_14px_0px_rgba(0,0,0,0.1)] lg:absolute lg:top-[696px] lg:w-[486px] ${c.lgLeft} ${c.bg}`}
+              className={`relative w-full overflow-hidden rounded-[20px] p-[30px] lg:h-[300px] lg:p-0 shadow-[0px_4px_14px_0px_rgba(0,0,0,0.1)] lg:absolute lg:top-[696px] lg:w-[486px] ${c.lgLeft} ${c.bg}`}
             >
               <p className="text-right font-display text-[56px] leading-[60px] lg:absolute lg:right-[29px] lg:top-[30px] lg:text-[70px] lg:leading-[70px] text-black [font-variant-numeric:lining-nums]">
                 <CountUp value={c.stat} />

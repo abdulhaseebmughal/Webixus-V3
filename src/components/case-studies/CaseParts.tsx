@@ -253,7 +253,7 @@ export function CaseCta({
 }
 
 /** Previous / next case study, plus a way back to the offer page. */
-export function CaseNav({ slug }: { slug: string }) {
+export function CaseNav({ slug, related = [] }: { slug: string; related?: { label: string; href: string }[] }) {
   const i = CASE_STUDIES.findIndex((c) => c.slug === slug);
   const prev = CASE_STUDIES[(i - 1 + CASE_STUDIES.length) % CASE_STUDIES.length];
   const next = CASE_STUDIES[(i + 1) % CASE_STUDIES.length];
@@ -275,10 +275,15 @@ export function CaseNav({ slug }: { slug: string }) {
           <span className="font-display text-[28px] leading-tight text-black lg:text-[40px]">{next.name}</span>
         </Link>
       </div>
-      <div className="mt-10 text-center">
-        <Link href="/offers/web-solutions" className="text-[15px] font-semibold text-black underline underline-offset-4 lg:text-[17px]">
-          Back to Web Solutions
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[15px] font-semibold lg:text-[17px]">
+        <Link href="/case-studies" className="text-black underline underline-offset-4">
+          Back to all case studies
         </Link>
+        {related.map((r) => (
+          <Link key={r.href} href={r.href} className="text-black underline decoration-black/30 underline-offset-4 transition-colors hover:decoration-black">
+            {r.label}
+          </Link>
+        ))}
       </div>
     </section>
   );

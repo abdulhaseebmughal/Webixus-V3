@@ -13,10 +13,10 @@ const RESOURCES = [
     cls: "bg-cream",
   },
   {
-    title: "Our Offers",
-    text: "Explore AI, Web, Brand, Content and Marketing Solutions and find the right starting point for your business.",
-    href: "/offers#offers",
-    cta: "View offers",
+    title: "Our Services",
+    text: "Explore AI, Content, Web, and Brand & Marketing Solutions and find the right starting point for your business.",
+    href: "/services#offers",
+    cta: "View services",
     cls: "bg-white border border-black/10",
   },
   {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import InnerHero from "@/components/InnerHero";
 import { BrandIntro, BrandStrategy } from "@/components/BrandSections";
-import WhyChoose from "@/components/WhyChoose";
+import WhyChooseCrowd from "@/components/WhyChooseCrowd";
 import CoreValue from "@/components/CoreValue";
 import ClientStories from "@/components/ClientStories";
 import PortfolioGrid from "@/components/PortfolioGrid";
@@ -29,14 +29,14 @@ export default function BrandIdentityPage() {
       />
       <BrandIntro />
       <div className="relative z-10 lg:-mt-[80px]">
-        <WhyChoose />
+        <WhyChooseCrowd />
       </div>
       <CoreValue />
       <BrandStrategy />
       <ClientStories />
       <PortfolioGrid variant="about" overlap={-60} />
       <Faq />
-      <Footer email="abdulhaseebmughal2006@gmail.com" logo="full" />
+      <Footer email="haseeb@webixus.com" logo="full" />
     </main>
   );
 }

@@ -1,11 +1,14 @@
 import Link from "next/link";
-import ClientProjects, { FEATURED_COUNT, projectsLgHeight } from "@/components/ClientProjects";
+import ClientProjects, { projectsLgHeight } from "@/components/ClientProjects";
+
+/** The home page shows only the first four projects. */
+const HOME_COUNT = 4;
 
 export default function Work() {
   return (
     <section
       className="relative w-full rounded-t-[100px] bg-white px-6 py-16 shadow-[0px_1px_75px_rgba(0,0,0,0.05)] lg:h-[var(--sec-h)] lg:overflow-hidden lg:p-0"
-      style={{ ["--sec-h" as string]: `${projectsLgHeight(FEATURED_COUNT)}px` }}
+      style={{ ["--sec-h" as string]: `${projectsLgHeight(HOME_COUNT)}px` }}
     >
       <Link href="/portfolio" data-reveal className="flex h-16 w-[225px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)] lg:absolute lg:left-[100px] lg:top-[180px] btn-hover">
         Proven Results
@@ -19,7 +22,7 @@ export default function Work() {
         real, measurable results for the businesses we work with.
       </p>
 
-      <ClientProjects limit={FEATURED_COUNT} className="mt-12 lg:mt-0" />
+      <ClientProjects limit={HOME_COUNT} still className="mt-12 lg:mt-0" />
     </section>
   );
 }

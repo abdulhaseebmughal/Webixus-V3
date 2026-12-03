@@ -9,7 +9,7 @@ type Props = {
   titleTop?: number;
   textGap?: number;
   btnGap?: number;
-  /** Second (lime) button. Defaults to the Offers page. */
+  /** Second (lime) button. Defaults to the Services page. */
   ctaHref?: string;
   ctaLabel?: string;
 };
@@ -22,7 +22,7 @@ export default function InnerHero({
   titleTop = 246,
   textGap = 20,
   btnGap = 20,
-  ctaHref = "/offers",
+  ctaHref = "/services",
   ctaLabel = "Find Your System",
 }: Props) {
   return (

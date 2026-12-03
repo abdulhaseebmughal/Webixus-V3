@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import Mark3D from "@/components/Mark3D";
 
 const QUESTIONS: [question: string, answer: string][] = [
   [
@@ -11,7 +12,7 @@ const QUESTIONS: [question: string, answer: string][] = [
   ],
   [
     "How much does a website or digital project cost?",
-    "It depends on the scope and goals of the project. Our packages start at $1,500 and every quote is based on what your business actually needs. See the Offers page or contact us for a tailored estimate.",
+    "It depends on the scope and goals of the project. Our packages start at $1,500 and every quote is based on what your business actually needs. See the Services page or contact us for a tailored estimate.",
   ],
   [
     "How long does it take to launch a project?",
@@ -60,12 +61,6 @@ const LOGOS_ROW_2: [string, number][] = [
 // One full cycle of each row (logo count × 240px spacing).
 const ROW_1_SHIFT = LOGOS_ROW_1.length * 240;
 const ROW_2_SHIFT = LOGOS_ROW_2.length * 240;
-
-const SHAPES = [
-  { f: "bc991", l: 276.1, t: 465.65, w: 151.82, h: 377.79 },
-  { f: "19cf0", l: 210.62, t: 465.65, w: 107.28, h: 194.83 },
-  { f: "25b7f", l: 241.15, t: 465.65, w: 131.77, h: 286.06 },
-];
 
 function LogoRow({ logos, shift, top, direction }: { logos: [string, number][]; shift: number; top: number; direction: "left" | "right" }) {
   return (
@@ -116,25 +111,6 @@ export default function Faq() {
 
   return (
     <section id="faq" className="relative w-full scroll-mt-[100px] overflow-hidden px-6 py-16 lg:h-[1538px] lg:p-0">
-      {/* Brand shape: faint at first, fills with the brand green while scrolling (all pieces together) */}
-      <div
-        data-scroll-progress
-        className="pointer-events-none absolute left-0 top-[465.65px] hidden h-[378px] w-[440px] lg:block"
-      >
-        {SHAPES.map((s) => (
-          <Image
-            key={s.f}
-            src={`/assets/faq/shape-${s.f}.svg`}
-            alt=""
-            width={s.w}
-            height={s.h}
-            unoptimized
-            className="scroll-brand float-slow absolute max-w-none"
-            style={{ left: s.l, top: s.t - 465.65, width: s.w, height: s.h }}
-          />
-        ))}
-      </div>
-
       <Link href="/contact" data-reveal className="flex h-16 w-[174px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px] btn-hover">
         Our Faqs
       </Link>
@@ -142,6 +118,11 @@ export default function Faq() {
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.18] tracking-[-0.036em] lg:absolute lg:left-[200px] lg:top-[244px] lg:mt-0 lg:w-[579px]">
         Everything You Need to Know Before We Build.
       </h2>
+
+      {/* The Webixus mark as a 3D model: slow turn, leans to the cursor, drag to spin */}
+      <div data-reveal className="mx-auto mt-10 h-[340px] w-full max-w-[340px] lg:absolute lg:left-[120px] lg:top-[430px] lg:mx-0 lg:mt-0 lg:h-[500px] lg:w-[430px]">
+        <Mark3D className="h-full w-full" />
+      </div>
 
       <ul className="relative z-10 mt-10 lg:absolute lg:left-[567px] lg:top-[415px] lg:mt-0 lg:w-[1152px]">
         {QUESTIONS.map(([q, a], i) => {

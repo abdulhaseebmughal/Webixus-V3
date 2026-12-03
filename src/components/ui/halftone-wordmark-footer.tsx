@@ -94,7 +94,7 @@ const PRESETS: { [K in HalftonePreset]: HalftonePalette } = {
 }
 
 const DEFAULT_COLUMNS: FooterColumn[] = [
-  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "Offers", href: "/offers" }, { label: "Blog", href: "/blog" }] },
+  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "Services", href: "/services" }, { label: "Blog", href: "/blog" }] },
   { title: "Work", links: [{ label: "Portfolio", href: "/portfolio" }, { label: "Services", href: "/services" }] },
   { title: "Contact", links: [{ label: "Get in touch", href: "/contact" }] },
 ]

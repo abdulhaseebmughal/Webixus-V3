@@ -24,15 +24,22 @@ const RESOURCE_LINKS = [
   { label: "FAQs", href: "/resources#faq" },
 ];
 
+// Under Work: the case studies and the client voices feed. The Work label itself still goes to /portfolio.
+const WORK_LINKS = [
+  { label: "Case Studies", href: "/case-studies" },
+  { label: "Client Voices", href: "/client-voices" },
+];
+
 // Which `active` values highlight which nav item.
 const ACTIVE_FOR: Record<string, string[]> = {
+  Home: ["Home"],
   Services: ["Services"],
   Work: ["Work", "Portfolio"],
   About: ["About"],
   Resources: ["Resources", "Blog"],
 };
 
-type MenuId = "services" | "resources";
+type MenuId = "services" | "work" | "resources";
 
 const LINK = "text-[16px] uppercase leading-[21px] tracking-[0.17px] transition-opacity duration-150 hover:opacity-60";
 const SUB_LINK = "block py-[6px] text-[16px] leading-6 transition-opacity duration-150 hover:opacity-60";
@@ -48,7 +55,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
   const [mobileSection, setMobileSection] = useState<MenuId | null>(null);
   const [lang, setLang] = useState<"EN" | "SV">("EN");
   const headerRef = useRef<HTMLElement>(null);
-  const triggers = useRef<Record<MenuId, HTMLButtonElement | null>>({ services: null, resources: null });
+  const triggers = useRef<Record<MenuId, HTMLButtonElement | null>>({ services: null, work: null, resources: null });
   const pathname = usePathname();
 
   const isActive = (key: string) => ACTIVE_FOR[key]?.includes(active);
@@ -103,7 +110,24 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
     if (e.pointerType === "mouse") setMenu(id);
   };
 
-  const trigger = (id: MenuId, label: string, key: string) => (
+  const trigger = (id: MenuId, label: string, key: string, href?: string) =>
+    href ? (
+      // The label itself goes to the page; hovering or focusing it opens the menu of its sections.
+      <Link
+        href={href}
+        ref={(el) => {
+          triggers.current[id] = el as unknown as HTMLButtonElement | null;
+        }}
+        aria-haspopup="true"
+        aria-controls={`menu-${id}`}
+        onClick={closeAll}
+        onFocus={() => setMenu(id)}
+        className={`relative flex items-center gap-[6px] ${LINK} ${isActive(key) ? "font-semibold" : "font-normal"}`}
+      >
+        {label}
+        <ChevronIcon />
+      </Link>
+    ) : (
     <button
       type="button"
       ref={(el) => {
@@ -117,7 +141,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
       {label}
       <ChevronIcon />
     </button>
-  );
+    );
 
   const plain = (href: string, label: string, key: string) => (
     <Link
@@ -136,7 +160,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
     <header
       ref={headerRef}
       onMouseLeave={() => setMenu(null)}
-      className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:px-[100px]"
+      className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[100px]"
     >
       {/* Logo */}
       <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[144px] shrink-0">
@@ -148,7 +172,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             width={Math.round(p.w * 100) / 100}
             height={Math.round(p.h * 100) / 100}
             unoptimized
-            priority
+            loading="eager"
             className="absolute max-w-none"
             style={{ left: p.l, top: p.t, width: p.w, height: p.h }}
           />
@@ -156,12 +180,29 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
       </Link>
 
       {/* Primary links */}
-      <nav aria-label="Primary" className="hidden items-center gap-10 xl:flex">
-        <div className="flex h-[100px] items-center" onPointerEnter={hoverOpen("services")}>
-          {trigger("services", "Services", "Services")}
-        </div>
+      <nav aria-label="Primary" className="hidden items-center gap-10 lg:flex">
         <div className="flex h-[100px] items-center" onPointerEnter={() => setMenu(null)}>
-          {plain("/portfolio", "Work", "Work")}
+          {plain("/", "Home", "Home")}
+        </div>
+        <div className="flex h-[100px] items-center" onPointerEnter={hoverOpen("services")}>
+          {trigger("services", "Services", "Services", "/services")}
+        </div>
+        <div className="relative flex h-[100px] items-center" onPointerEnter={hoverOpen("work")}>
+          {trigger("work", "Work", "Work", "/portfolio")}
+          {menu === "work" && (
+            <ul
+              id="menu-work"
+              className="nav-fade absolute left-1/2 top-full min-w-[200px] -translate-x-1/2 border border-black/20 bg-cream px-6 py-4"
+            >
+              {WORK_LINKS.map((w) => (
+                <li key={w.label}>
+                  <Link href={w.href} onClick={closeAll} className={SUB_LINK}>
+                    {w.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="flex h-[100px] items-center" onPointerEnter={() => setMenu(null)}>
           {plain("/about", "About", "About")}
@@ -189,7 +230,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
       {menu === "services" && (
         <div
           id="menu-services"
-          className="nav-fade absolute inset-x-0 top-full hidden border-b border-black/20 bg-cream px-[100px] py-10 xl:block"
+          className="nav-fade absolute inset-x-0 top-full hidden border-b border-black/20 bg-cream px-[100px] py-10 lg:block"
         >
           <div className="grid grid-cols-4 gap-10">
             {SERVICES.map((svc) => (
@@ -247,7 +288,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           onClick={() => setMobileOpen((v) => !v)}
-          className="relative flex size-[46px] items-center justify-center rounded-full border border-black/20 xl:hidden"
+          className="relative flex size-[46px] items-center justify-center rounded-full border border-black/20 lg:hidden"
         >
           <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#000" strokeWidth="2" aria-hidden>
             {mobileOpen ? <path d="M2 2l14 10M16 2L2 12" /> : <path d="M0 2h18M0 7h18M0 12h18" />}
@@ -259,20 +300,30 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="nav-fade absolute left-0 right-0 top-full z-40 max-h-[calc(100vh-100px)] overflow-y-auto border-b border-black/20 bg-cream px-6 pb-8 pt-2 xl:hidden"
+          className="nav-fade absolute left-0 right-0 top-full z-40 max-h-[calc(100vh-100px)] overflow-y-auto border-b border-black/20 bg-cream px-6 pb-8 pt-2 lg:hidden"
         >
           <ul>
             <li className="border-b border-black/10">
-              <button
-                type="button"
-                aria-expanded={mobileSection === "services"}
-                aria-controls="m-services"
-                onClick={() => setMobileSection((m) => (m === "services" ? null : "services"))}
-                className={`flex w-full items-center justify-between py-4 text-left text-[18px] uppercase tracking-[0.17px] ${isActive("Services") ? "font-semibold" : ""}`}
-              >
-                Services
-                <ChevronIcon />
-              </button>
+              <Link href="/" onClick={closeAll} className={`block py-4 text-[18px] uppercase tracking-[0.17px] ${isActive("Home") ? "font-semibold" : ""}`}>
+                Home
+              </Link>
+            </li>
+            <li className="border-b border-black/10">
+              <div className="flex items-center justify-between">
+                <Link href="/services" onClick={closeAll} className={`flex-1 py-4 text-left text-[18px] uppercase tracking-[0.17px] ${isActive("Services") ? "font-semibold" : ""}`}>
+                  Services
+                </Link>
+                <button
+                  type="button"
+                  aria-expanded={mobileSection === "services"}
+                  aria-controls="m-services"
+                  aria-label="Show the service sections"
+                  onClick={() => setMobileSection((m) => (m === "services" ? null : "services"))}
+                  className="flex size-12 items-center justify-center"
+                >
+                  <ChevronIcon />
+                </button>
+              </div>
               {mobileSection === "services" && (
                 <div id="m-services" className="pb-4">
                   {SERVICES.map((svc) => (
@@ -295,16 +346,39 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
                 </div>
               )}
             </li>
-            {[
-              { href: "/portfolio", label: "Work", key: "Work" },
-              { href: "/about", label: "About", key: "About" },
-            ].map((l) => (
-              <li key={l.label} className="border-b border-black/10">
-                <Link href={l.href} onClick={closeAll} className={`block py-4 text-[18px] uppercase tracking-[0.17px] ${isActive(l.key) ? "font-semibold" : ""}`}>
-                  {l.label}
+            <li className="border-b border-black/10">
+              <div className="flex items-center justify-between">
+                <Link href="/portfolio" onClick={closeAll} className={`flex-1 py-4 text-left text-[18px] uppercase tracking-[0.17px] ${isActive("Work") ? "font-semibold" : ""}`}>
+                  Work
                 </Link>
-              </li>
-            ))}
+                <button
+                  type="button"
+                  aria-expanded={mobileSection === "work"}
+                  aria-controls="m-work"
+                  aria-label="Show Case Studies and Client Voices"
+                  onClick={() => setMobileSection((m) => (m === "work" ? null : "work"))}
+                  className="flex size-12 items-center justify-center"
+                >
+                  <ChevronIcon />
+                </button>
+              </div>
+              {mobileSection === "work" && (
+                <ul id="m-work" className="pb-3">
+                  {WORK_LINKS.map((w) => (
+                    <li key={w.label}>
+                      <Link href={w.href} onClick={closeAll} className={SUB_LINK}>
+                        {w.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+            <li className="border-b border-black/10">
+              <Link href="/about" onClick={closeAll} className={`block py-4 text-[18px] uppercase tracking-[0.17px] ${isActive("About") ? "font-semibold" : ""}`}>
+                About
+              </Link>
+            </li>
             <li className="border-b border-black/10">
               <button
                 type="button"

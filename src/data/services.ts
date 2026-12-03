@@ -5,6 +5,8 @@ export type ServiceSub = {
   anchor?: string;
   /** Small secondary text shown under the label in the navbar menu. */
   note?: string;
+  /** One line on what the item does, shown on the homepage cards. */
+  text: string;
 };
 
 export type Service = {
@@ -20,10 +22,10 @@ export const SERVICES: Service[] = [
     slug: "ai-solutions",
     short: "AI that finds, answers and follows up with your clients.",
     subs: [
-      { label: "AI client system" },
-      { label: "AI assistants & chatbots" },
-      { label: "Workflow automation" },
-      { label: "CRM & lead funnels", anchor: "crm-lead-funnels" },
+      { label: "AI client system", text: "A system that guides the right visitors toward a conversation with you." },
+      { label: "AI assistants & chatbots", text: "Answer questions and guide visitors on your site at any hour." },
+      { label: "Workflow automation", text: "Hand repeat tasks to automation so your time goes to clients." },
+      { label: "CRM & lead funnels", text: "Capture, track and follow up every enquiry in one place.", anchor: "crm-lead-funnels" },
     ],
   },
   {
@@ -31,10 +33,10 @@ export const SERVICES: Service[] = [
     slug: "content-solutions",
     short: "Content that explains, engages and converts.",
     subs: [
-      { label: "Reels & short videos", anchor: "short-form-video" },
-      { label: "Promo & product videos" },
-      { label: "AI-powered content", anchor: "ai-powered-content", note: "Powered by Flowmac" },
-      { label: "Video editing" },
+      { label: "Reels & short videos", text: "Short videos that explain your work and keep people watching.", anchor: "short-form-video" },
+      { label: "Promo & product videos", text: "Clear videos that show what you offer and why it matters." },
+      { label: "AI-powered content", text: "Content made faster with AI and checked by people.", anchor: "ai-powered-content", note: "Powered by Flowmac" },
+      { label: "Video editing", text: "Raw footage turned into clean videos that are ready to post." },
     ],
   },
   {
@@ -42,10 +44,10 @@ export const SERVICES: Service[] = [
     slug: "web-solutions",
     short: "Websites and platforms built to convert.",
     subs: [
-      { label: "Business websites", anchor: "business-websites" },
-      { label: "E-commerce" },
-      { label: "Web apps & SaaS" },
-      { label: "UI/UX design" },
+      { label: "Business websites", text: "Clear sites that explain what you do and lead to a next step.", anchor: "business-websites" },
+      { label: "E-commerce", text: "Online stores that are easy to browse and easy to buy from." },
+      { label: "Web apps & SaaS", text: "Custom web tools and platforms built around how you work." },
+      { label: "UI/UX design", text: "Layouts and flows designed so people know what to do next." },
     ],
   },
   {
@@ -54,10 +56,10 @@ export const SERVICES: Service[] = [
     slug: "brand-solutions",
     short: "Brands that are clear, distinct and remembered.",
     subs: [
-      { label: "Brand identity & strategy", anchor: "brand-identity-strategy" },
-      { label: "SEO & AI search (AEO)", anchor: "seo-aeo" },
-      { label: "Paid ads", anchor: "paid-ads" },
-      { label: "Lead generation & analytics", anchor: "lead-gen" },
+      { label: "Brand identity & strategy", text: "A clear look and message that people remember.", anchor: "brand-identity-strategy" },
+      { label: "SEO & AI search (AEO)", text: "Be found on Google and inside AI answers.", anchor: "seo-aeo" },
+      { label: "Paid ads", text: "Ads that bring the right people to the right page.", anchor: "paid-ads" },
+      { label: "Lead generation & analytics", text: "Bring in leads and see what is working.", anchor: "lead-gen" },
     ],
   },
 ];

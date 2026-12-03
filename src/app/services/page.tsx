@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import InnerHero from "@/components/InnerHero";
 import OffersStack from "@/components/OffersStack";
-import WhyChoose from "@/components/WhyChoose";
+import WhyChooseCrowd from "@/components/WhyChooseCrowd";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import Link from "next/link";
@@ -48,7 +48,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <WhyChoose />
+      <WhyChooseCrowd />
       <Faq />
       <Footer email="haseeb@webixus.com" logo="full" />
     </main>

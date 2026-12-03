@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import PortfolioGrid from "@/components/PortfolioGrid";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
+import WorkReel from "@/components/WorkReel";
+import BrandBooks from "@/components/BrandBooks";
 
 export const metadata: Metadata = {
   title: "Portfolio | Webixus",
@@ -17,7 +18,8 @@ export default function PortfolioPage() {
     <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
       <Navbar active="Portfolio" />
       <section className="relative h-[789px] w-full overflow-hidden text-white">
-        <Image src="/assets/hero/hero-bg.png" alt="" fill priority sizes="1920px" className="hero-zoom object-cover object-top" />
+        <div className="absolute inset-0 bg-black" />
+        <WorkReel />
         <div className="absolute left-6 top-[146px] w-[calc(100%-48px)] max-w-[754px] lg:left-[150px] lg:top-[246px]">
           <h1 data-reveal className="font-display text-[clamp(44px,3.33vw,64px)] lg:text-[63.94px] leading-[1.156] tracking-[0.0002em]">
             Real Projects. Distinctive Digital Experiences.
@@ -30,15 +32,16 @@ export default function PortfolioPage() {
             <Link href="/contact" className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-white text-[16px] font-semibold capitalize tracking-[0.16px] text-black">
               Start a Project
             </Link>
-            <Link href="/offers" className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black">
+            <Link href="/services" className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black">
               Find Your System
             </Link>
           </div>
         </div>
       </section>
       <PortfolioGrid />
+      <BrandBooks />
       <Faq />
-      <Footer email="abdulhaseebmughal2006@gmail.com" logo="full" />
+      <Footer email="haseeb@webixus.com" logo="full" />
     </main>
   );
 }

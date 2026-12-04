@@ -1,6 +1,22 @@
 "use server";
 
+import tls from "node:tls";
 import nodemailer from "nodemailer";
+
+/**
+ * Certificates the mail connection trusts: Node's own list plus the operating system's store, as a browser does.
+ * Antivirus mail scanning (Avast Mail Shield on the studio PC) puts its own root certificate in the system store, so
+ * without it the connection fails with "self signed certificate in certificate chain". Verification stays on.
+ */
+const TRUSTED_CA = (() => {
+  // getCACertificates is in Node 22.15 and later; the installed @types/node does not describe it yet
+  const get = (tls as unknown as { getCACertificates?: (kind: "default" | "system") => string[] }).getCACertificates;
+  try {
+    return typeof get === "function" ? [...get("default"), ...get("system")] : undefined;
+  } catch {
+    return undefined;
+  }
+})();
 
 /**
  * Contact form delivery. Every field of the form (name, email, website URL, company, topic, message, digest) is sent
@@ -66,6 +82,7 @@ export async function sendInquiry(d: FormData): Promise<InquiryResult> {
       requireTLS: port !== 465,
       auth: { user, pass },
       connectionTimeout: 20_000,
+      ...(TRUSTED_CA ? { tls: { ca: TRUSTED_CA } } : {}),
     });
     await transport.sendMail({
       from: `Webixus website <${user}>`,
@@ -80,7 +97,6 @@ export async function sendInquiry(d: FormData): Promise<InquiryResult> {
     });
     return { ok: true };
   } catch (err) {
-    console.error("Contact form mail failed", err instanceof Error ? err.message : err);
-    return { ok: false, reason: "failed" };
+    console.error("Contact form mail failed", err instanceof Error ? err.message : err);    return { ok: false, reason: "failed" };
   }
 }

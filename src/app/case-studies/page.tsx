@@ -6,10 +6,11 @@ import InnerHero from "@/components/InnerHero";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import { CASE_STUDIES } from "@/lib/case-studies";
+import { REVEAL_GROUP, REVEAL_ITEM } from "@/components/ui/cards";
 
 export const metadata: Metadata = {
   title: "Case Studies | Webixus",
-  description: "A closer look at how strategy, design and technology came together for the businesses we work with.",
+  description: "A closer look at how strategy design and technology came together for the businesses we work with.",
 };
 
 export default function CaseStudiesPage() {
@@ -18,7 +19,7 @@ export default function CaseStudiesPage() {
       <Navbar active="Portfolio" />
       <InnerHero
         title="Real Stories Behind The Work."
-        text="A closer look at how strategy, design and technology came together for the businesses we work with, and what changed for them."
+        text="A closer look at how strategy design and technology came together for the businesses we work with and what changed for them."
         ctaHref="#stories"
         ctaLabel="Read The Stories"
       />
@@ -31,13 +32,13 @@ export default function CaseStudiesPage() {
           How We Helped Clients Thrive
         </h2>
         <p data-reveal data-reveal-delay="200" className="mt-4 max-w-[819px] text-[20px] leading-[30px] tracking-[-0.006em] lg:text-[28px] lg:leading-[36px]">
-          Each one starts with a business goal and ends with something people can find, trust and act on.
+          Each one starts with a business goal and ends with something people can find trust and act on.
         </p>
 
-        <ul className="mt-12 grid gap-x-6 gap-y-14 md:grid-cols-2 lg:mt-[80px] lg:gap-x-8 lg:gap-y-[72px]">
+        <ul className={`${REVEAL_GROUP} mt-12 grid gap-x-6 gap-y-14 md:grid-cols-2 lg:mt-[80px] lg:gap-x-8 lg:gap-y-[72px]`}>
           {CASE_STUDIES.map((c, i) => (
             <li key={c.slug} data-reveal data-reveal-delay={(i % 2) * 120}>
-              <Link href={`/case-studies/${c.slug}`} aria-label={`Read the ${c.name} case study`} className="group block outline-none">
+              <Link href={`/case-studies/${c.slug}`} aria-label={`Read the ${c.name} case study`} className={`${REVEAL_ITEM} group block outline-none focus-visible:ring-0`}>
                 <span className="relative block aspect-[4/3] overflow-hidden rounded-[5px] bg-[#111] group-focus-visible:ring-2 group-focus-visible:ring-lime group-focus-visible:ring-offset-4">
                   <Image src={c.cover} alt={`${c.name} website built by Webixus`} fill priority={i < 2} sizes="(min-width: 1280px) 860px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
                   <span className="absolute left-[16px] top-[16px] flex h-[36px] items-center rounded-[100px] bg-white px-[14px] font-[Arial,Helvetica,sans-serif] text-[16px] leading-6 tracking-[-0.3px] text-black lg:left-[24px] lg:top-[24px] lg:h-[46px] lg:px-[20px] lg:text-[22px]">{c.name}</span>

@@ -5,15 +5,11 @@ import Image from "next/image";
 import { SERVICES, serviceHref, subHref } from "@/data/services";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLang } from "@/components/i18n/LangProvider";
 
-// Logo letter shapes, positioned inside a 144x100 box (px values derived from the Figma frame).
+// The green W mark, positioned inside the 100px tall logo box (px values derived from the Figma frame).
+// The rest of the name (EBIXUS) is set as text in Didot (font-didot), not drawn.
 const LOGO_PARTS = [
-  { src: "logo-9be4e", l: 23.65, t: 25.37, w: 25.39, h: 40.2 },
-  { src: "logo-063d7", l: 42.46, t: 25.37, w: 26.95, h: 40.2 },
-  { src: "logo-ef6cd", l: 63.97, t: 25.37, w: 17.05, h: 40.2 },
-  { src: "logo-de028", l: 73.38, t: 25.33, w: 29.89, h: 40.25 },
-  { src: "logo-bd2c3", l: 98.34, t: 25.37, w: 26.9, h: 40.58 },
-  { src: "logo-6eed4", l: 119.65, t: 25, w: 24.79, h: 40.95 },
   { src: "logo-3b522", l: 8.67, t: 25.35, w: 19.95, h: 49.65 },
   { src: "logo-23ded", l: 0.03, t: 25.33, w: 14.1, h: 25.61 },
   { src: "logo-90ae2", l: 4.06, t: 25.35, w: 17.32, h: 37.6 },
@@ -53,7 +49,8 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
   const [menu, setMenu] = useState<MenuId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MenuId | null>(null);
-  const [lang, setLang] = useState<"EN" | "SV">("EN");
+  const { lang: current, setLang } = useLang();
+  const lang = current === "sv" ? "SV" : "EN";
   const headerRef = useRef<HTMLElement>(null);
   const triggers = useRef<Record<MenuId, HTMLButtonElement | null>>({ services: null, work: null, resources: null });
   const pathname = usePathname();
@@ -90,16 +87,8 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
     setMobileOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem("lang");
-    if (saved === "SV") setLang("SV");
-  }, []);
-
-  const chooseLang = (l: "EN" | "SV") => {
-    setLang(l);
-    window.localStorage.setItem("lang", l);
-    document.documentElement.lang = l === "SV" ? "sv" : "en";
-  };
+  // The site always opens in English. SV is chosen here and kept while moving between pages.
+  const chooseLang = (l: "EN" | "SV") => setLang(l === "SV" ? "sv" : "en");
 
   const closeAll = () => {
     setMenu(null);
@@ -163,7 +152,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
       className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[100px]"
     >
       {/* Logo */}
-      <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[144px] shrink-0">
+      <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[188px] shrink-0">
         {LOGO_PARTS.map((p) => (
           <Image
             key={p.src}
@@ -177,6 +166,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             style={{ left: p.l, top: p.t, width: p.w, height: p.h }}
           />
         ))}
+        <span aria-hidden className="absolute left-[31px] top-[25px] font-didot text-[44px] font-medium leading-[40px] tracking-[0.01em] text-black">EBIXUS</span>
       </Link>
 
       {/* Primary links */}

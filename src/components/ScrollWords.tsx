@@ -1,15 +1,22 @@
+"use client";
+
+import { useLang } from "@/components/i18n/LangProvider";
+
 /**
  * Splits text into words that fill from one colour to another as the visitor scrolls.
  * An ancestor (or the element itself) needs `data-scroll-progress`, which MotionProvider
  * keeps updated with a --p value from 0 to 1. Colours come from --sw-from / --sw-to.
+ * The text is translated whole before it is split, so a sentence never turns into word by word Swedish.
  */
 export default function ScrollWords({ text }: { text: string }) {
-  const words = text.split(/\s+/).filter(Boolean);
+  const { t } = useLang();
+  const words = t(text).split(/\s+/).filter(Boolean);
   return (
     <>
       {words.map((w, i) => (
         <span
           key={i}
+          data-no-i18n
           className="scroll-word"
           style={{ ["--i" as string]: i, ["--n" as string]: words.length }}
         >

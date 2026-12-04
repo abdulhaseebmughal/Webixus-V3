@@ -312,7 +312,7 @@ function ShortFormCarousel({ title, items, label }: { title: string; items: Show
         slides={items.map((v) => ({ image: v.thumb ?? "", title: v.title, description: v.description ?? "", badge: v.badge ?? "Short" }))}
         onOpen={(i) => setPlaying(items[i])}
       />
-      <p className="text-center text-[14px] text-[#5f645e] lg:text-[16px]">Drag to browse, tap the front video to play</p>
+      <p className="text-center text-[14px] text-[#5f645e] lg:text-[16px]">Drag to browse tap the front video to play</p>
       <VideoLightbox video={playing} onClose={() => setPlaying(null)} />
     </div>
   );

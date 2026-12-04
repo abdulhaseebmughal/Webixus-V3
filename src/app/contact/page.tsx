@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Contact | Webixus",
   description:
-    "Whether you have a project in mind, a question, or simply want to explore ideas, we'd love to hear from you.",
+    "Whether you have a project in mind a question or simply want to explore ideas we would love to hear from you.",
 };
 
 export default function ContactPage() {
@@ -17,7 +17,7 @@ export default function ContactPage() {
       <Navbar active="Contact" />
       <InnerHero
         title="Your Next Big Move Starts Here."
-        text="Whether you have a project in mind, a question, or simply want to explore ideas, we'd love to hear from you. Let's turn your vision into reality."
+        text="Whether you have a project in mind a question or simply want to explore ideas we would love to hear from you. Let us turn your vision into reality."
         titleWidth={612}
       />
       <ContactSection />

@@ -20,22 +20,22 @@ export const SERVICES: Service[] = [
   {
     title: "AI Solutions",
     slug: "ai-solutions",
-    short: "AI that finds, answers and follows up with your clients.",
+    short: "AI that finds answers and follows up with your clients.",
     subs: [
       { label: "AI client system", text: "A system that guides the right visitors toward a conversation with you." },
       { label: "AI assistants & chatbots", text: "Answer questions and guide visitors on your site at any hour." },
       { label: "Workflow automation", text: "Hand repeat tasks to automation so your time goes to clients." },
-      { label: "CRM & lead funnels", text: "Capture, track and follow up every enquiry in one place.", anchor: "crm-lead-funnels" },
+      { label: "CRM & lead funnels", text: "Capture track and follow up every enquiry in one place.", anchor: "crm-lead-funnels" },
     ],
   },
   {
     title: "Content Solutions",
     slug: "content-solutions",
-    short: "Content that explains, engages and converts.",
+    short: "Content that explains engages and converts.",
     subs: [
       { label: "Reels & short videos", text: "Short videos that explain your work and keep people watching.", anchor: "short-form-video" },
       { label: "Promo & product videos", text: "Clear videos that show what you offer and why it matters." },
-      { label: "AI-powered content", text: "Content made faster with AI and checked by people.", anchor: "ai-powered-content", note: "Powered by Flowmac" },
+      { label: "AI powered content", text: "Content made faster with AI and checked by people.", anchor: "ai-powered-content", note: "Powered by Flowmac" },
       { label: "Video editing", text: "Raw footage turned into clean videos that are ready to post." },
     ],
   },
@@ -45,7 +45,7 @@ export const SERVICES: Service[] = [
     short: "Websites and platforms built to convert.",
     subs: [
       { label: "Business websites", text: "Clear sites that explain what you do and lead to a next step.", anchor: "business-websites" },
-      { label: "E-commerce", text: "Online stores that are easy to browse and easy to buy from." },
+      { label: "Ecommerce", text: "Online stores that are easy to browse and easy to buy from." },
       { label: "Web apps & SaaS", text: "Custom web tools and platforms built around how you work." },
       { label: "UI/UX design", text: "Layouts and flows designed so people know what to do next." },
     ],
@@ -54,7 +54,7 @@ export const SERVICES: Service[] = [
     // Brand and marketing share one page; the marketing subs are anchored sections on it.
     title: "Brand & Marketing",
     slug: "brand-solutions",
-    short: "Brands that are clear, distinct and remembered.",
+    short: "Brands that are clear distinct and remembered.",
     subs: [
       { label: "Brand identity & strategy", text: "A clear look and message that people remember.", anchor: "brand-identity-strategy" },
       { label: "SEO & AI search (AEO)", text: "Be found on Google and inside AI answers.", anchor: "seo-aeo" },

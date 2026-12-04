@@ -14,12 +14,12 @@ export default function PricingHero() {
           className="hero-zoom object-cover object-top"
         />
         <div className="absolute left-6 top-[100px] max-w-[754px] lg:left-[136px] lg:top-[210px]">
-          <h1 data-reveal className="font-display text-[clamp(44px,3.33vw,64px)] lg:text-[63.94px] leading-[1.156] tracking-[0.0002em]">
+          <h1 data-reveal className="font-display text-[clamp(50px,4.2vw,80px)] lg:text-[80px] leading-[1.156] tracking-[0.0002em]">
             The Right System for Your Next Stage of Growth.
           </h1>
           <p data-reveal data-reveal-delay="150" className="mt-[20px] max-w-[736px] text-[17px] leading-[25px]">
-            Every business needs a different starting point. Whether you&apos;re building your
-            online presence, establishing credibility, or strengthening your market position,
+            Every business needs a different starting point. Whether you are building your
+            online presence establishing credibility or strengthening your market position
             choose a system designed around your goals.
           </p>
           <div data-reveal data-reveal-delay="300" className="mt-[20px] flex flex-wrap gap-5">

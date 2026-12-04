@@ -13,9 +13,9 @@ export default function PortfolioGrid({ variant = "portfolio", overlap = 87 }: {
         Proven Results
       </Link>
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[100px] lg:top-[288px] lg:mt-0 lg:whitespace-nowrap">
-        How We&apos;ve Helped Clients Thrive
+        How We Have Helped Clients Thrive
       </h2>
-      <ScrollText data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] tracking-[-0.006em] lg:absolute lg:left-[100px] lg:top-[370px] lg:mt-0 lg:w-[819px] lg:text-[28px] lg:leading-[36px]" text="A selection of projects where strategy, design and technology came together to deliver real, measurable results for the businesses we work with." />
+      <ScrollText data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] tracking-[-0.006em] lg:absolute lg:left-[100px] lg:top-[370px] lg:mt-0 lg:w-[819px] lg:text-[28px] lg:leading-[36px]" text="A selection of projects where strategy and design and technology came together to deliver real and measurable results for the businesses we work with." />
 
       <ClientProjects limit={count} className="mt-12 lg:mt-0" />
     </section>

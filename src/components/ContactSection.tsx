@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ScrollText } from "@/components/ScrollWords";
 import Link from "next/link";
 import { SERVICES } from "@/data/services";
-import { buildInquiryMailto } from "@/app/contact/actions";
+import { sendInquiry } from "@/app/contact/actions";
 
 const PILL =
   "flex h-16 w-[217px] items-center justify-center rounded-[40px] border border-[#161a18] bg-white text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]";
@@ -42,25 +42,44 @@ const CARDS = [
   },
 ];
 
+/** What the visitor sees after pressing Send Message */
+const STATUS: Record<Exclude<Status, "idle" | "sending">, string> = {
+  sent: "Thank you. Your message has been sent. We will reply within one business day.",
+  "mail-app": "Your email app has opened with your message ready to send.",
+  invalid: "Please add your name and a valid email address.",
+  error: "We could not send your message. Please try again or email Haseeb@webixus.com",
+};
+type Status = "idle" | "sending" | "sent" | "mail-app" | "invalid" | "error";
+
 export default function ContactSection() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // The inbox address lives on the server (CONTACT_INBOX); the action returns the ready-to-open mailto link.
-    const res = await buildInquiryMailto(new FormData(e.currentTarget));
-    if (!res.ok) {
-      window.alert("Sorry, we couldn't prepare your message. Please email us directly.");
-      return;
+    if (status === "sending") return;
+    const form = e.currentTarget;
+    setStatus("sending");
+    // The server sends every field to the inbox (see app/contact/actions.ts); the address never reaches the browser.
+    try {
+      const res = await sendInquiry(new FormData(form));
+      if (res.ok) {
+        form.reset();
+        setStatus("sent");
+      } else if (res.reason === "not-configured") {
+        window.location.href = res.mailto;
+        setStatus("mail-app");
+      } else {
+        setStatus(res.reason === "invalid" ? "invalid" : "error");
+      }
+    } catch {
+      setStatus("error");
     }
-    window.location.href = res.url;
-    setSent(true);
   };
 
   return (
     <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[1635px] lg:p-0">
       <Link href="/services" data-reveal className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px] btn-hover`}>A project in mind</Link>
-      <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[701px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="We're here to help with your next project, partnership, or just a friendly conversation." />
+      <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[701px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="We are here to help with your next project partnership or just a friendly conversation." />
 
       <form
         className="relative mt-12 overflow-hidden rounded-[20px] bg-[#f2f2f2] p-6 lg:absolute lg:left-[200px] lg:top-[341px] lg:mt-0 lg:h-[1143px] lg:w-[1020px] lg:p-0"
@@ -71,7 +90,7 @@ export default function ContactSection() {
           Get In Touch
         </h2>
         <p className="mt-3 text-[18.85px] leading-[28px] text-black/60 lg:absolute lg:left-[56.56px] lg:top-[135px] lg:mt-0">
-          We&apos;re here to help with your next project, partnership, or just a friendly
+          We are here to help with your next project partnership or just a friendly
           conversation.
         </p>
 
@@ -124,20 +143,26 @@ export default function ContactSection() {
           <input type="checkbox" name="digest" className="size-[21px] rounded-[5px] accent-black" />
           Send me the monthly technical SEO digest
         </label>
+        {/* Left empty by people; a bot that fills it is quietly ignored */}
+        <input type="text" name="company_site" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
         <button
           type="submit"
-          className="btn-hover mt-6 flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black lg:absolute lg:left-[53px] lg:top-[1060px] lg:mt-0"
+          disabled={status === "sending"}
+          aria-busy={status === "sending"}
+          className="btn-hover mt-6 flex h-[46px] w-[200px] items-center justify-center gap-2 rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black disabled:cursor-wait disabled:opacity-70 lg:absolute lg:left-[53px] lg:top-[1060px] lg:mt-0"
         >
-          Send Message
+          {status === "sending" && <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-black/25 border-t-black" />}
+          {status === "sending" ? "Sending" : "Send Message"}
         </button>
-        {sent && (
-          <p
-            role="status"
-            className="mt-3 text-[16px] leading-6 text-black/60 lg:absolute lg:left-[278px] lg:top-[1071px] lg:mt-0"
-          >
-            Your email app has opened with your message ready to send.
-          </p>
-        )}
+        <p
+          role="status"
+          aria-live="polite"
+          className={`mt-3 text-[16px] leading-6 lg:absolute lg:left-[278px] lg:top-[1060px] lg:mt-0 lg:w-[680px] ${
+            status === "error" || status === "invalid" ? "text-[#8a2c1f]" : "text-black/70"
+          }`}
+        >
+          {status !== "idle" && status !== "sending" ? STATUS[status] : ""}
+        </p>
       </form>
 
       <div className="mt-8 flex flex-col gap-6 lg:mt-0 lg:block">

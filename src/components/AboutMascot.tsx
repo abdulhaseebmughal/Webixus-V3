@@ -42,7 +42,7 @@ export default function AboutMascot() {
               <span className="crit-slot"><span className="crit-dots"><i /><i /><i /></span></span>
               <span className="crit-slot">Need a quick answer?</span>
               <span className="crit-slot"><span className="crit-dots"><i /><i /><i /></span></span>
-              <span className="crit-slot">Looking for something? Ask me!</span>
+              <span className="crit-slot">Looking for something? Ask me.</span>
             </div>
           </div>
         )}
@@ -66,7 +66,7 @@ export default function AboutMascot() {
             className="left-0 top-0"
           />
         </div>
-        <p className="mb-6 rounded-[18px] rounded-bl-[4px] bg-[#f3f5ee] px-4 py-2.5 text-[15px] leading-[21px] text-[#2b2f2a]">Need a quick answer? Tap me and ask!</p>
+        <p className="mb-6 rounded-[18px] rounded-bl-[4px] bg-[#f3f5ee] px-4 py-2.5 text-[15px] leading-[21px] text-[#2b2f2a]">Need a quick answer? Tap me and ask.</p>
       </div>
 
       {chat && (
@@ -74,7 +74,7 @@ export default function AboutMascot() {
           solution={{ id: "studio", title: "Webixus", label: "AI Studio" }}
           tint={TINT}
           look={look}
-          greeting="Hi, I'm the Webixus studio mascot! Need a quick answer, or looking for something? Ask me and I'll help you find it."
+          greeting="Hi I am the Webixus studio mascot. Need a quick answer or looking for something? Ask me and I will help you find it."
           suggestions={["What does Webixus do?", "Which service is right for me?", "Show me your work", "How do we get started?"]}
           onClose={() => setChat(false)}
         />

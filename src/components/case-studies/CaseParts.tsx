@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import ScrollWords from "@/components/ScrollWords";
 import { CASE_STUDIES } from "@/lib/case-studies";
+import { REVEAL_GROUP, REVEAL_ITEM } from "@/components/ui/cards";
 
 /* Shared building blocks for the case study pages. Text that should fill from
    light to dark while scrolling uses ScrollText (the same effect as the home page). */
@@ -11,12 +12,13 @@ import { CASE_STUDIES } from "@/lib/case-studies";
 export const PAD = "px-6 md:px-10 lg:px-[200px]";
 export const LABEL = "text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]";
 
-/** Soft Scandinavian panel colours (same family as the offer cards). */
+/** Panels on the case studies share one quiet look (the previous and next case study cards): off white with a soft neutral edge. */
+const QUIET = "border border-border bg-white/70";
 export const TINT = {
-  green: "bg-[#e9f4d6]",
-  blue: "bg-[#e6edf8]",
-  sand: "bg-[#f4eedb]",
-  rose: "bg-[#f6e6e8]",
+  green: QUIET,
+  blue: QUIET,
+  sand: QUIET,
+  rose: QUIET,
 };
 
 /** A paragraph whose words fill from light to dark (or grey to white) as it scrolls into view. */
@@ -165,12 +167,12 @@ export function CaseIntro({
           </div>
         </div>
 
-        <div data-reveal data-reveal-delay="150" className="rounded-[28px] bg-white p-7 shadow-[0_30px_70px_-45px_rgba(0,0,0,0.35)] lg:p-10">
+        <div data-reveal data-reveal-delay="150" className="rounded-[28px] border border-border bg-white/70 p-7 lg:p-10">
           {card.logo && (
             <Image src={card.logo.src} alt={card.logo.alt} width={card.logo.width} height={card.logo.height} unoptimized className="mb-7 h-[26px] w-auto lg:mb-9 lg:h-[30px]" />
           )}
           <div className="flex items-center gap-4">
-            <Image src={card.photo} alt={card.name} width={72} height={72} className="size-16 shrink-0 rounded-full object-cover lg:size-[72px]" />
+            <Image src={card.photo} alt={card.name} width={72} height={72} className="size-16 shrink-0 rounded-full object-cover object-[50%_20%] lg:size-[72px]" />
             <div>
               <p className="text-[18px] font-semibold text-black lg:text-[20px]">{card.name}</p>
               <p className="text-[14px] leading-[20px] text-[#5f645e] lg:text-[15px]">{card.role}</p>
@@ -235,17 +237,12 @@ export function CaseCta({
   children: ReactNode;
 }) {
   return (
+    // Static on purpose: no scroll fill and no reveal. Only the buttons inside keep their hover motion.
     <section className={`relative mx-3 overflow-hidden rounded-[40px] bg-black py-20 text-center text-white lg:mx-[14px] lg:rounded-[50px] lg:py-[150px] ${PAD}`}>
-      <p data-reveal className={`${LABEL} !text-lime`}>
-        {label}
-      </p>
-      <ScrollText
-        dark
-        text={quote}
-        className="mx-auto mt-6 max-w-[1100px] font-display text-[30px] italic leading-[1.25] md:text-[40px] lg:mt-8 lg:text-[60px]"
-      />
-      {by && <p data-reveal className="mt-6 text-[15px] text-white/60 lg:text-[17px]">{by}</p>}
-      <div data-reveal data-reveal-delay="150" className="mt-10 flex flex-wrap justify-center gap-4">
+      <p className={`${LABEL} !text-lime`}>{label}</p>
+      <h2 className="mx-auto mt-6 max-w-[1100px] font-display text-[30px] italic leading-[1.25] text-white md:text-[40px] lg:mt-8 lg:text-[60px]">{quote}</h2>
+      {by && <p className="mt-6 text-[15px] text-white/60 lg:text-[17px]">{by}</p>}
+      <div className="mt-10 flex flex-wrap justify-center gap-4">
         {children}
       </div>
     </section>
@@ -257,11 +254,10 @@ export function CaseNav({ slug, related = [] }: { slug: string; related?: { labe
   const i = CASE_STUDIES.findIndex((c) => c.slug === slug);
   const prev = CASE_STUDIES[(i - 1 + CASE_STUDIES.length) % CASE_STUDIES.length];
   const next = CASE_STUDIES[(i + 1) % CASE_STUDIES.length];
-  const card =
-    "case-card flex flex-col gap-2 rounded-[24px] border border-border bg-white/70 p-6 lg:p-8";
+  const card = `${REVEAL_ITEM} flex flex-col gap-2 rounded-[24px] border border-border bg-white/70 p-6 hover:bg-white lg:p-8`;
   return (
     <section className={`py-16 lg:py-[120px] ${PAD}`}>
-      <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
+      <div className={`${REVEAL_GROUP} grid gap-4 md:grid-cols-2 lg:gap-6`}>
         <Link href={`/case-studies/${prev.slug}`} className={card}>
           <span className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#5f645e]">
             <ArrowLeft className="size-4" /> Previous case study

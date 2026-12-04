@@ -4,7 +4,7 @@ const TILES = [
   {
     title: "Digital Experience",
     titleSize: "lg:text-[36px]",
-    text: "From branding and UI/UX to high-performing websites and e-commerce experiences, we create digital touchpoints that build trust, communicate clearly, and convert.",
+    text: "From branding and UI/UX to high performing websites and ecommerce experiences we create digital touchpoints that build trust communicate clearly and convert.",
     textClass: "text-[16px] leading-6 lg:top-[574px] lg:w-[539px]",
     cta: "Shop MagWearapy",
     base: "db46f",
@@ -14,7 +14,7 @@ const TILES = [
   {
     title: "Growth & Technology",
     titleSize: "lg:text-[32px]",
-    text: "We combine software development, AI, automation, marketing, and client acquisition systems to help businesses operate smarter and create new opportunities for growth.",
+    text: "We combine software development AI automation marketing and client acquisition systems to help businesses operate smarter and create new opportunities for growth.",
     textClass: "text-[16px] leading-6 lg:top-[580px] lg:w-[620px] lg:text-[17px] lg:leading-[28px]",
     cta: "Explore Solutions",
     base: "a4599",
@@ -32,7 +32,7 @@ export default function BuiltToMake() {
         Your Business Better.
       </h2>
       <p data-reveal data-reveal-delay="100" className="mt-6 max-w-[467px] text-[16px] leading-[25px] text-[#191a16] lg:absolute lg:left-[1232px] lg:top-[160px] lg:mt-0">
-        From building a strong digital presence to creating smarter systems, Webixus helps
+        From building a strong digital presence to creating smarter systems Webixus helps
         businesses turn ideas into meaningful digital experiences and sustainable growth.
       </p>
 

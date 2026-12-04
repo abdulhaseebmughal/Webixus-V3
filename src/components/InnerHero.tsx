@@ -1,4 +1,4 @@
-import Image from "next/image";
+import MeshDriftBg from "@/components/ui/mesh-drift-bg";
 import Link from "next/link";
 
 type Props = {
@@ -27,13 +27,12 @@ export default function InnerHero({
 }: Props) {
   return (
     <section className="relative h-[800px] w-full overflow-hidden bg-black text-white">
-      <Image src="/assets/hero/inner-bg.png" alt="" fill priority sizes="1920px" className="hero-zoom object-cover" />
-      <div className="absolute inset-0 bg-[#8bc43d] mix-blend-hue" />
+      <MeshDriftBg />
       <div
         className="absolute left-6 top-[146px] w-[calc(100%-48px)] lg:left-[150px] lg:top-[var(--top)]"
-        style={{ maxWidth: Math.max(titleWidth, textWidth), ["--top" as string]: `${titleTop}px` }}
+        style={{ maxWidth: Math.max(Math.round(titleWidth * 1.25), textWidth), ["--top" as string]: `${titleTop}px` }}
       >
-        <h1 data-reveal style={{ maxWidth: titleWidth }} className="font-display text-[clamp(44px,3.33vw,64px)] lg:text-[63.94px] leading-[1.156] tracking-[0.0002em]">
+        <h1 data-reveal style={{ maxWidth: Math.round(titleWidth * 1.25) }} className="font-display text-[clamp(50px,4.2vw,80px)] lg:text-[80px] leading-[1.156] tracking-[0.0002em]">
           {title}
         </h1>
         <p data-reveal data-reveal-delay="150" style={{ marginTop: textGap, maxWidth: textWidth }} className="text-[17px] leading-[25px]">

@@ -101,7 +101,7 @@ function Board({ doc }: { doc: Doc }) {
               rel="noopener noreferrer"
               draggable={false}
               onClick={(e) => drag.current.moved && e.preventDefault()}
-              aria-label={`${doc.name}, page ${p.page} (opens the PDF in a new tab)`}
+              aria-label={`${doc.name} page ${p.page} (opens the PDF in a new tab)`}
               className="group block rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-lime"
             >
               <span className="relative block h-[260px] overflow-hidden rounded-[8px] bg-white lg:h-[380px]" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
@@ -152,7 +152,7 @@ export default function BrandBooks() {
         Brand Portfolios
       </h2>
       <p data-reveal data-reveal-delay="200" className="mt-4 max-w-[680px] text-[18px] leading-[28px] text-white/70 lg:text-[22px] lg:leading-[32px]">
-        Brand books, style guides and profiles we have designed for clients. Open one to flip through its pages.
+        Brand books style guides and profiles we have designed for clients. Open one to flip through its pages.
       </p>
 
       <ul className="mt-10 divide-y divide-white/12 border-y border-white/12 lg:mt-14">
@@ -179,8 +179,8 @@ export default function BrandBooks() {
                       {d.kind} · {BOOK_PAGES[d.slug].total} pages
                     </span>
                   </span>
-                  <span className="hidden text-[14px] text-white/55 sm:block">PDF, {d.size}</span>
-                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${isOpen ? "border-lime bg-lime text-black" : "border-white/30 text-white group-hover:bg-white group-hover:text-black"}`}>
+                  <span className="hidden text-[14px] text-white/55 sm:block">PDF · {d.size}</span>
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${isOpen ? "border-transparent bg-lime text-black" : "border-white/30 text-white group-hover:bg-white group-hover:text-black"}`}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className={`transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}>
                       <path d="M12 5v14M5 12h14" />
                     </svg>

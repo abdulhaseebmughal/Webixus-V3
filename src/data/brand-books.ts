@@ -21,7 +21,7 @@ export const bookHref = (file: string) => DIR + encodeURIComponent(file).replace
 /** The five with covers, in the order they are shown */
 export const BRAND_BOOKS: BrandBook[] = [
   { slug: "shamsi", name: "Shamsi Tennis Academy", kind: "Social style guide", cover: "/assets/brands/tennis.jpg", file: "SHAMSI social style.pdf", size: "43 MB" },
-  { slug: "gigis-matcha", name: "Gigi's Matcha", kind: "Brand book", cover: "/assets/brands/gigi_matcha.jpg", file: "gigi's matcha.pdf", size: "14 MB" },
+  { slug: "gigis-matcha", name: "Gigis Matcha", kind: "Brand book", cover: "/assets/brands/gigi_matcha.jpg", file: "gigi's matcha.pdf", size: "14 MB" },
   { slug: "sah", name: "S.A.H Enterprise Inc.", kind: "Brand book", cover: "/assets/brands/shah_enterprices.jpg", file: "SAH.pdf", size: "79 MB" },
   { slug: "dr-omar", name: "Dr Omar", kind: "Brand book", cover: "/assets/brands/dr_omar.jpg", file: "Dr Omer.pdf", size: "28 MB" },
   { slug: "visual-source", name: "Visual Source", kind: "Company profile", cover: "/assets/brands/visual_source.jpg", file: "Visual Source Profile.pdf", size: "36 MB" },

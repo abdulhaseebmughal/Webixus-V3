@@ -8,45 +8,45 @@ const PILL =
 const ROWS = [
   {
     title: "How to Build a Website That Converts",
-    date: "February 21, 2018",
+    date: "21 February 2018",
     img: "t1.png",
-    text: "Discover how strategic layouts, compelling content, and intuitive navigation can transform your website into a powerful business tool. Learn how clear messaging, engaging visuals, and well-placed calls to action help capture attention, build trust, and turn visitors into valuable customers.",
+    text: "Discover how strategic layouts compelling content and intuitive navigation can transform your website into a powerful business tool. Learn how clear messaging engaging visuals and well placed calls to action help capture attention build trust and turn visitors into valuable customers.",
   },
   {
     title: "Building a Brand That Stands Out",
-    date: "February 21, 2018",
+    date: "21 February 2018",
     img: "t2.png",
-    text: "Learn how a consistent visual identity, clear messaging, and thoughtful design help your business stand out in a competitive market. Discover how strong branding builds recognition, creates meaningful connections with your audience, and establishes lasting trust that supports long-term business growth.",
+    text: "Learn how a consistent visual identity clear messaging and thoughtful design help your business stand out in a competitive market. Discover how strong branding builds recognition creates meaningful connections with your audience and establishes lasting trust that supports long term business growth.",
   },
   {
     title: "How AI Automation Transforms Business",
-    date: "February 21, 2018",
+    date: "21 February 2018",
     img: "t3.png",
-    text: "Discover how AI-powered tools and intelligent automation can simplify everyday tasks, improve operational efficiency, and reduce repetitive work. Explore how businesses can streamline workflows, make smarter decisions, and free up valuable time to focus on innovation, customer relationships, and sustainable growth.",
+    text: "Discover how AI powered tools and intelligent automation can simplify everyday tasks improve operational efficiency and reduce repetitive work. Explore how businesses can streamline workflows make smarter decisions and free up valuable time to focus on innovation customer relationships and sustainable growth.",
   },
 ];
 
 const CARDS = [
   {
     title: "Building a Digital Presence That Stands Out",
-    date: "October 16, 2026",
+    date: "16 October 2026",
     img: "c1.png",
     left: 198.22,
-    text: "Explore expert insights, practical strategies, and fresh perspectives on branding, web design, AI, and digital marketing to help your business grow.",
+    text: "Explore expert insights practical strategies and fresh perspectives on branding web design AI and digital marketing to help your business grow.",
   },
   {
     title: "Discover New Opportunities Through Innovation",
-    date: "October 16, 2026",
+    date: "16 October 2026",
     img: "c2.png",
     left: 717.55,
-    text: "Explore how embracing new technologies, creative thinking, and smarter digital strategies can help your business reach new audiences, adapt to changing markets",
+    text: "Explore how embracing new technologies creative thinking and smarter digital strategies can help your business reach new audiences adapt to changing markets",
   },
   {
     title: "How Fresh Perspectives Inspire Better Ideas",
-    date: "October 16, 2026",
+    date: "16 October 2026",
     img: "c3.png",
     left: 1236.88,
-    text: "Great ideas begin with curiosity and a willingness to explore new perspectives. Learn how creative collaboration, audience insights, and innovative approaches can help",
+    text: "Great ideas begin with curiosity and a willingness to explore new perspectives. Learn how creative collaboration audience insights and innovative approaches can help",
   },
 ];
 
@@ -54,7 +54,7 @@ export default function BlogList() {
   return (
     <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[2144px] lg:p-0">
       <Link href="/resources" data-reveal className={`${PILL} lg:absolute lg:left-[197px] lg:top-[151px] btn-hover`}>Our Latest Blogs</Link>
-      <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[698px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="Discover our latest insights, expert strategies, and practical ideas to help your business grow through better design, technology, and digital marketing." />
+      <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[698px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="Discover our latest insights expert strategies and practical ideas to help your business grow through better design technology and digital marketing." />
 
       {/* Featured post */}
       <article data-reveal className="mt-12 lg:mt-0">
@@ -64,7 +64,7 @@ export default function BlogList() {
         <h2 className="mt-6 font-display text-[clamp(28px,2.1vw,40px)] lg:text-[40px] capitalize leading-[1.1] text-black lg:absolute lg:left-[217px] lg:top-[1045px] lg:mt-0 lg:w-[652px]">
           Ideas That Move Your Business Forward.
         </h2>
-        <ScrollText className="mt-4 text-[20px] leading-8 text-black lg:absolute lg:left-[217px] lg:top-[1149px] lg:mt-0 lg:w-[720px] lg:text-[24px]" text="Explore expert insights, practical strategies, and fresh perspectives on branding, web design, AI, and digital marketing to help your business grow." />
+        <ScrollText className="mt-4 text-[20px] leading-8 text-black lg:absolute lg:left-[217px] lg:top-[1149px] lg:mt-0 lg:w-[720px] lg:text-[24px]" text="Explore expert insights practical strategies and fresh perspectives on branding web design AI and digital marketing to help your business grow." />
       </article>
 
       {/* Latest posts list */}

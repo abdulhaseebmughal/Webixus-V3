@@ -17,11 +17,11 @@ export default function About() {
         {/* No fade-in on this first paragraph: it sits at the fold on most screens, so it shows with the first paint */}
         <p className="text-black">
           A successful digital business requires more than a website or a single marketing
-          campaign. Branding, technology, marketing, customer acquisition and daily operations need
+          campaign. Branding technology marketing customer acquisition and daily operations need
           to work together.
         </p>
         <p data-reveal data-reveal-delay="150" className="mt-[1.364em]">
-          <ScrollWords text="Webixus combines these capabilities into connected digital solutions tailored to each business's current needs and future goals. Whether a company is launching a new product, improving its website, developing software or automating operations, the approach starts with its business objectives." />
+          <ScrollWords text="Webixus combines these capabilities into connected digital solutions tailored to the current needs and future goals of each business. Whether a company is launching a new product improving its website developing software or automating operations the approach starts with its business objectives." />
         </p>
       </div>
 

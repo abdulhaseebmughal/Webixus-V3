@@ -12,7 +12,7 @@ const LABELS = {
   cube: ["Websites", "Fast and clear", "Built to convert"],
   cubeNote: ["Visits into enquiries"],
   cubeSide: ["Strategy", "Design", "Build and launch"],
-  ring: ["Brand identity", "Logo, colour, type", "One clear look"],
+  ring: ["Brand identity", "Logo colour and type", "One clear look"],
   ringNote: ["Logo and identity", "Brand guidelines"],
   ringSide: ["Brand strategy", "Consistent everywhere"],
   print: ["Front and back", "Brand and web", "One system"],

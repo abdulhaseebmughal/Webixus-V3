@@ -28,13 +28,8 @@ const LOGO = [
   { f: "56605", l: 133.25, w: 35.85, h: 65.63 },
 ];
 
+// The green W mark of the full logo (px values derived from the Figma frame). EBIXUS is set as text in Didot.
 const FULL_LOGO = [
-  { f: "4790f", l: 140.16, t: 91.55, w: 44.31, h: 70.17 },
-  { f: "caf3e", l: 172.99, t: 91.55, w: 47.04, h: 70.17 },
-  { f: "9d805", l: 210.62, t: 91.55, w: 29.76, h: 70.17 },
-  { f: "47a0d", l: 227.14, t: 91.55, w: 52.17, h: 70.25 },
-  { f: "9df89", l: 270.53, t: 91.55, w: 46.96, h: 70.82 },
-  { f: "5f1e3", l: 307.78, t: 90.87, w: 43.28, h: 71.48 },
   { f: "9a3e5", l: 114.05, t: 91.55, w: 34.83, h: 86.67 },
   { f: "cfe13", l: 99.07, t: 91.55, w: 24.61, h: 44.7 },
   { f: "a994d", l: 105.98, t: 91.55, w: 30.23, h: 65.63 },
@@ -115,7 +110,7 @@ export default function Footer({
           ))}
         </div>
       ) : (
-        <div className="relative h-[90px] lg:absolute lg:left-[99px] lg:top-[90.9px] lg:h-[87px] lg:w-[260px]">
+        <div className="relative h-[90px] lg:absolute lg:left-[99px] lg:top-[90.9px] lg:h-[87px] lg:w-[330px]">
           {FULL_LOGO.map((p) => (
             <Image
               key={p.f}
@@ -128,6 +123,7 @@ export default function Footer({
               style={{ left: p.l - 99, top: p.t - 90.9, width: p.w, height: p.h }}
             />
           ))}
+          <span aria-hidden className="absolute left-[54px] top-[0.65px] font-didot text-[64px] font-medium leading-[70px] tracking-[0.01em] text-white sm:text-[76px]">EBIXUS</span>
         </div>
       )}
 
@@ -164,9 +160,17 @@ export default function Footer({
 
       <div className="mt-8 h-px bg-white/20 lg:absolute lg:left-[100px] lg:top-[224px] lg:mt-0 lg:w-[1719px]" />
 
-      <p className="mt-8 text-[16px] tracking-[-0.03em] lg:absolute lg:left-[756px] lg:top-[602px] lg:mt-0 lg:text-[20px]">
-        Copyright © 2026 Webixus. All rights reserved.
-      </p>
+      {/* Copyright in the middle and the two partner logos (public/Footer) in the right corner, on the same line.
+          Get has dark lettering, so it sits on a light chip. On phones they simply follow each other. */}
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 lg:contents">
+        <p className="text-[16px] tracking-[-0.03em] lg:absolute lg:left-[756px] lg:top-[602px] lg:text-[20px]">Copyright © 2026 Webixus. All rights reserved.</p>
+        <span className="flex items-center gap-3 lg:absolute lg:right-[100px] lg:top-[598px]">
+          <span className="flex h-[36px] items-center rounded-[8px] bg-white px-2.5">
+            <Image src="/Footer/Get.webp" alt="Get Digital Marketing Service" width={520} height={146} className="h-[24px] w-auto" />
+          </span>
+          <Image src="/Footer/Flowmic.png" alt="Flowamic" width={230} height={66} className="h-[36px] w-auto rounded-[8px]" />
+        </span>
+      </div>
 
       {/* Big wordmark printed in halftone dots: they part around the pointer and glow brand green */}
       <div data-reveal="fade" className="relative -mx-6 mt-10 h-[26vw] lg:absolute lg:left-0 lg:top-[640px] lg:mx-0 lg:mt-0 lg:h-[360px] lg:w-full">

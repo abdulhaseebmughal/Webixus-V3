@@ -74,7 +74,7 @@ export const CARDS: Card[] = [
   {
     title: "Discover",
     icon: "discover",
-    text: "Understand your goals, audience, challenges, and opportunities.",
+    text: "Understand your goals and audience and challenges and opportunities.",
     textY: 312.37,
     right: 68.92,
     titleY: 139.74,
@@ -90,7 +90,7 @@ export const CARDS: Card[] = [
   {
     title: "Design & Develop",
     icon: "growth",
-    text: "Bring your vision to life through thoughtful design, technology, and development.",
+    text: "Bring your vision to life through thoughtful design and technology and development.",
     textY: 306.85,
     right: 32.7,
     titleY: 140.74,
@@ -99,7 +99,7 @@ export const CARDS: Card[] = [
   {
     title: "Launch & Scale",
     icon: "launch",
-    text: "Deploy, optimize, measure, and continuously improve for sustainable growth.",
+    text: "Deploy and optimize and measure and continuously improve for sustainable growth.",
     textY: 306.37,
     right: 50.54,
     titleY: 139.74,
@@ -108,10 +108,10 @@ export const CARDS: Card[] = [
 
 // Soft hover tints, one per card: light blue, yellow, pink, green.
 const TINTS = [
-  ["#eaf2fb", "#d3e3f5"],
-  ["#fdf6dc", "#f4e6b0"],
-  ["#fcebee", "#f5d3da"],
-  ["#eaf6e0", "#d3ebbf"],
+  ["#eaf2fb"],
+  ["#fdf6dc"],
+  ["#fcebee"],
+  ["#eaf6e0"],
 ] as const;
 
 export default function CoreValue() {
@@ -122,7 +122,7 @@ export default function CoreValue() {
       </Link>
 
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[980px] lg:top-[150px] lg:mt-0 lg:w-[739px]">
-        Built Around Your Business, Not a One Size Fits All Package
+        Built Around Your Business Rather Than a One Size Fits All Package
       </h2>
 
       <CoreCards className="mt-12 lg:absolute lg:left-[201px] lg:top-[381px] lg:mt-0" />
@@ -148,7 +148,7 @@ export function CoreCards({
           key={c.title}
           data-reveal
           data-reveal-delay={i * 120}
-          style={{ ["--tint" as string]: TINTS[i % 4][0], ["--tint-line" as string]: TINTS[i % 4][1] }}
+          style={{ ["--tint" as string]: TINTS[i % 4][0] }}
           className={`tint-card relative h-[374px] w-full overflow-hidden lg:w-[357px] rounded-[20px] ${
             c.highlight ? "border border-[#fbfef3] bg-[#fbfef3]" : "border border-[#fbfef3] bg-cream"
           }`}

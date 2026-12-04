@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import CountUp from "@/components/CountUp";
 import GlowHorizon from "@/components/ui/glow-horizon";
+import SplitWords from "@/components/i18n/SplitWords";
 
-const HEADLINE = ["Building", "Brands", "for", "What’s", "Next."];
+const HEADLINE = "Building Brands for What Is Next.";
 
 const STATS = [
   { value: "4.9", label: "Star Rating", w: 241, star: true },
@@ -21,17 +22,10 @@ export default function Hero() {
 
       <div className="absolute left-6 top-[120px] w-[calc(100%-48px)] max-w-[650px] lg:left-[150px]">
         <h1 className="font-display text-[clamp(48px,4.7vw,90px)] lg:text-[90px] leading-[1] tracking-[0.02px]">
-          {HEADLINE.map((w, i) => (
-            <span key={w}>
-              <span className="word-in" style={{ ["--i" as string]: i }}>
-                {w}
-              </span>
-              {i < HEADLINE.length - 1 && " "}
-            </span>
-          ))}
+          <SplitWords text={HEADLINE} />
         </h1>
         <p className="hero-in mt-[40px] max-w-[650px] text-[17px] leading-[25px]" style={{ ["--d" as string]: "380ms" }}>
-          We build distinctive brands, high-performing websites, intelligent digital products and
+          We build distinctive brands high performing websites intelligent digital products and
           growth systems designed to turn ideas into measurable business results.
         </p>
         <div className="hero-in mt-[20px] flex gap-5" style={{ ["--d" as string]: "520ms" }}>

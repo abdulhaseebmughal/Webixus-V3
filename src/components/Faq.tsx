@@ -8,27 +8,27 @@ import Mark3D from "@/components/Mark3D";
 const QUESTIONS: [question: string, answer: string][] = [
   [
     "Can a new website help generate more business?",
-    "Yes. A website built around clear messaging, fast performance, search visibility and simple calls to action makes it easier for visitors to trust you and get in touch, which turns more traffic into real inquiries.",
+    "Yes. A website built around clear messaging and fast performance with search visibility and simple calls to action makes it easier for visitors to trust you and get in touch. That turns more traffic into real inquiries.",
   ],
   [
     "How much does a website or digital project cost?",
-    "It depends on the scope and goals of the project. Our packages start at $1,500 and every quote is based on what your business actually needs. See the Services page or contact us for a tailored estimate.",
+    "It depends on the scope and goals of the project. Our packages start at $1500 and every quote is based on what your business actually needs. See the Services page or contact us for a tailored estimate.",
   ],
   [
     "How long does it take to launch a project?",
-    "Timelines depend on size and complexity. A focused landing page can launch in a few weeks, while larger websites and software take longer. You get a clear timeline before work starts, and we keep to it.",
+    "Timelines depend on size and complexity. A focused landing page can launch in a few weeks while larger websites and software take longer. You get a clear timeline before work starts and we keep to it.",
   ],
   [
     "What happens if I need changes after launch?",
-    "Every package includes revision rounds, and we stay available after launch for updates, fixes and improvements so your website keeps working as your business grows.",
+    "Every package includes revision rounds and we stay available after launch for updates and fixes and improvements so your website keeps working as your business grows.",
   ],
   [
     "Can you improve my existing website?",
-    "Yes. We can review your current website, identify what is holding it back in design, speed, SEO or conversion, and then improve or rebuild it without losing what already works.",
+    "Yes. We can review your current website and identify what is holding it back in design or speed or SEO or conversion. Then we improve or rebuild it without losing what already works.",
   ],
   [
     "Can Webixus handle the entire digital journey?",
-    "Yes. Branding, design, development, marketing, client acquisition and automation are handled under one roof, so every part of your digital presence works together.",
+    "Yes. Branding and design and development and marketing and client acquisition and automation are handled under one roof so every part of your digital presence works together.",
   ],
   [
     "How do we get started?",

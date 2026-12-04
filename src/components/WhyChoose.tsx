@@ -7,7 +7,7 @@ const CARDS = [
   {
     stat: "80+",
     label: "Projects Delivered",
-    text: "We have delivered digital projects for businesses across different needs, from websites and e-commerce to branding, software, and growth-focused solutions.",
+    text: "We have delivered digital projects for businesses across different needs from websites and ecommerce to branding software and growth focused solutions.",
     bg: "bg-cream",
     lgLeft: "lg:left-[200px]",
     labelY: 174,
@@ -16,7 +16,7 @@ const CARDS = [
   {
     stat: "10+",
     label: "Countries Served",
-    text: "Our work supports clients across international markets, bringing a broader understanding of businesses, audiences, and digital requirements",
+    text: "Our work supports clients across international markets bringing a broader understanding of businesses audiences and digital requirements",
     bg: "bg-white",
     lgLeft: "lg:left-[716px]",
     labelY: 174,
@@ -25,7 +25,7 @@ const CARDS = [
   {
     stat: "2024",
     label: "Building Since",
-    text: "Webixus started in 2024 and brings marketing, visual design, software, video, client acquisition, and intelligent automation together under one roof.",
+    text: "Webixus started in 2024 and brings marketing visual design software video client acquisition and intelligent automation together under one roof.",
     bg: "bg-[#f0f1fe]",
     lgLeft: "lg:left-[1232px]",
     labelY: 149,
@@ -56,11 +56,11 @@ export default function WhyChoose() {
           style={{ ["--sw-from" as string]: "#6b6b6b", ["--sw-to" as string]: "#ffffff" }}
           className="mt-8 text-[clamp(26px,2.3vw,44px)] lg:text-[44px] leading-[1.364] lg:absolute lg:left-[200px] lg:top-[244px] lg:mt-0 lg:w-[1519px]">
           <span className="font-semibold">
-            Your brand, website, marketing, technology, acquisition, and automation shouldn&apos;t
+            Your brand website marketing technology acquisition and automation should not
             work as separate pieces. Webixus brings these capabilities together into connected
           </span>{" "}
           <span>
-            <ScrollWords text="digital solutions built around your business goals, helping you establish a stronger digital presence, reach the right audience, build better experiences, and create systems that can grow with you." />
+            <ScrollWords text="digital solutions built around your business goals helping you establish a stronger digital presence reach the right audience build better experiences and create systems that can grow with you." />
           </span>
         </p>
 
@@ -101,7 +101,7 @@ export default function WhyChoose() {
         </div>
 
         <p data-reveal className="mt-10 text-[clamp(16px,1.25vw,24px)] lg:text-[24px] leading-[25px] lg:absolute lg:left-[209px] lg:top-[1056px] lg:mt-0">
-          One partner for strategy, design, technology, marketing, acquisition, and automation,
+          One partner for strategy design technology marketing acquisition and automation
           built around{" "}
           <span className="text-lime underline">the way your business needs to grow.</span>
         </p>

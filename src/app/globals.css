@@ -71,7 +71,6 @@ html {
 }
 .tint-card:hover {
   background-color: var(--tint);
-  border-color: var(--tint-line);
   box-shadow: 0 24px 48px -28px rgba(30, 40, 30, 0.25);
 }
 
@@ -255,17 +254,51 @@ html {
   transition: opacity 0.7s var(--ease-out), translate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: calc(0.12s + var(--i, 0) * 0.08s);
 }
-/* Case study cards: reveal like the rest of the site, quiet lift + lime edge on hover */
+/* Quiet cards (case study navigation, feature cards and panels): off white on cream with a soft neutral edge.
+   Hover only brightens the surface a little: no coloured edge, no shadow, no movement. */
 .case-card {
-  transition-property: opacity, translate, transform, border-color, box-shadow;
-  transition-duration: 0.9s, 0.9s, 0.35s, 0.35s, 0.35s;
+  transition-property: opacity, translate, background-color, border-color;
+  transition-duration: 0.9s, 0.9s, 0.3s, 0.3s;
   transition-timing-function: var(--ease-out);
 }
 @media (hover: hover) {
   .case-card:hover {
-    transform: translateY(-6px);
-    border-color: #bcea3e;
-    box-shadow: 0 24px 50px -32px rgba(0, 0, 0, 0.3);
+    background-color: #ffffff;
+    border-color: #d6d8d1;
+  }
+}
+.case-card:active {
+  background-color: #ffffff;
+}
+
+
+/* Case study hero picture: a still object turned in depth. A dark back plate sits behind it so the turn shows an edge. */
+.hero-3d {
+  perspective: 1800px;
+}
+.hero-3d-body {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(-7deg) rotateX(3deg);
+}
+.hero-3d-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: #0c1410;
+  transform: translateZ(-14px);
+}
+.hero-3d-face {
+  transform: translateZ(0);
+  box-shadow: 0 34px 50px -34px rgba(0, 0, 0, 0.55);
+}
+@media (min-width: 1024px) {
+  .hero-3d-body {
+    transform: rotateY(-13deg) rotateX(5deg);
+  }
+  .hero-3d-back {
+    border-radius: 22px;
+    transform: translateZ(-22px);
   }
 }
 
@@ -907,7 +940,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #8bc43d;
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 /* Taps respond at once, with no zoom delay or grey flash */
@@ -932,7 +965,6 @@ label {
   padding: 9px 14px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.35);
   font-size: 14px;
   line-height: 1.25;
   color: #2b2f2a;
@@ -1067,3 +1099,129 @@ label {
 /* Client Voices: entries fade in when they join the feed (filtering, Load more) */
 .voice-in { animation: crit-fade-in 0.35s ease both; }
 @media (prefers-reduced-motion: reduce) { .voice-in { animation: none; } }
+
+/* About hero robot: the line above it fades in each time its mood changes */
+.mood-line {
+  animation: mood-line 4.2s var(--ease-out) both;
+}
+@keyframes mood-line {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  10%,
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood-line {
+    animation: none;
+  }
+}
+
+/* Team badges swing from the rail like a pendulum; --d offsets each one so they never move in step */
+.badge-swing {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: badge-swing 5s ease-in-out var(--d, 0s) infinite alternate;
+}
+/* The flip runs on the compositor: only transform changes, both faces keep their own layer */
+.team-flipper {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.75s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.team-flipper[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+.badge-swing[data-flipped="true"] {
+  animation-play-state: paused;
+}
+@keyframes badge-swing {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-swing {
+    animation: none;
+  }
+  .team-flipper {
+    transition-duration: 1ms;
+  }
+}
+
+/* About bot popup: fades and settles in the centre, and leaves the same way */
+.bot-overlay {
+  animation: bot-fade 0.24s ease-out both;
+}
+.bot-overlay .bot-panel {
+  animation: bot-rise 0.32s var(--ease-out) both;
+}
+.bot-overlay[data-leaving="true"] {
+  animation: bot-fade-out 0.22s ease-in both;
+}
+.bot-overlay[data-leaving="true"] .bot-panel {
+  animation: bot-sink 0.22s ease-in both;
+}
+@keyframes bot-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bot-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bot-sink {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes bot-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-overlay,
+  .bot-overlay .bot-panel {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* Client Voices: the share panel fades in, flat */
+.share-pop { animation: share-in 0.18s ease-out both; }
+@keyframes share-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .share-pop { animation: none; } }
+
+/* Client Voices: Featured cards in matte pastel tones. The review area deepens a little on hover and on a thumb press. */
+.voice-tone[data-tone="pink"] { --tone: #f8eaed; --tone-strong: #f1d8de; }
+.voice-tone[data-tone="green"] { --tone: #eef5e1; --tone-strong: #dfedc6; }
+.voice-tone[data-tone="blue"] { --tone: #e8f1fa; --tone-strong: #d3e5f5; }
+.voice-tone { background-color: var(--tone); }
+.voice-tone-area { background-color: var(--tone); transition: background-color 0.35s ease; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) {
+  .voice-tone-area:hover, .voice-tone:hover .voice-tone-area { background-color: var(--tone-strong); }
+}
+.voice-tone-area:active, .voice-tone[data-pressed="true"] .voice-tone-area, .voice-tone-area[data-pressed="true"] { background-color: var(--tone-strong); }
+@media (prefers-reduced-motion: reduce) { .voice-tone-area { transition: none; } }

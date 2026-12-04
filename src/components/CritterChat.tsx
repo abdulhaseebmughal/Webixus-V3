@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLang } from "@/components/i18n/LangProvider";
+import { plain } from "@/lib/plain";
 import FuzzyCritter, { type CritterApi, type CritterEyes, type CritterShape } from "@/components/ui/fuzzy-critter";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -30,8 +32,9 @@ export default function CritterChat({
   suggestions?: string[];
   onClose: () => void;
 }) {
-  const greeting = greetingProp ?? `Hi, I am the mascot of ${solution.title}. Ask me anything about it, from what is included to how we would start.`;
+  const greeting = greetingProp ?? `Hi I am the mascot of ${solution.title}. Ask me anything about it from what is included to how we would start.`;
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: greeting }]);
+  const { lang } = useLang();
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -72,12 +75,12 @@ export default function CritterChat({
       setBusy(true);
       const ctl = new AbortController();
       abortRef.current = ctl;
-      const fail = "Oops, I lost my thread for a second. Please try again, or reach the team on the Contact page.";
+      const fail = "Oops I lost my thread for a second. Please try again or reach the team on the Contact page.";
       try {
         const res = await fetch("/api/critter", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ solution: solution.id, messages: history }),
+          body: JSON.stringify({ solution: solution.id, messages: history, lang }),
           signal: ctl.signal,
         });
         if (!res.ok || !res.body) {
@@ -103,7 +106,7 @@ export default function CritterChat({
         setBusy(false);
       }
     },
-    [busy, msgs, solution.id],
+    [busy, msgs, solution.id, lang],
   );
 
   const last = msgs[msgs.length - 1];
@@ -115,7 +118,9 @@ export default function CritterChat({
         role="dialog"
         aria-modal="true"
         aria-label={`Ask about ${solution.title}`}
-        className={`crit-modal flex max-h-[min(640px,88dvh)] w-full max-w-[460px] flex-col overflow-hidden rounded-[28px] bg-gradient-to-br shadow-[0_40px_90px_-30px_rgba(0,0,0,0.5)] ${tint}`}
+        // One flat matte tone (the first stop of the mascot's tint): no gradient, no shadow, no blur
+        style={{ backgroundColor: /from-\[(#[0-9a-fA-F]{3,8})\]/.exec(tint)?.[1] ?? "#f4f1ec" }}
+        className="crit-modal flex max-h-[min(640px,88dvh)] w-full max-w-[460px] flex-col overflow-hidden rounded-[28px]"
       >
         <header className="flex items-center gap-3 px-5 pb-3 pt-5">
           {/* The real mascot: it looks at the cursor, blinks, and hops when it starts to answer */}
@@ -156,7 +161,7 @@ export default function CritterChat({
                   m.role === "user" ? "self-end rounded-br-[6px] bg-black text-white" : "self-start rounded-bl-[6px] bg-white/90 text-[#262a25]"
                 }`}
               >
-                {m.content.replace(/\*\*|__/g, "")}
+                {m.role === "assistant" ? plain(m.content) : m.content}
               </p>
             ) : null,
           )}
@@ -206,7 +211,7 @@ export default function CritterChat({
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>
         </form>
-        <p className="px-5 pb-4 text-center text-[12px] text-black/55">AI mascot. For a proper plan, <a href="/contact" className="underline underline-offset-2">talk to the team</a>.</p>
+        <p className="px-5 pb-4 text-center text-[12px] text-black/55">AI mascot. For a proper plan <a href="/contact" className="underline underline-offset-2">talk to the team</a>.</p>
       </div>
     </div>,
     document.body,

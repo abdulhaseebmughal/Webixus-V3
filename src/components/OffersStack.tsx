@@ -317,7 +317,7 @@ export default function OffersStack() {
               onClick={() => select(i)}
               aria-pressed={front === i}
               className={`btn-hover h-11 rounded-[40px] border px-4 text-[14px] transition-colors duration-300 lg:h-12 lg:px-6 lg:text-[16px] ${
-                front === i ? "border-lime bg-lime text-black" : "border-black/20 bg-white/60 text-[#222] hover:border-black/60"
+                front === i ? "border-transparent bg-lime text-black" : "border-black/20 bg-white/60 text-[#222] hover:border-black/60"
               }`}
             >
               {offer.title}
@@ -333,7 +333,7 @@ export default function OffersStack() {
           </button>
         </div>
         <p className="text-center text-[14px] text-[#6f7781] lg:text-[16px]">
-          Drag, swipe or click a card to bring it forward
+          Drag swipe or click a card to bring it forward
         </p>
         <p className="sr-only" aria-live="polite">
           {OFFERS[front].title} selected

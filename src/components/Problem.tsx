@@ -13,7 +13,7 @@ type Card = {
 const CARDS: Card[] = [
   {
     title: "Hard to Find",
-    text: "Without a clear digital presence and search visibility, potential customers may never discover your business.",
+    text: "Without a clear digital presence and search visibility potential customers may never discover your business.",
     icon: "discover",
     left: "lg:left-[200px]",
     textY: 306.37,
@@ -21,7 +21,7 @@ const CARDS: Card[] = [
   },
   {
     title: "Hard to Trust",
-    text: "An outdated website, limited information, or a lack of credibility can make customers hesitate before choosing you.",
+    text: "An outdated website limited information or a lack of credibility can make customers hesitate before choosing you.",
     icon: "strategize",
     left: "lg:left-[587px]",
     textY: 306.37,
@@ -29,7 +29,7 @@ const CARDS: Card[] = [
   },
   {
     title: "Hard to Convert",
-    text: "When visitors don't know what to do next or inquiries go unanswered, interested prospects can slip away.",
+    text: "When visitors do not know what to do next or inquiries go unanswered interested prospects can slip away.",
     icon: "growth",
     left: "lg:left-[974px]",
     textY: 306.85,
@@ -62,12 +62,12 @@ export default function Problem() {
       />
 
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[722px] lg:top-[182px] lg:mt-0 lg:w-[874px]">
-        Great Businesses Shouldn&apos;t Be Hard to Find.
+        Great Businesses Should Not Be Hard to Find.
       </h2>
       <p data-reveal data-reveal-delay="200" className="mt-4 text-[22px] leading-[1.33] tracking-[-0.03em] opacity-50 lg:absolute lg:left-[722px] lg:top-[305px] lg:mt-0 lg:w-[940px] lg:text-[36px] lg:leading-[48px] lg:tracking-[-0.055em]">
         Potential customers are searching for services like yours every day. But if your business
-        lacks a strong online presence, struggles to build trust, or makes it difficult for people
-        to get in touch, those opportunities can easily go elsewhere.
+        lacks a strong online presence struggles to build trust or makes it difficult for people
+        to get in touch those opportunities can easily go elsewhere.
       </p>
 
       <div className="mt-10 flex flex-col items-center gap-6 lg:mt-0 lg:block">

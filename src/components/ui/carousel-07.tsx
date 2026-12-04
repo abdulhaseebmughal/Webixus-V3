@@ -174,7 +174,7 @@ const CarouselStacked = ({
           }}
           role="button"
           tabIndex={0}
-          aria-label="Short-form videos. Drag or use the arrow keys to browse, press Enter to play the front video."
+          aria-label="Short form videos. Drag or use the arrow keys to browse press Enter to play the front video."
           onKeyDown={onKey}
           className="absolute inset-0 z-50 cursor-grab touch-pan-y outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
         />

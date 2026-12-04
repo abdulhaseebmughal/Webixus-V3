@@ -10,7 +10,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Services | Webixus",
   description:
-    "AI, Content, Web, and Brand & Marketing Solutions: four ways Webixus helps businesses build, stand out and grow.",
+    "AI Content Web and Brand & Marketing Solutions: four ways Webixus helps businesses build stand out and grow.",
 };
 
 export default function ServicesPage() {
@@ -37,7 +37,7 @@ export default function ServicesPage() {
               Four Ways We Help Businesses Grow
             </h2>
             <p data-reveal data-reveal-delay="200" className="mt-4 text-[18px] leading-[28px] md:text-[20px] md:leading-[30px] lg:text-[24px] lg:leading-[34px]">
-              Every service is shaped around your goals. Pick a card to see what it includes, then
+              Every service is shaped around your goals. Pick a card to see what it includes then
               talk to us about the right fit for your business.
             </p>
           </div>

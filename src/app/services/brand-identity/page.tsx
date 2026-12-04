@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Brand Identity & Design | Webixus",
   description:
-    "We create strategic brand identities that communicate your value, connect with your audience, and help your business stand out.",
+    "We create strategic brand identities that communicate your value connect with your audience and help your business stand out.",
 };
 
 export default function BrandIdentityPage() {
@@ -21,7 +21,7 @@ export default function BrandIdentityPage() {
       <Navbar active="Services" />
       <InnerHero
         title="Build a Brand That People Recognize and Trust."
-        text="Your brand is more than a logo. It's the story, personality, and visual identity that make your business memorable. We create strategic brand identities that communicate your value, connect with your audience, and help your business stand out."
+        text="Your brand is more than a logo. It is the story personality and visual identity that make your business memorable. We create strategic brand identities that communicate your value connect with your audience and help your business stand out."
         textWidth={766}
         titleTop={221}
         textGap={8}

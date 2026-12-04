@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import ReviewMarquee from "@/components/ReviewMarquee";
+import StoryVideo from "@/components/StoryVideo";
+import { VOICES } from "@/data/client-voices";
+
+/** The client's own video from Client Voices, found by its entry id */
+const videoOf = (id: string) => VOICES.find((v) => v.id === id && v.mediaType === "video")?.mediaUrl;
 
 type Review = {
   quote: string;
@@ -8,6 +13,8 @@ type Review = {
   role: string;
   avatar: string;
   rating?: string;
+  /** The client's video, played from the button at the bottom of the card */
+  video?: string;
   theme: {
     card: string;
     text: string;
@@ -24,10 +31,11 @@ const IMG = "/Offers%20images/web%20solution";
 const REVIEWS: Review[] = [
   {
     quote:
-      "You are the best! You are way too cheap. Save your price on different packages. We Swedes are suspicious when things are too cheap but we also love it when good things are actually affordable.",
+      "You are the best. You are way too cheap. Save your price on different packages. We Swedes are suspicious when things are too cheap but we also love it when good things are actually affordable.",
     name: "Jeanette Kobilsek",
-    role: "Founder, Stallyckan i Mark",
+    role: "Founder · Stallyckan i Mark",
     avatar: `${IMG}/jenne.jpg`,
+    video: videoOf("stallyckan-video-review"),
     theme: {
       card: "bg-black",
       text: "text-white",
@@ -39,10 +47,11 @@ const REVIEWS: Review[] = [
   },
   {
     quote:
-      "When Abdul offered to build my portfolio, my first instinct was caution. I think before I click. But he answered every question directly and delivered with integrity from start to finish. Full project documentation before a single line of code. Communication was clear at every stage. On time. No shortcuts. The final site captures exactly who I am and what I do. If you need someone who builds with intention, Abdul is your person.",
+      "When Abdul offered to build my portfolio my first instinct was caution. I think before I click. But he answered every question directly and delivered with integrity from start to finish. Full project documentation before a single line of code. Communication was clear at every stage. On time. No shortcuts. The final site captures exactly who I am and what I do. If you need someone who builds with intention Abdul is your person.",
     name: "Tabiri Augustus",
-    role: "AI Learning Strategist, UENR Ghana",
+    role: "AI Learning Strategist · UENR Ghana",
     avatar: `${IMG}/tabiri.jpg`,
+    video: videoOf("tabiri-video"),
     rating: "5.0",
     theme: {
       card: "bg-white shadow-[0px_28px_32px_rgba(0,0,0,0.04)]",
@@ -54,10 +63,11 @@ const REVIEWS: Review[] = [
   },
   {
     quote:
-      "I had the pleasure of working with Abdul Haseeb, who designed my business website, and I can confidently say the experience exceeded my expectations. If you are looking for someone reliable, skilled, and easy to work with for your website, I highly recommend Abdul Haseeb.",
+      "I had the pleasure of working with Abdul Haseeb who designed my business website and I can confidently say the experience exceeded my expectations. If you are looking for someone reliable skilled and easy to work with for your website I highly recommend Abdul Haseeb.",
     name: "Rachel Edionwele",
-    role: "Skills & Entrepreneurship Advocate, Bakery Founder",
+    role: "Skills & Entrepreneurship Advocate · Bakery Founder",
     avatar: `${IMG}/rach.jpg`,
+    video: videoOf("rachel-video-testimonial"),
     rating: "5.0",
     theme: {
       card: "bg-[#f0f1fe]",
@@ -69,7 +79,7 @@ const REVIEWS: Review[] = [
   },
 ];
 
-function ReviewCard({ r }: { r: Review }) {
+function ReviewCard({ r, copy }: { r: Review; copy: number }) {
   return (
     <figure
       className={`review-card relative flex w-[82vw] max-w-[440px] shrink-0 flex-col overflow-hidden rounded-[20px] p-7 sm:w-[440px] sm:p-10 lg:w-[864px] lg:max-w-none lg:rounded-[25.78px] lg:p-[54px] ${r.theme.card}`}
@@ -86,8 +96,8 @@ function ReviewCard({ r }: { r: Review }) {
       <blockquote className={`relative mt-6 flex-1 text-[16px] leading-[26px] sm:text-[18px] sm:leading-[29px] lg:mt-8 lg:text-[25px] lg:leading-[38px] ${r.theme.text}`}>
         <p>{r.quote}</p>
       </blockquote>
-      <figcaption className="relative mt-7 flex items-center gap-4 lg:mt-9">
-        <Image src={r.avatar} alt={r.name} width={64} height={64} className="size-[52px] shrink-0 rounded-full object-cover lg:size-[64px]" />
+      <figcaption className="relative mt-7 flex flex-wrap items-center gap-x-4 gap-y-4 lg:mt-9">
+        <Image src={r.avatar} alt={r.name} width={64} height={64} className="size-[52px] shrink-0 rounded-full object-cover object-[50%_20%] lg:size-[64px]" />
         <span className="flex flex-col">
           <span className={`text-[18px] leading-[24px] lg:text-[24px] lg:leading-[30px] ${r.theme.name}`}>{r.name}</span>
           <span className={`text-[14px] leading-[20px] lg:text-[17px] lg:leading-[24px] ${r.theme.role}`}>
@@ -95,6 +105,7 @@ function ReviewCard({ r }: { r: Review }) {
             {r.rating && <span aria-label={`Rated ${r.rating} out of 5`}> · ★ {r.rating}</span>}
           </span>
         </span>
+        {r.video && <StoryVideo src={r.video} name={r.name} tone={r.theme.card.includes("bg-black") ? "light" : "dark"} hidden={copy === 1} />}
       </figcaption>
     </figure>
   );
@@ -109,11 +120,11 @@ export default function ClientStories() {
         </Link>
 
         <h2 data-reveal data-reveal-delay="100" className="mt-8 whitespace-normal font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[902px] lg:top-[150px] lg:mt-0 lg:w-[749px] lg:whitespace-nowrap">
-          How We&apos;ve Helped Clients Thrive
+          How We Helped Clients Thrive
         </h2>
         <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] lg:absolute lg:left-[902px] lg:top-[232px] lg:mt-0 lg:w-[818px] lg:text-[28px] lg:leading-[36px] lg:tracking-[-0.006em]">
-          Feedback from clients who have worked with Webixus, sharing their experiences with project
-          delivery, communication and final results.
+          Feedback from clients who have worked with Webixus sharing their experiences with project
+          delivery communication and final results.
         </p>
       </div>
 
@@ -122,7 +133,7 @@ export default function ClientStories() {
         {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy === 1 ? true : undefined} className="review-copy flex shrink-0 gap-12 pr-12 lg:gap-[72px] lg:pr-[72px]">
             {REVIEWS.map((r) => (
-              <ReviewCard key={r.name} r={r} />
+              <ReviewCard key={r.name} r={r} copy={copy} />
             ))}
           </div>
         ))}

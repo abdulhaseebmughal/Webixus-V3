@@ -20,7 +20,7 @@ const TRUSTED_CA = (() => {
 
 /**
  * Contact form delivery. Every field of the form (name, email, website URL, company, topic, message, digest) is sent
- * from the server to the inbox in CONTACT_INBOX (abdulhaseebmughal2006@gmail.com by default), with Reply To set to
+ * from the server to the inbox in CONTACT_INBOX (haseeb@webixus.com by default), with Reply To set to
  * the visitor so a reply goes straight back to them.
  *
  * Mail goes out through SMTP from the account in SMTP_USER and SMTP_PASS. SMTP_HOST and SMTP_PORT say where: the
@@ -30,7 +30,7 @@ const TRUSTED_CA = (() => {
  * through the visitor's own email app. Nothing here ever reaches the browser bundle.
  */
 
-const INBOX = process.env.CONTACT_INBOX || "abdulhaseebmughal2006@gmail.com";
+const INBOX = process.env.CONTACT_INBOX || "haseeb@webixus.com";
 
 export type InquiryResult =
   | { ok: true }

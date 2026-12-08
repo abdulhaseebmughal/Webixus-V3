@@ -1,5 +1,7 @@
-import Image from "next/image";
+import MeshDriftBg from "@/components/ui/mesh-drift-bg";
 import Link from "next/link";
+import HeroRobot from "@/components/HeroRobot";
+import { botLook } from "@/data/page-bots";
 
 type Props = {
   title: string;
@@ -12,6 +14,8 @@ type Props = {
   /** Second (lime) button. Defaults to the Services page. */
   ctaHref?: string;
   ctaLabel?: string;
+  /** The page AI at the right of the hero: an id from src/data/page-bots.ts */
+  bot?: string;
 };
 
 export default function InnerHero({
@@ -24,16 +28,19 @@ export default function InnerHero({
   btnGap = 20,
   ctaHref = "/services",
   ctaLabel = "Find Your System",
+  bot,
 }: Props) {
   return (
-    <section className="relative h-[800px] w-full overflow-hidden bg-black text-white">
-      <Image src="/assets/hero/inner-bg.png" alt="" fill priority sizes="1920px" className="hero-zoom object-cover" />
-      <div className="absolute inset-0 bg-[#8bc43d] mix-blend-hue" />
+    <section data-tour="hero" className={`relative w-full overflow-hidden bg-black text-white ${bot ? "h-[1060px] lg:h-[800px]" : "h-[800px]"}`}>
+      {/* Phones: the moving background keeps its normal height and fades into black, because on a very tall and narrow canvas it stops drawing near the bottom. The robot sits on the black */}
+      <MeshDriftBg className={bot ? "max-lg:!h-[800px] max-lg:[mask-image:linear-gradient(to_bottom,#000_72%,transparent)]" : ""} />
+      {/* Phones: the robot sits under the text, so the hero is taller. Desktop: it sits on the right */}
+      {bot && <HeroRobot bot={botLook(bot)} />}
       <div
         className="absolute left-6 top-[146px] w-[calc(100%-48px)] lg:left-[150px] lg:top-[var(--top)]"
-        style={{ maxWidth: Math.max(titleWidth, textWidth), ["--top" as string]: `${titleTop}px` }}
+        style={{ maxWidth: Math.max(Math.round(titleWidth * 1.25), textWidth), ["--top" as string]: `${titleTop}px` }}
       >
-        <h1 data-reveal style={{ maxWidth: titleWidth }} className="font-display text-[clamp(44px,3.33vw,64px)] lg:text-[63.94px] leading-[1.156] tracking-[0.0002em]">
+        <h1 data-reveal style={{ maxWidth: Math.round(titleWidth * 1.25) }} className="font-display text-[clamp(50px,4.2vw,80px)] lg:text-[80px] leading-[1.156] tracking-[0.0002em]">
           {title}
         </h1>
         <p data-reveal data-reveal-delay="150" style={{ marginTop: textGap, maxWidth: textWidth }} className="text-[17px] leading-[25px]">
@@ -42,9 +49,10 @@ export default function InnerHero({
         <div data-reveal data-reveal-delay="300" style={{ marginTop: btnGap }} className="flex gap-5">
           <Link
             href="/contact"
+            data-growth-check
             className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-white text-[16px] font-semibold capitalize tracking-[0.16px] text-black"
           >
-            Start a Project
+            Free Growth Check
           </Link>
           <Link
             href={ctaHref}

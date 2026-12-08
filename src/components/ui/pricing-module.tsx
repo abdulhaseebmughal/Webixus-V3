@@ -38,7 +38,7 @@ export interface PricingPlan {
   name: string;
   description: string;
   icon: React.ReactNode;
-  /** Display price, e.g. "$3,500". */
+  /** Display price, e.g. "$3500" (no commas in visible text). */
   price: string;
   /** Small line under the price, e.g. "one-time project". */
   priceNote?: string;
@@ -87,8 +87,8 @@ export function PricingModule({
           <div key={plan.id} className={cn("flex", cardWrapperClassName)} style={cardWrapperStyle?.(i)}>
             <Card
               className={cn(
-                "relative flex w-full flex-col rounded-[20px] border border-border bg-white/80 shadow-none transition-all duration-300 hover:border-primary hover:shadow-md lg:rounded-[24px]",
-                plan.recommended && "border-primary bg-white ring-1 ring-primary/30 lg:scale-[1.03]",
+                "relative flex w-full flex-col rounded-[20px] border border-border bg-white/80 shadow-none transition-colors duration-300 hover:border-black/40 lg:rounded-[24px]",
+                plan.recommended && "border-black/60 bg-white lg:scale-[1.03]",
               )}
             >
               {plan.recommended && (
@@ -113,7 +113,7 @@ export function PricingModule({
                 {!plan.options?.length && (
                   <>
                     <div className="mb-1 font-display text-[44px] leading-none text-black lg:text-[56px]">{plan.price}</div>
-                    <p className="mb-5 text-sm text-muted-foreground">{plan.priceNote ?? "one-time project"}</p>
+                    <p className="mb-5 text-sm text-muted-foreground">{plan.priceNote ?? "one time project"}</p>
 
                     <Button
                       asChild

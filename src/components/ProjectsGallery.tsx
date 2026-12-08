@@ -52,16 +52,16 @@ export default function ProjectsGallery() {
   const all = [...left, ...mid, ...right].filter(Boolean);
 
   return (
-    <section className="relative w-full rounded-t-[100px] bg-white px-6 py-16 shadow-[0px_1px_75px_rgba(0,0,0,0.05)] lg:px-[100px] lg:pb-[140px] lg:pt-[160px]">
+    <section data-tour="projects" className="relative w-full rounded-t-[100px] bg-white px-6 py-16 shadow-[0px_1px_75px_rgba(0,0,0,0.05)] lg:px-[100px] lg:pb-[140px] lg:pt-[160px]">
       <Link href="/portfolio" data-reveal className="btn-hover flex h-16 w-[225px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]">
         Proven Results
       </Link>
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:mt-10 lg:text-[55.68px]">
-        How We&apos;ve Helped Clients Thrive
+        Work That Speaks for Itself
       </h2>
       <p data-reveal data-reveal-delay="200" className="mt-4 max-w-[819px] text-[20px] leading-[30px] tracking-[-0.006em] lg:text-[28px] lg:leading-[36px]">
-        A selection of projects where strategy, design and technology came together to deliver real,
-        measurable results for the businesses we work with.
+        A few of the live projects we built for founders and experts. Each one started with a
+        business goal and ended with something people can find and trust and act on.
       </p>
 
       {/* Phones and tablets: a simple grid */}

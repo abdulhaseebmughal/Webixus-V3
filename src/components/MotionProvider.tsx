@@ -17,7 +17,12 @@ export default function MotionProvider() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Everything that has been shown once. React can rewrite an element's class list later (a re-render whose class
+    // name changed, or a hot reload in dev), which drops is-visible; these elements get it straight back.
+    const shown = new WeakSet<Element>();
+
     const reveal = (el: HTMLElement) => {
+      shown.add(el);
       const delay = Number(el.dataset.revealDelay || 0);
       if (delay) el.style.transitionDelay = `${delay}ms`;
       const wait = delay || parseInt(el.style.transitionDelay || "0", 10) || 0;
@@ -56,8 +61,10 @@ export default function MotionProvider() {
       document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)").forEach((el) => {
         if (watched.has(el)) return;
         watched.add(el);
-        if (reduced) el.classList.add("is-visible");
-        else io.observe(el);
+        if (reduced) {
+          shown.add(el);
+          el.classList.add("is-visible");
+        } else io.observe(el);
       });
       par = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
       prog = [...document.querySelectorAll<HTMLElement>("[data-scroll-progress]")];
@@ -67,8 +74,15 @@ export default function MotionProvider() {
     // Re-scan on DOM changes (client navigation) and refresh scroll-driven values.
     // Coalesced to one scan per frame: a burst of DOM changes (hydration, a chart or canvas mounting) costs one pass.
     let scanQueued = false;
-    const mo = new MutationObserver(() => {
-      if (scanQueued) return;
+    const mo = new MutationObserver((records) => {
+      let added = false;
+      for (const r of records) {
+        if (r.type === "childList") added = true;
+        else if (shown.has(r.target as Element) && !(r.target as Element).classList.contains("is-visible")) {
+          (r.target as Element).classList.add("is-visible");
+        }
+      }
+      if (!added || scanQueued) return;
       scanQueued = true;
       requestAnimationFrame(() => {
         scanQueued = false;
@@ -76,7 +90,7 @@ export default function MotionProvider() {
         if (!reduced) onScroll();
       });
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
     // Parallax and scroll progress. Every element is measured first and only then written to,
     // and only values that actually changed are written, so scrolling never forces repeated layouts.

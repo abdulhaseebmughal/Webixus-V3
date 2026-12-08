@@ -63,7 +63,8 @@ export default function ReviewMarquee({ children }: { children: ReactNode }) {
       const dt = last ? Math.min(now - last, 50) / 1000 : 0;
       last = now;
 
-      if (!hovering) {
+      // Holds still on hover and while a client video is open on top of it
+      if (!hovering && !document.documentElement.hasAttribute("data-video-open")) {
         x -= SPEED * dt;
         if (x <= -loop) x += loop;
         track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;

@@ -8,7 +8,7 @@ const CARDS = [
   {
     stat: "80+",
     label: "Projects Delivered",
-    text: "We have delivered digital projects for businesses across different needs, from websites and e-commerce to branding, software, and growth-focused solutions.",
+    text: "From AI assistants to websites to brand videos. Real projects for real businesses and every one delivered on time.",
     bg: "bg-cream",
     lgLeft: "lg:left-[200px]",
     labelY: 174,
@@ -17,7 +17,7 @@ const CARDS = [
   {
     stat: "10+",
     label: "Countries Served",
-    text: "Our work supports clients across international markets, bringing a broader understanding of businesses, audiences, and digital requirements",
+    text: "Clients across Europe and Africa and North America. We work around your time zone and reply within one business day.",
     bg: "bg-white",
     lgLeft: "lg:left-[716px]",
     labelY: 174,
@@ -26,7 +26,7 @@ const CARDS = [
   {
     stat: "2024",
     label: "Building Since",
-    text: "Webixus started in 2024 and brings marketing, visual design, software, video, client acquisition, and intelligent automation together under one roof.",
+    text: "Founded in 2024 with AI at the core. Strategy and AI and content and web all under one roof.",
     bg: "bg-[#f0f1fe]",
     lgLeft: "lg:left-[1232px]",
     labelY: 149,
@@ -38,13 +38,19 @@ const CARDS = [
  * Home "Why Choose Webixus": the same words and cards as WhyChoose.tsx, with a crowd of people
  * walking along the bottom and one person standing in the middle in brand green (that is Webixus).
  * The original is kept in WhyChoose.tsx and in /backup.
+ * extra: height added at the bottom, with the crowd lifted by the same amount, for pages where the next
+ * section overlaps this one, so the whole crowd stays visible above it.
  */
-export default function WhyChooseCrowd() {
+/** joined: sits right under another dark section (Home), so only its bottom corners are rounded */
+export default function WhyChooseCrowd({ extra = 0, joined = false }: { extra?: number; joined?: boolean }) {
   return (
-    <section className="relative w-full overflow-hidden rounded-[50px] bg-black px-6 py-16 text-white lg:h-[1230px] lg:p-0">
+    <section data-tour="why"
+      className={`relative w-full overflow-hidden ${joined ? "rounded-b-[50px]" : "rounded-[50px]"} bg-black px-6 py-16 text-white lg:h-[calc(1230px+var(--extra))] lg:p-0`}
+      style={{ ["--extra" as string]: `${extra}px` }}
+    >
       {/* Background: liquid metal ribbons twisting through studio light. They start at the top of the
           section and fade out before the bottom; a darker, lime-tinted metal keeps the paragraph readable. */}
-      <div className="absolute inset-x-0 top-0 h-[64%] opacity-75">
+      <div className="absolute inset-x-0 top-0 h-[64%] opacity-[0.28]">
         <ShaderMetal
           theme="dark"
           color="#A9BE78"
@@ -69,11 +75,10 @@ export default function WhyChooseCrowd() {
           style={{ ["--sw-from" as string]: "#6b6b6b", ["--sw-to" as string]: "#ffffff" }}
           className="mt-8 text-[clamp(26px,2.3vw,44px)] lg:text-[44px] leading-[1.364] [text-shadow:0_2px_22px_rgba(0,0,0,0.85)] lg:absolute lg:left-[200px] lg:top-[244px] lg:mt-0 lg:w-[1519px]">
           <span className="font-semibold">
-            Your brand, website, marketing, technology, acquisition, and automation shouldn&apos;t
-            work as separate pieces. Webixus brings these capabilities together into connected
+            Most studios hand you one piece and walk away. Webixus builds the whole system.
           </span>{" "}
           <span>
-            <ScrollWords text="digital solutions built around your business goals, helping you establish a stronger digital presence, reach the right audience, build better experiences, and create systems that can grow with you." />
+            <ScrollWords text="AI that answers in your voice. Content that keeps you visible. A website that turns visitors into calls. Every part works together and keeps working long after launch." />
           </span>
         </p>
 
@@ -81,7 +86,7 @@ export default function WhyChooseCrowd() {
           href="/about"
           data-reveal="fade"
           data-reveal-delay="200"
-          className="mt-8 block text-right text-[24px] capitalize leading-[12px] text-lime underline opacity-90 transition-opacity duration-200 hover:opacity-70 lg:absolute lg:right-[200px] lg:top-[598px] lg:mt-0 lg:whitespace-nowrap"
+          className="mt-8 block text-right text-[24px] capitalize leading-[12px] text-lime opacity-90 transition-opacity duration-200 hover:opacity-70 lg:absolute lg:right-[200px] lg:top-[598px] lg:mt-0 lg:whitespace-nowrap"
         >
           Explore how we work
         </a>
@@ -120,7 +125,7 @@ export default function WhyChooseCrowd() {
         src="/assets/crowd/peeps.png"
         hero={{ col: 5, row: 1 }}
         count={32}
-        className="-mx-6 -mb-16 mt-8 h-[185px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mx-0 lg:mb-0 lg:mt-0 lg:h-[210px]"
+        className="-mx-6 -mb-16 mt-8 h-[185px] lg:absolute lg:inset-x-0 lg:bottom-[var(--extra)] lg:mx-0 lg:mb-0 lg:mt-0 lg:h-[210px]"
       />
     </section>
   );

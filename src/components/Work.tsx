@@ -15,11 +15,11 @@ export default function Work() {
       </Link>
 
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[100px] lg:top-[288px] lg:mt-0 lg:whitespace-nowrap">
-        How We&apos;ve Helped Clients Thrive
+        How We Helped Clients Thrive
       </h2>
       <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] tracking-[-0.006em] lg:absolute lg:left-[100px] lg:top-[370px] lg:mt-0 lg:w-[819px] lg:text-[28px] lg:leading-[36px]">
-        A selection of projects where strategy, design and technology came together to deliver
-        real, measurable results for the businesses we work with.
+        A selection of projects where strategy design and technology came together to deliver
+        real measurable results for the businesses we work with.
       </p>
 
       <ClientProjects limit={HOME_COUNT} still className="mt-12 lg:mt-0" />

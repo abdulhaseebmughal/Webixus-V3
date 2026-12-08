@@ -27,8 +27,8 @@ export default function NewsletterForm({ to }: { to: string }) {
         type="email"
         name="email"
         required
-        placeholder="E-mail"
-        aria-label="E-mail"
+        placeholder="Email"
+        aria-label="Email"
         className="h-full w-full border-0 border-b-2 border-white/10 bg-transparent pr-12 text-[20px] tracking-[-0.04em] text-white transition-colors duration-200 placeholder:text-white/40 focus:border-white/40 focus:outline-none"
       />
       <button

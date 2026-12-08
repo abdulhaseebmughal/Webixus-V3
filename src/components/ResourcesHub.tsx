@@ -7,21 +7,21 @@ const PILL =
 const RESOURCES = [
   {
     title: "Blog & Insights",
-    text: "Practical articles on branding, web design, AI and digital marketing to help your business grow.",
+    text: "Practical articles on AI and content and web and brand to help your business grow.",
     href: "/blog",
     cta: "Read the blog",
     cls: "bg-cream",
   },
   {
     title: "Our Services",
-    text: "Explore AI, Content, Web, and Brand & Marketing Solutions and find the right starting point for your business.",
+    text: "See our four solution areas and find the right place to start for your business.",
     href: "/services#offers",
     cta: "View services",
     cls: "bg-white border border-black/10",
   },
   {
     title: "Services Overview",
-    text: "Explore every Webixus capability, from marketing and design to software, video and automation.",
+    text: "Every Webixus service in one place from AI assistants and content to websites and brand.",
     href: "/services",
     cta: "Explore services",
     cls: "bg-[#f0f1fe]",
@@ -35,14 +35,14 @@ const RESOURCES = [
   },
   {
     title: "Case Studies",
-    text: "Real projects and distinctive digital experiences created around each client's unique goals.",
+    text: "Real projects and distinctive digital experiences created around the unique goals of each client.",
     href: "/portfolio",
     cta: "View our work",
     cls: "bg-cream",
   },
   {
     title: "Frequently Asked Questions",
-    text: "Answers about costs, timelines, revisions and how we work, all before you start a project.",
+    text: "Answers about costs timelines revisions and how we work all before you start a project.",
     href: "#faq",
     cta: "Read the FAQs",
     cls: "bg-white border border-black/10",
@@ -69,7 +69,7 @@ export default function ResourcesHub() {
         <ScrollText
           data-reveal
           data-reveal-delay="100"
-          className="text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:ml-auto lg:w-[1019px]" text="Everything you need to plan your next digital project, from guides and pricing to real work and honest answers, all in one place." />
+          className="text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:ml-auto lg:w-[1019px]" text="Everything you need to plan your next digital project from guides and pricing to real work and honest answers all in one place." />
       </div>
 
       <div className="mt-16 grid gap-[30px] md:grid-cols-2 lg:mt-[100px] lg:grid-cols-3">

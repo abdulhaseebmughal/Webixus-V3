@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { BRAND_BOOKS, MORE_BOOKS, bookHref } from "@/data/brand-books";
@@ -101,7 +102,7 @@ function Board({ doc }: { doc: Doc }) {
               rel="noopener noreferrer"
               draggable={false}
               onClick={(e) => drag.current.moved && e.preventDefault()}
-              aria-label={`${doc.name}, page ${p.page} (opens the PDF in a new tab)`}
+              aria-label={`${doc.name} page ${p.page} (opens the PDF in a new tab)`}
               className="group block rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-lime"
             >
               <span className="relative block h-[260px] overflow-hidden rounded-[8px] bg-white lg:h-[380px]" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
@@ -144,15 +145,15 @@ export default function BrandBooks() {
   };
 
   return (
-    <section id="brand-portfolios" aria-labelledby="brand-books-title" className="relative w-full scroll-mt-[100px] rounded-[50px] bg-[#0a0a0a] px-6 py-16 text-white lg:px-[100px] lg:py-[110px]">
-      <span data-reveal className="inline-flex h-12 items-center rounded-[40px] border border-white/25 px-6 text-[17px] text-white/85">
+    <section data-tour="books" id="brand-portfolios" aria-labelledby="brand-books-title" className="relative w-full scroll-mt-[100px] rounded-[50px] bg-[#0a0a0a] px-6 py-16 text-white lg:px-[100px] lg:py-[110px]">
+      <Link href="/case-studies" data-reveal style={{ ["--sweep" as string]: "#bcea3e", ["--sweep-text" as string]: "#0a0a0a" }} className="inline-flex h-12 items-center rounded-[40px] border border-white/25 px-6 text-[17px] text-white/85 btn-hover">
         More work
-      </span>
+      </Link>
       <h2 id="brand-books-title" data-reveal data-reveal-delay="100" className="mt-6 font-display text-[clamp(34px,2.9vw,56px)] leading-[1.1] tracking-[-0.03em] lg:text-[55.68px]">
         Brand Portfolios
       </h2>
       <p data-reveal data-reveal-delay="200" className="mt-4 max-w-[680px] text-[18px] leading-[28px] text-white/70 lg:text-[22px] lg:leading-[32px]">
-        Brand books, style guides and profiles we have designed for clients. Open one to flip through its pages.
+        Brand books style guides and profiles we have designed for clients. Open one to flip through its pages.
       </p>
 
       <ul className="mt-10 divide-y divide-white/12 border-y border-white/12 lg:mt-14">
@@ -179,8 +180,8 @@ export default function BrandBooks() {
                       {d.kind} · {BOOK_PAGES[d.slug].total} pages
                     </span>
                   </span>
-                  <span className="hidden text-[14px] text-white/55 sm:block">PDF, {d.size}</span>
-                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${isOpen ? "border-lime bg-lime text-black" : "border-white/30 text-white group-hover:bg-white group-hover:text-black"}`}>
+                  <span className="hidden text-[14px] text-white/55 sm:block">PDF · {d.size}</span>
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${isOpen ? "border-transparent bg-lime text-black" : "border-white/30 text-white group-hover:bg-white group-hover:text-black"}`}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className={`transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}>
                       <path d="M12 5v14M5 12h14" />
                     </svg>

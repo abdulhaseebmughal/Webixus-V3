@@ -88,7 +88,7 @@ export default function Book3D() {
       role={tap ? "button" : undefined}
       tabIndex={tap ? 0 : undefined}
       aria-pressed={tap ? open : undefined}
-      aria-label={tap ? (open ? "Close the brand guidelines book" : "Open the brand guidelines book") : "Brand guidelines book, opens as you scroll"}
+      aria-label={tap ? (open ? "Close the brand guidelines book" : "Open the brand guidelines book") : "Brand guidelines book opens as you scroll"}
       onClick={toggle}
       onKeyDown={tap ? onKey : undefined}
     >

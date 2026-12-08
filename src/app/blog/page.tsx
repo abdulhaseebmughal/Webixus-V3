@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Blog | Webixus",
   description:
-    "Expert insights, practical strategies, and fresh perspectives on branding, web design, AI, and digital marketing.",
+    "Expert insights practical strategies and fresh perspectives on branding web design AI and digital marketing.",
 };
 
 export default function BlogPage() {
@@ -17,7 +17,7 @@ export default function BlogPage() {
       <Navbar active="Blog" />
       <InnerHero
         title="Ideas That Move Your Business Forward."
-        text="Explore expert insights, practical strategies, and fresh perspectives on branding, web design, AI, and digital marketing to help your business grow."
+        text="Practical ideas on AI and content and websites and brand. Written to help you get found and win more clients."
       />
       <BlogList />
       <Faq />

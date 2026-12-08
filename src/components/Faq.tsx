@@ -4,37 +4,9 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Mark3D from "@/components/Mark3D";
+import { FAQ } from "@/data/faq";
 
-const QUESTIONS: [question: string, answer: string][] = [
-  [
-    "Can a new website help generate more business?",
-    "Yes. A website built around clear messaging, fast performance, search visibility and simple calls to action makes it easier for visitors to trust you and get in touch, which turns more traffic into real inquiries.",
-  ],
-  [
-    "How much does a website or digital project cost?",
-    "It depends on the scope and goals of the project. Our packages start at $1,500 and every quote is based on what your business actually needs. See the Services page or contact us for a tailored estimate.",
-  ],
-  [
-    "How long does it take to launch a project?",
-    "Timelines depend on size and complexity. A focused landing page can launch in a few weeks, while larger websites and software take longer. You get a clear timeline before work starts, and we keep to it.",
-  ],
-  [
-    "What happens if I need changes after launch?",
-    "Every package includes revision rounds, and we stay available after launch for updates, fixes and improvements so your website keeps working as your business grows.",
-  ],
-  [
-    "Can you improve my existing website?",
-    "Yes. We can review your current website, identify what is holding it back in design, speed, SEO or conversion, and then improve or rebuild it without losing what already works.",
-  ],
-  [
-    "Can Webixus handle the entire digital journey?",
-    "Yes. Branding, design, development, marketing, client acquisition and automation are handled under one roof, so every part of your digital presence works together.",
-  ],
-  [
-    "How do we get started?",
-    "Send us a message through the Contact page with a few details about your business and goals. We will reply within one business day to plan the next steps together.",
-  ],
-];
+const QUESTIONS = FAQ;
 
 // [file, left] — rows sit 240px apart on the 1920px canvas.
 const LOGOS_ROW_1: [string, number][] = [
@@ -110,7 +82,7 @@ export default function Faq() {
   };
 
   return (
-    <section id="faq" className="relative w-full scroll-mt-[100px] overflow-hidden px-6 py-16 lg:h-[1538px] lg:p-0">
+    <section data-tour="faq" id="faq" className="relative w-full scroll-mt-[100px] overflow-hidden px-6 py-16 lg:h-[1538px] lg:p-0">
       <Link href="/contact" data-reveal className="flex h-16 w-[174px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px] btn-hover">
         Our Faqs
       </Link>

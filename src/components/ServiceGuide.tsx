@@ -147,12 +147,12 @@ export default function ServiceGuide() {
                   <>
                     <span>Ask me about</span>
                     <span className="font-semibold">{sub ?? svc.title}</span>
-                    <span className="text-[12px] opacity-65">I&apos;m its AI agent</span>
+                    <span className="text-[12px] opacity-65">I am its AI agent</span>
                   </>
                 ) : (
                   <>
                     <span className="font-semibold">Hover a service</span>
-                    <span>and I&apos;ll tell you about it</span>
+                    <span>and I will tell you about it</span>
                   </>
                 )}
               </div>
@@ -166,9 +166,9 @@ export default function ServiceGuide() {
               greeting={
                 svc
                   ? sub
-                    ? `Hi! I'm the AI agent for ${sub}. Ask me anything about it, and I'll help you see if it fits.`
-                    : `Hi! I'm the AI agent for ${svc.title}. Ask me anything about it.`
-                  : "Hi, I'm the Webixus studio mascot! Need a quick answer, or looking for something? Ask me and I'll help you find it."
+                    ? `Hi. I am the AI agent for ${sub}. Ask me anything about it and I will help you see if it fits.`
+                    : `Hi. I am the AI agent for ${svc.title}. Ask me anything about it.`
+                  : "Hi I am the Webixus studio mascot. Need a quick answer or looking for something? Ask me and I will help you find it."
               }
               suggestions={
                 svc

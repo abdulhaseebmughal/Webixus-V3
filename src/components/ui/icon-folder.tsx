@@ -198,7 +198,7 @@ export function IconFolder(props: IconFolderProps) {
       ref={rootRef}
       role="link"
       tabIndex={0}
-      aria-label={`${title}: ${tags.join(", ")}`}
+      aria-label={`${title}: ${tags.join(" · ")}`}
       onClick={go}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;

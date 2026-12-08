@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import CountUp from "@/components/CountUp";
 import GlowHorizon from "@/components/ui/glow-horizon";
+import SplitWords from "@/components/i18n/SplitWords";
 
-const HEADLINE = ["Building", "Brands", "for", "What’s", "Next."];
+const HEADLINE = "AI That Turns Attention Into Clients.";
 
 const STATS = [
   { value: "4.9", label: "Star Rating", w: 241, star: true },
@@ -13,39 +14,36 @@ const STATS = [
 
 export default function Hero() {
   return (
-    <section className="relative h-[1000px] w-full overflow-hidden text-white">
+    <section data-tour="hero" className="relative h-[1000px] w-full overflow-hidden text-white">
       {/* Background: a glow in the brand green (#8BC43D) rising from the bottom edge, on black */}
       <div aria-hidden className="absolute inset-0 overflow-hidden bg-black">
         <GlowHorizon variant="bottom" className="top-[150px]" />
       </div>
 
       <div className="absolute left-6 top-[120px] w-[calc(100%-48px)] max-w-[650px] lg:left-[150px]">
-        <h1 className="font-display text-[clamp(48px,4.7vw,90px)] lg:text-[90px] leading-[1] tracking-[0.02px]">
-          {HEADLINE.map((w, i) => (
-            <span key={w}>
-              <span className="word-in" style={{ ["--i" as string]: i }}>
-                {w}
-              </span>
-              {i < HEADLINE.length - 1 && " "}
-            </span>
-          ))}
+        <h1 className="font-display text-[clamp(48px,7vw,90px)] lg:text-[90px] leading-[1] tracking-[0.02px]">
+          <SplitWords text={HEADLINE} flow />
         </h1>
         <p className="hero-in mt-[40px] max-w-[650px] text-[17px] leading-[25px]" style={{ ["--d" as string]: "380ms" }}>
-          We build distinctive brands, high-performing websites, intelligent digital products and
-          growth systems designed to turn ideas into measurable business results.
+          {/* The slow green wave runs through the lines in reading order (inline span: one gradient over all lines) */}
+          <span className="ink-flow" style={{ animationDelay: "2.4s" }}>
+            For advisors and founders and coaches. We train an AI on your knowledge and voice. It gets
+            you found on Google and ChatGPT and books calls for you. We set it up and keep it running.
+          </span>
         </p>
         <div className="hero-in mt-[20px] flex gap-5" style={{ ["--d" as string]: "520ms" }}>
           <Link
             href="/contact"
+            data-growth-check
             className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-white text-[16px] font-semibold capitalize tracking-[0.16px] text-black"
           >
-            Start a Project
+            Free Growth Check
           </Link>
           <Link
-            href="/portfolio"
+            href="#ai-growth-system"
             className="btn-hover flex h-[46px] w-[200px] items-center justify-center rounded-[80px] bg-lime text-[16px] font-semibold capitalize tracking-[0.16px] text-black"
           >
-            View Our Works
+            See How It Works
           </Link>
         </div>
       </div>

@@ -47,7 +47,7 @@ export default function EmbedFrame({
         aria-label={`Play ${title}`}
         className="group relative block aspect-video w-full overflow-hidden rounded-[16px] bg-[#0f1a10] outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2"
       >
-        {poster && <Image src={poster} alt={posterAlt ?? ""} fill sizes="(min-width: 1280px) 600px, 100vw" className="object-cover opacity-55" />}
+        {poster && <Image src={poster} alt={posterAlt ?? ""} fill sizes="(min-width: 1280px) 600px, 100vw" className="object-cover object-[50%_22%] opacity-55" />}
         <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white">
           <span className="flex size-16 items-center justify-center rounded-full bg-lime text-black transition-colors group-hover:bg-white lg:size-20">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

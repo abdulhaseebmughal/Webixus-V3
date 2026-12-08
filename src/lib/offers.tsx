@@ -85,7 +85,7 @@ export const PLANS: PricingPlan[] = [
     name: "Foundational",
     description: "A focused first version to get you live and working.",
     icon: <Layers className="size-5" />,
-    price: "$3,500",
+    price: "$3500",
     overview: "30 days of support",
     features: withFeatures(3),
   },
@@ -94,7 +94,7 @@ export const PLANS: PricingPlan[] = [
     name: "Standard",
     description: "A complete solution shaped around how your business runs.",
     icon: <Rocket className="size-5" />,
-    price: "$5,500",
+    price: "$5500",
     overview: "60 days of support",
     features: withFeatures(4),
     recommended: true,
@@ -111,14 +111,14 @@ export const PLANS: PricingPlan[] = [
     options: [
       {
         title: "Founder Consulting Call",
-        text: "A one-to-one call with the Webixus founder about your goals and next steps.",
+        text: "A one to one call with the Webixus founder about your goals and next steps.",
         price: "$99",
         priceNote: "per consultation",
         cta: { label: "Book a Call", href: "/contact" },
       },
       {
         title: "AI Consulting",
-        text: "Get answers instantly from Webeee, our AI consultant, right here on the Webixus website.",
+        text: "Get answers instantly from Webeee our AI consultant right here on the Webixus website.",
         cta: { label: "Chat with Webeee", href: "/contact" },
         outlined: true,
       },
@@ -145,24 +145,24 @@ const MARKETING_SOLUTIONS = solutions("Marketing Solution", [
       {
         title: "Paid Ads Management",
         anchor: "paid-ads",
-        description: "Planned, tested and managed ad campaigns on the platforms where your buyers spend time.",
-        meta: "Spend your budget where it brings real, measurable returns.",
+        description: "Planned tested and managed ad campaigns on the platforms where your buyers spend time.",
+        meta: "Spend your budget where it brings real measurable returns.",
       },
       {
         title: "SEO & AI search (AEO)",
         anchor: "seo-aeo",
-        description: "Search and answer-engine optimisation so you appear on Google and in AI assistants.",
+        description: "Search and answer engine optimisation so you appear on Google and in AI assistants.",
         meta: "Be the business people and AI tools recommend when it matters.",
       },
       {
         title: "Lead Funnels & B2B Outreach",
         anchor: "lead-gen",
-        description: "Funnels, prospect lists and outreach sequences that start real conversations.",
+        description: "Funnels prospect lists and outreach sequences that start real conversations.",
         meta: "Keep a steady flow of qualified leads coming into your pipeline.",
       },
       {
         title: "Analytics & Reporting",
-        description: "Tracking, dashboards and clear reports that show what is working and what is not.",
+        description: "Tracking dashboards and clear reports that show what is working and what is not.",
         meta: "Make decisions from real numbers instead of guesswork.",
       },
 ]);
@@ -173,41 +173,38 @@ export const OFFER_PAGES: OfferPage[] = [
     name: "AI Solutions",
     hero: {
       title: "AI Solutions That Work the Way You Do.",
-      text: "From an assistant trained on your own voice to a complete AI-driven SaaS product, we build intelligent systems around your business, your knowledge and your goals.",
+      text: "From an assistant trained on your own voice to a complete AI driven SaaS product we build intelligent systems around your business your knowledge and your goals.",
     },
     heading: "Choose the Solution That Fits",
-    intro: "Open a solution to see real work, what is included and the plans available.",
+    intro: "Open a solution to see real work what is included and the plans available.",
     solutions: solutions("AI Solution", [
       {
         title: "Train On Your Voice",
         showPricing: true,
         description:
-          "An AI assistant trained on your own writing, talks and expertise, so every visitor gets answers in your words, at any hour.",
-        meta: "Turn your knowledge into an always-on guide that answers questions, qualifies leads and sounds like you, not like a bot.",
-        projects: [
-          {
-            title: "Paraag Amin",
-            text: "An AI assistant trained on Paraag's essays answers visitors in his own voice and guides them to the right next step.",
-            image: "/Offers%20images/AI%20solution/parag.jpg",
-            alt: "Paraag Amin website built by Webixus",
-            domain: "paraagamin.com",
-            url: "https://paraagamin.com/",
-          },
-        ],
+          "An AI assistant trained on your own writing talks and expertise so every visitor gets answers in your words at any hour.",
+        meta: "Turn your knowledge into an always on guide that answers questions qualifies leads and sounds like you not like a bot.",
+        // The Paraag Amin project is hidden from the live site for now (see HIDDEN_WORK in lib/case-studies).
+        // To show it again put this back as the project of this solution:
+        // { title: "Paraag Amin", text: "An AI assistant trained on the essays of Paraag answers visitors in his own voice and guides them to the right next step.",
+        //   image: "/Offers%20images/AI%20solution/parag.jpg", alt: "Paraag Amin website built by Webixus", domain: "paraagamin.com",
+        //   url: "https://paraagamin.com/", caseStudy: "/case-studies/paraag-amin" }
+        projects: [],
       },
       {
-        title: "AI-Driven SaaS Product (EMS)",
+        title: "AI Driven SaaS Product (EMS)",
         description:
-          "A custom AI-powered SaaS platform, built as an EMS that brings your people, data and daily workflows into one smart dashboard.",
-        meta: "Replace scattered spreadsheets and manual admin with one product your team actually enjoys using, ready to scale.",
+          "A custom AI powered SaaS platform built as an EMS that brings your people data and daily workflows into one smart dashboard.",
+        meta: "Replace scattered spreadsheets and manual admin with one product your team actually enjoys using ready to scale.",
         projects: [
           {
             title: "Team Webixus EMS",
-            text: "An AI-driven SaaS product for managing teams and daily operations, all from one smart dashboard.",
+            text: "An AI driven SaaS product for managing teams and daily operations all from one smart dashboard.",
             image: "/Offers%20images/AI%20solution/Team.jpg",
             alt: "Team Webixus EMS project",
-            domain: "webixus-management-system-frontend.vercel.app",
+            domain: "Live demo",
             url: "https://webixus-management-system-frontend.vercel.app/",
+            caseStudy: "/case-studies/team-webixus-ems",
           },
         ],
       },
@@ -216,7 +213,7 @@ export const OFFER_PAGES: OfferPage[] = [
         anchor: "crm-lead-funnels",
         description: "Set up the system behind your leads.",
         metaLabel: "What We Do",
-        meta: "We connect your forms, pages and follow ups to a CRM so every enquiry is captured, tracked and followed up.",
+        meta: "We connect your forms pages and follow ups to a CRM so every enquiry is captured tracked and followed up.",
       },
     ]),
   },
@@ -225,7 +222,7 @@ export const OFFER_PAGES: OfferPage[] = [
     name: "Web Solutions",
     hero: {
       title: "Websites and Platforms Built to Convert.",
-      text: "Fast, clear and conversion-focused websites, stores and web applications that earn trust and turn visitors into enquiries.",
+      text: "Fast clear and conversion focused websites stores and web applications that earn trust and turn visitors into enquiries.",
     },
     heading: "Choose the Solution That Fits",
     intro: "Open a solution to see what is included and the plans available.",
@@ -233,12 +230,12 @@ export const OFFER_PAGES: OfferPage[] = [
       {
         title: "Business Website",
         anchor: "business-websites",
-        description: "Fast, clear business websites that explain what you do and make it easy for the right customers to get in touch.",
+        description: "Fast clear business websites that explain what you do and make it easy for the right customers to get in touch.",
         meta: "Earn trust in seconds and turn more of your traffic into real enquiries.",
         projects: [
           {
             title: "Stallyckan i Mark",
-            text: "A website for a Swedish non-profit offering animal- and nature-based activities for people with disabilities.",
+            text: "A website for a Swedish non profit offering animal and nature based activities for people with disabilities.",
             image: "/Offers%20images/web%20solution/stallyckan-cover.jpg",
             alt: "Stallyckan i Mark website built by Webixus",
             ratio: "4/3",
@@ -248,11 +245,11 @@ export const OFFER_PAGES: OfferPage[] = [
           },
           {
             title: "Rachel Edionwele",
-            text: "A warm, appetising website for Wholesome Bliss Bakery that showcases guilt-free treats with a simple path to shop.",
+            text: "A warm appetising website for Wholesome Bliss Bakery that showcases guilt free treats with a simple path to shop.",
             image: "/Offers%20images/web%20solution/rech.jpeg",
             alt: "Wholesome Bliss Bakery website built by Webixus",
             ratio: "4/3",
-            domain: "sweet-haven-bakery-wine.vercel.app",
+            domain: "Live site",
             url: "https://sweet-haven-bakery-wine.vercel.app/",
             caseStudy: "/case-studies/rachel-edionwele",
           },
@@ -260,8 +257,8 @@ export const OFFER_PAGES: OfferPage[] = [
       },
       {
         title: "Brand Portfolio",
-        description: "Personal brand and portfolio websites that present your story, expertise and work with clarity and character.",
-        meta: "Position yourself as the go-to expert and turn visitors into real conversations.",
+        description: "Personal brand and portfolio websites that present your story expertise and work with clarity and character.",
+        meta: "Position yourself as the go to expert and turn visitors into real conversations.",
         projects: [
           {
             title: "Tabiri Augustus",
@@ -269,13 +266,13 @@ export const OFFER_PAGES: OfferPage[] = [
             image: "/Offers%20images/web%20solution/Web-development-tabiri-cover-img.jpeg",
             alt: "Tabiri Augustus website built by Webixus",
             ratio: "4/3",
-            domain: "tabiri-augustus.vercel.app",
+            domain: "Live site",
             url: "https://tabiri-augustus.vercel.app/",
             caseStudy: "/case-studies/tabiri-augustus",
           },
           {
             title: "Nneka Akwitti",
-            text: "A brand website for Beth Consulting Limited, presenting operational consulting with a clear path to book a consultation.",
+            text: "A brand website for Beth Consulting Limited presenting operational consulting with a clear path to book a consultation.",
             image: "/Offers%20images/web%20solution/nneka-cover-img.png",
             alt: "Beth Consulting Limited website built by Webixus",
             ratio: "4/3",
@@ -291,8 +288,8 @@ export const OFFER_PAGES: OfferPage[] = [
     slug: "brand-solutions",
     name: "Brand & Marketing",
     hero: {
-      title: "Brands That Are Clear, Distinct and Remembered.",
-      text: "Strategy, identity and design systems that make your business recognisable and consistent everywhere it shows up.",
+      title: "Brands That Are Clear Distinct and Remembered.",
+      text: "Strategy identity and design systems that make your business recognisable and consistent everywhere it shows up.",
     },
     heading: "Choose the Solution That Fits",
     intro: "Open a solution to see what is included and the plans available.",
@@ -301,12 +298,12 @@ export const OFFER_PAGES: OfferPage[] = [
       {
         title: "Brand Strategy",
         anchor: "brand-identity-strategy",
-        description: "Positioning, messaging and personality defined around who you serve and what makes you different.",
-        meta: "Give every decision, page and post one clear direction.",
+        description: "Positioning messaging and personality defined around who you serve and what makes you different.",
+        meta: "Give every decision page and post one clear direction.",
       },
       {
         title: "Logo & Visual Identity",
-        description: "A distinctive logo, colours, type and visual language that feel like your business.",
+        description: "A distinctive logo colours type and visual language that feel like your business.",
         meta: "Be recognised at a glance and look as good as the work you do.",
         showcase: {
           kind: "logos",
@@ -343,8 +340,8 @@ export const OFFER_PAGES: OfferPage[] = [
       },
       {
         title: "Brand Collateral Design",
-        description: "Business cards, stationery, social templates, packaging and print pieces that carry your brand into every touchpoint.",
-        meta: "Look polished and recognisable everywhere your brand appears, on screen and in hand.",
+        description: "Business cards stationery social templates packaging and print pieces that carry your brand into every touchpoint.",
+        meta: "Look polished and recognisable everywhere your brand appears on screen and in hand.",
       },
     ]),
       ...MARKETING_SOLUTIONS,
@@ -354,47 +351,47 @@ export const OFFER_PAGES: OfferPage[] = [
     slug: "content-solutions",
     name: "Content Solutions",
     hero: {
-      title: "Content That Explains, Engages and Converts.",
-      text: "Video, visuals and copy that explain what you do, hold attention and keep your audience coming back.",
+      title: "Content That Explains Engages and Converts.",
+      text: "Video visuals and copy that explain what you do hold attention and keep your audience coming back.",
     },
     heading: "Choose the Solution That Fits",
     intro: "Open a solution to see what is included and the plans available.",
     solutions: solutions("Content Solution", [
       {
         title: "Long Form",
-        description: "Long-form edits for YouTube, podcasts and brand stories that keep viewers watching from the first minute to the last.",
-        meta: "Turn your expertise into videos people actually finish, and trust you more because of it.",
+        description: "Long form edits for YouTube podcasts and brand stories that keep viewers watching from the first minute to the last.",
+        meta: "Turn your expertise into videos people actually finish and trust you more because of it.",
         showcase: {
           kind: "videos",
-          title: "Long-Form Work",
+          title: "Long Form Work",
           layout: "stack",
           items: [
-            { id: "1p5Ss8FtJ42K3ZN_s7DwjHBorVLSTG-pd", title: "Long-form edit 01", ratio: "16/9" },
-            { id: "13aTPtplqmLI_6h9Oy-ang8-1nwGHL90r", title: "Long-form edit 02", ratio: "16/9" },
+            { id: "1p5Ss8FtJ42K3ZN_s7DwjHBorVLSTG-pd", title: "Long form edit 01", ratio: "16/9" },
+            { id: "13aTPtplqmLI_6h9Oy-ang8-1nwGHL90r", title: "Long form edit 02", ratio: "16/9" },
           ],
         },
       },
       {
         title: "Reels & Short Videos",
         anchor: "short-form-video",
-        description: "Scroll-stopping reels and shorts edited for Instagram, TikTok and YouTube Shorts.",
+        description: "Scroll stopping reels and shorts edited for Instagram TikTok and YouTube Shorts.",
         meta: "Stay visible every week with short videos that stop the scroll and build familiarity.",
         showcase: {
           kind: "carousel",
-          title: "Short-Form Work",
+          title: "Short Form Work",
           items: [
             { id: "1Ii69EsHP25myL7Vlk8WqSUDx7kUl1GHX", title: "Creator Reel", badge: "Reel", description: "A punchy creator reel built to hold attention.", ratio: "9/16" },
             { id: "1o3nqNYenASwf2XiBArHzt4CRoDPGZkVF", title: "Gaming Edit", badge: "Gaming", description: "Fast cuts and timing for a gaming audience.", ratio: "9/16" },
-            { id: "10Lj3C8nY7nSaCOjpmZybx7LTgyiK429L", title: "Short-Form Edit", badge: "Short", description: "A vertical edit made for the feed.", ratio: "9/16" },
-            { id: "1bGkAOwoadRY4IK7_NbDn5DnC-vcAGR27", title: "Short-Form Edit", badge: "Short", description: "Clean pacing that keeps viewers to the end.", ratio: "9/16" },
-            { id: "1UYw9uE0vpp8KOv4wokq3uszdjdtuQ4Tm", title: "Talking Head", badge: "Talking Head", description: "A talking-head reel with captions and rhythm.", ratio: "9/16" },
+            { id: "10Lj3C8nY7nSaCOjpmZybx7LTgyiK429L", title: "Short Form Edit", badge: "Short", description: "A vertical edit made for the feed.", ratio: "9/16" },
+            { id: "1bGkAOwoadRY4IK7_NbDn5DnC-vcAGR27", title: "Short Form Edit", badge: "Short", description: "Clean pacing that keeps viewers to the end.", ratio: "9/16" },
+            { id: "1UYw9uE0vpp8KOv4wokq3uszdjdtuQ4Tm", title: "Talking Head", badge: "Talking Head", description: "A talking head reel with captions and rhythm.", ratio: "9/16" },
             { id: "1TIR5lDsySUL__Pv_x0o9M25ycNtOg3nd", title: "Real Estate Reel", badge: "Real Estate", description: "A property reel that sells the space.", ratio: "9/16" },
           ].map((v) => ({ ...v, thumb: `${THUMBS}/${v.id}.jpg` })),
         },
       },
       {
         title: "UGC",
-        description: "Authentic user-generated style ads that feel native to social feeds and sell without feeling like ads.",
+        description: "Authentic user generated style ads that feel native to social feeds and sell without feeling like ads.",
         meta: "Build trust and drive sales with content that looks like a real customer recommendation.",
         showcase: {
           kind: "videos",
@@ -407,11 +404,11 @@ export const OFFER_PAGES: OfferPage[] = [
         },
       },
       {
-        title: "AI-powered content",
+        title: "AI powered content",
         anchor: "ai-powered-content",
         description: "Content made faster with AI and checked by people.",
         metaLabel: "What You Get",
-        meta: "Scripts, captions, visuals and short videos in your voice.",
+        meta: "Scripts captions visuals and short videos in your voice.",
       },
     ]),
   },

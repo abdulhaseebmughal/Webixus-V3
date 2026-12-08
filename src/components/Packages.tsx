@@ -14,7 +14,7 @@ const PLANS: Plan[] = [
   {
     name: "Basic Package",
     tag: "STARTER",
-    price: "$1,500",
+    price: "$1500",
     blurb: "For coaches and trainers looking to get found on Google and book clients directly.",
     items: [
       "Professional Landing Page",
@@ -29,13 +29,13 @@ const PLANS: Plan[] = [
   {
     name: "Standard Plan",
     tag: "GROWTH",
-    price: "$2,500",
+    price: "$2500",
     blurb:
       "For founders and startups ready to establish credibility and convert visitors into clients.",
     items: [
-      "Everything in Basic, Plus",
-      "3-page website",
-      "Full SEO keywords and on-page optimization",
+      "Everything in Basic Plus",
+      "3 page website",
+      "Full SEO keywords and on page optimization",
       "Trustpilot integration",
       "Google Analytics",
       "2 full revision rounds",
@@ -46,16 +46,16 @@ const PLANS: Plan[] = [
   {
     name: "Premium Plan",
     tag: "SCALE",
-    price: "$5,000",
+    price: "$5000",
     blurb:
       "For agencies and businesses ready to strengthen their online presence and stand out in their market.",
     items: [
-      "5-Page Website & Portfolio",
+      "5 Page Website & Portfolio",
       "Google Business Profile",
       "Advanced SEO and keyword research",
       "Trustpilot and review growth system",
       "Inquiry capture system",
-      "Domain and hosting, 1 year free",
+      "Domain and hosting 1 year free",
       "3 full revision rounds",
     ],
     left: "lg:left-[1233px]",
@@ -75,8 +75,8 @@ export default function Packages() {
         The Right System for Your Next Stage.
       </h2>
       <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[1.5] tracking-[-0.03em] opacity-50 lg:absolute lg:left-[722px] lg:top-[250px] lg:mt-0 lg:w-[996px] lg:text-[24px] lg:leading-[36px] lg:tracking-[-0.08em]">
-        Whether you&apos;re building your online presence, establishing credibility, or
-        strengthening your market position, choose a system designed around your business goals.
+        Whether you are building your online presence establishing credibility or
+        strengthening your market position choose a system designed around your business goals.
       </p>
 
       <div className="mt-14 flex flex-col items-center gap-14 lg:mt-0 lg:block">
@@ -111,7 +111,7 @@ export default function Packages() {
               Discuss This Package
             </a>
             <p className="absolute left-[32px] top-[295px] text-[14px] leading-[21px] tracking-[-0.05em] text-[rgba(42,43,47,0.7)]">
-              What&apos;s included:
+              What is included:
             </p>
             <ul className="absolute left-[33px] right-[20px] top-[336px]">
               {p.items.map((it) => (

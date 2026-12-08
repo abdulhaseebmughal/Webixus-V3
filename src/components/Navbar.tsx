@@ -5,15 +5,12 @@ import Image from "next/image";
 import { SERVICES, serviceHref, subHref } from "@/data/services";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLang } from "@/components/i18n/LangProvider";
+import { openWalkthrough } from "@/lib/walkthrough";
 
-// Logo letter shapes, positioned inside a 144x100 box (px values derived from the Figma frame).
+// The green W mark, positioned inside the 100px tall logo box (px values derived from the Figma frame).
+// The rest of the name (EBIXUS) is set as text in Didot (font-didot), not drawn.
 const LOGO_PARTS = [
-  { src: "logo-9be4e", l: 23.65, t: 25.37, w: 25.39, h: 40.2 },
-  { src: "logo-063d7", l: 42.46, t: 25.37, w: 26.95, h: 40.2 },
-  { src: "logo-ef6cd", l: 63.97, t: 25.37, w: 17.05, h: 40.2 },
-  { src: "logo-de028", l: 73.38, t: 25.33, w: 29.89, h: 40.25 },
-  { src: "logo-bd2c3", l: 98.34, t: 25.37, w: 26.9, h: 40.58 },
-  { src: "logo-6eed4", l: 119.65, t: 25, w: 24.79, h: 40.95 },
   { src: "logo-3b522", l: 8.67, t: 25.35, w: 19.95, h: 49.65 },
   { src: "logo-23ded", l: 0.03, t: 25.33, w: 14.1, h: 25.61 },
   { src: "logo-90ae2", l: 4.06, t: 25.35, w: 17.32, h: 37.6 },
@@ -53,7 +50,8 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
   const [menu, setMenu] = useState<MenuId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MenuId | null>(null);
-  const [lang, setLang] = useState<"EN" | "SV">("EN");
+  const { lang: current, setLang } = useLang();
+  const lang = current === "sv" ? "SV" : "EN";
   const headerRef = useRef<HTMLElement>(null);
   const triggers = useRef<Record<MenuId, HTMLButtonElement | null>>({ services: null, work: null, resources: null });
   const pathname = usePathname();
@@ -90,16 +88,8 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
     setMobileOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem("lang");
-    if (saved === "SV") setLang("SV");
-  }, []);
-
-  const chooseLang = (l: "EN" | "SV") => {
-    setLang(l);
-    window.localStorage.setItem("lang", l);
-    document.documentElement.lang = l === "SV" ? "sv" : "en";
-  };
+  // The site always opens in English. SV is chosen here and kept while moving between pages.
+  const chooseLang = (l: "EN" | "SV") => setLang(l === "SV" ? "sv" : "en");
 
   const closeAll = () => {
     setMenu(null);
@@ -160,10 +150,10 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
     <header
       ref={headerRef}
       onMouseLeave={() => setMenu(null)}
-      className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[100px]"
+      className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 lg:grid lg:grid-cols-[auto_1fr_auto] lg:gap-12 lg:px-[100px]"
     >
       {/* Logo */}
-      <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[144px] shrink-0">
+      <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[188px] shrink-0">
         {LOGO_PARTS.map((p) => (
           <Image
             key={p.src}
@@ -177,10 +167,11 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             style={{ left: p.l, top: p.t, width: p.w, height: p.h }}
           />
         ))}
+        <span aria-hidden className="absolute left-[31px] top-[25px] font-didot text-[44px] font-medium leading-[40px] tracking-[0.01em] text-black">EBIXUS</span>
       </Link>
 
       {/* Primary links */}
-      <nav aria-label="Primary" className="hidden items-center gap-10 lg:flex">
+      <nav aria-label="Primary" className="hidden items-center justify-self-center gap-10 lg:flex">
         <div className="flex h-[100px] items-center" onPointerEnter={() => setMenu(null)}>
           {plain("/", "Home", "Home")}
         </div>
@@ -254,28 +245,41 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
         </div>
       )}
 
-      <div className="flex items-center justify-self-end gap-5">
-        <div
-          role="group"
-          aria-label="Language"
-          className="hidden h-[46px] items-center rounded-[80px] border border-black/20 p-[3px] text-[16px] font-semibold tracking-[0.16px] sm:flex"
+      {/* Right side: two quiet text controls and one clear button, so the header keeps its calm */}
+      <div className="flex items-center justify-self-end gap-3 sm:gap-6">
+        {/* Auto Walkthrough: a short guided tour for visitors with little time */}
+        <button
+          type="button"
+          onClick={openWalkthrough}
+          aria-label="Auto Walkthrough"
+          title="Auto Walkthrough"
+          className="flex size-[46px] items-center justify-center gap-2 rounded-full border border-black/20 text-[16px] tracking-[0.16px] transition-opacity duration-150 hover:opacity-60 lg:size-auto lg:rounded-none lg:border-0"
         >
-          {(["EN", "SV"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={lang === l}
-              onClick={() => chooseLang(l)}
-              className={`h-full rounded-[80px] px-4 transition-opacity duration-150 ${
-                lang === l ? "bg-black text-white" : "hover:opacity-60"
-              }`}
-            >
-              {l}
-            </button>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+            <circle cx="9" cy="9" r="8.2" />
+            <path d="M7.3 5.9v6.2L12.2 9 7.3 5.9Z" strokeLinejoin="round" />
+          </svg>
+          <span className="hidden whitespace-nowrap lg:inline">Walkthrough</span>
+        </button>
+        <span aria-hidden className="hidden h-5 w-px bg-black/20 sm:block" />
+        <div role="group" aria-label="Language" className="hidden items-center gap-2 text-[16px] tracking-[0.16px] sm:flex">
+          {(["EN", "SV"] as const).map((l, i) => (
+            <span key={l} className="flex items-center gap-2">
+              {i > 0 && <span aria-hidden className="text-black/25">/</span>}
+              <button
+                type="button"
+                aria-pressed={lang === l}
+                onClick={() => chooseLang(l)}
+                className={`transition-opacity duration-150 ${lang === l ? "font-semibold" : "opacity-40 hover:opacity-100"}`}
+              >
+                {l}
+              </button>
+            </span>
           ))}
         </div>
         <Link
           href={CTA_HREF}
+          data-growth-check
           className="btn-hover hidden h-[46px] items-center justify-center whitespace-nowrap rounded-[80px] bg-lime px-6 text-[16px] font-semibold capitalize tracking-[0.16px] sm:flex"
         >
           Book a Free Growth Check
@@ -419,6 +423,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             </div>
             <Link
               href={CTA_HREF}
+              data-growth-check
               onClick={closeAll}
               className="btn-hover flex h-[46px] flex-1 items-center justify-center rounded-[80px] bg-lime px-4 text-center text-[16px] font-semibold capitalize tracking-[0.16px]"
             >

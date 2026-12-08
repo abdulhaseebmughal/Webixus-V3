@@ -33,10 +33,10 @@ const ICONS: Record<string, LucideIcon> = {
   "CRM & lead funnels": Filter,
   "Reels & short videos": Clapperboard,
   "Promo & product videos": Video,
-  "AI-powered content": Sparkles,
+  "AI powered content": Sparkles,
   "Video editing": Scissors,
   "Business websites": Globe,
-  "E-commerce": ShoppingCart,
+  Ecommerce: ShoppingCart,
   "Web apps & SaaS": AppWindow,
   "UI/UX design": PenTool,
   "Brand identity & strategy": Palette,
@@ -60,14 +60,14 @@ const tile = (service: Service, sub: ServiceSub, i: number): FolderIcon => {
 
 export default function ServicesFolders() {
   return (
-    <section data-mascot="solutions" className="relative w-full rounded-[50px] bg-black px-6 py-16 md:px-10 lg:px-[100px] lg:py-[80px]">
+    <section data-tour="solutions" data-mascot="solutions" className="relative w-full rounded-t-[50px] bg-black px-6 py-16 md:px-10 lg:px-[100px] lg:py-[80px]">
       <div className="lg:flex lg:items-start lg:justify-between">
         <Link href="/services" data-reveal className="flex h-16 w-[250px] shrink-0 items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] btn-hover">
           Webixus Solutions
         </Link>
         <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] text-white lg:mt-0 lg:w-[843px] lg:text-[55.68px]">
-          Digital solutions that help businesses{" "}
-          <span className="text-[#cbcbcb]">turn online traffic into qualified leads and customers.</span>
+          More ways we help you grow.{" "}
+          <span className="text-[#cbcbcb]">All under one roof.</span>
         </h2>
       </div>
 

@@ -39,6 +39,7 @@ export default {
         sans: ["var(--font-sans)", "sans-serif"],
         display: ["var(--font-display)", "serif"],
         serif: ["var(--font-serif)", "serif"],
+        didot: ["Didot", "\"Didot LT STD\"", "var(--font-didot)", "\"Bodoni 72\"", "serif"],
       },
     },
   },

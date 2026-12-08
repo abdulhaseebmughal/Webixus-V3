@@ -17,7 +17,7 @@ export default function ResourcesPage() {
       <Navbar active="Resources" />
       <InnerHero
         title="Guides and Answers for Your Next Project."
-        text="Explore practical insights transparent pricing real case studies and answers to common questions to help you plan build and grow with confidence."
+        text="Real case studies and clear pricing and honest answers. Everything you need to plan your next step with confidence."
       />
       <ResourcesHub />
       <Faq />

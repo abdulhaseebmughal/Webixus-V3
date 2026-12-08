@@ -13,24 +13,24 @@ export const STATS = [
 export const WHO = {
   title: "Who We Are",
   lines: [
-    "We started with one belief that businesses deserve a team that actually shows up.",
-    "Live websites delivered for businesses across 10+ countries and every one on time.",
+    "We started in 2024 with one belief. Businesses deserve a team that actually shows up.",
+    "Today we are an AI company and AI production studio with 80+ projects delivered across 10+ countries and every one on time.",
   ],
 };
 
 export const VISION = {
   title: "Our Vision",
   lines: [
-    "Make AI simple and useful for businesses of every size.",
-    "Through AI and innovation we want to build systems that help brands grow with confidence.",
+    "Make AI simple and useful for every expert and business owner.",
+    "A future where your knowledge works for you around the clock and the right clients find you first.",
   ],
 };
 
 export const MISSION = {
   title: "Our Mission",
   lines: [
-    "Build websites and systems that actually grow businesses.",
-    "Not templates. Not guesswork. Real strategy and clean code and delivery that never misses a deadline.",
+    "Build AI systems and content and websites that actually grow businesses.",
+    "Not templates. Not guesswork. Real strategy and clean builds and delivery that never misses a deadline.",
   ],
 };
 
@@ -78,12 +78,13 @@ export const TEAM = [
 
 /** Extra facts for the About bot only. Taken from the About page and its FAQ. */
 export const BOT_FACTS = [
-  "Webixus is an AI company and AI production studio. It brings together intelligent technology and creative thinking and digital innovation to help businesses turn ideas into meaningful solutions.",
+  "Webixus is an AI company and AI production studio. It builds AI assistants trained on a client's own knowledge and tone, AI driven SaaS products, CRM and lead funnels, video and content, websites and brands. Its four solution areas are AI Solutions, Content Solutions, Web Solutions and Brand & Marketing.",
   "The studio started in 2024 and has delivered 80+ projects for businesses across 10+ countries including Nigeria and Sweden and Ghana and Cameroon and Denmark and Canada and Kenya and the USA and the UK and Pakistan. Every project was delivered on time.",
-  "Webixus serves coaches and founders and agencies and growing businesses. It does not take on projects it cannot finish and does not promise what it cannot deliver.",
-  "The work process has four steps: Discover and Strategize and Design and Develop and Launch and Scale.",
-  "Packages start at $1500 and every quote is based on what the business needs. Timelines depend on size and complexity. A focused landing page can launch in a few weeks.",
+  "Webixus serves coaches, advisors, founders and growing businesses. It does not take on projects it cannot finish and does not promise what it cannot deliver.",
+  "The work process has four steps: Discover, Strategize, Design & Develop, and Launch & Scale.",
+  "Plans on the Services page start at $3500 (Foundational) and $5500 (Standard). A one to one Founder Consulting Call costs $99. Every quote is based on what the business needs. The easiest first step is a free growth check on the Contact page.",
+  "Timelines depend on size and complexity. A focused website or AI assistant can go live in a few weeks. Larger platforms take longer.",
   "Every package includes revision rounds and the team stays available after launch for updates and fixes and improvements.",
   "Webixus can review and improve or rebuild an existing website.",
-  "To start send a message through the Contact page at /contact or email haseeb@webixus.com. The team replies within one business day.",
+  "To start book a free growth check on the Contact page at /contact or email haseeb@webixus.com. The team replies within one business day with clear next steps.",
 ];

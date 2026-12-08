@@ -26,9 +26,9 @@ export default async function OfferDetailPage({ params }: Props) {
   return (
     <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
       <Navbar active="Services" />
-      <InnerHero title={offer.hero.title} text={offer.hero.text} ctaHref="#solutions" ctaLabel="Explore Solutions" />
+      <InnerHero title={offer.hero.title} bot={offer.slug} text={offer.hero.text} ctaHref="#solutions" ctaLabel="Explore Solutions" />
 
-      <section
+      <section data-tour="offers"
         id="solutions"
         className="relative z-10 -mt-[50px] scroll-mt-[90px] rounded-t-[50px] bg-cream px-6 pb-20 pt-16 md:px-10 lg:px-[200px] lg:pb-[150px] lg:pt-[150px]"
       >

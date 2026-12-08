@@ -5,17 +5,16 @@ import { createPortal } from "react-dom";
 import { SendHorizontal, X } from "lucide-react";
 import { useLang } from "@/components/i18n/LangProvider";
 import { plain } from "@/lib/plain";
+import type { BotLook } from "@/data/page-bots";
 
 const LEAVE_MS = 220;
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const GREETING = "Hi I am the Webixus bot. Ask me anything about the studio or the team or how we work.";
-const SUGGESTIONS = ["Who is behind Webixus", "What is your vision", "What is your mission", "How do we get started"];
 const FAIL = "Oops I lost my thread for a second. Please try again or reach the team on the Contact page.";
 
-/** Chat popup for the About robot. Answers come from /api/critter with the "about" scope. */
-export default function AboutBotChat({ onClose: done }: { onClose: () => void }) {
+/** Chat popup for a page robot (see src/data/page-bots.ts). Answers come from /api/critter with the scope page:<id>. */
+export default function BotChat({ bot, onClose: done }: { bot: BotLook; onClose: () => void }) {
   // Closing plays a short exit before the popup unmounts
   const [leaving, setLeaving] = useState(false);
   const { lang } = useLang();
@@ -23,7 +22,7 @@ export default function AboutBotChat({ onClose: done }: { onClose: () => void })
     setLeaving(true);
     setTimeout(done, LEAVE_MS);
   }, [done]);
-  const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: GREETING }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: bot.greeting }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -66,7 +65,7 @@ export default function AboutBotChat({ onClose: done }: { onClose: () => void })
         const res = await fetch("/api/critter", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ solution: "about", messages: history, lang }),
+          body: JSON.stringify({ solution: `page:${bot.id}`, messages: history, lang }),
           signal: ctl.signal,
         });
         if (!res.ok || !res.body) {
@@ -89,7 +88,7 @@ export default function AboutBotChat({ onClose: done }: { onClose: () => void })
         setBusy(false);
       }
     },
-    [busy, msgs, lang],
+    [busy, msgs, lang, bot.id],
   );
 
   const last = msgs[msgs.length - 1];
@@ -104,20 +103,28 @@ export default function AboutBotChat({ onClose: done }: { onClose: () => void })
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Chat with the Webixus bot"
+        aria-label={`Chat with the ${bot.name}`}
         className="bot-panel flex max-h-[min(640px,86dvh)] w-full max-w-[460px] flex-col overflow-hidden rounded-[28px] bg-[#eef6df] text-[#0a0a0a]"
       >
         <header className="flex items-center gap-3 px-5 pb-3 pt-5">
           <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-white">
-            <svg viewBox="0 0 217.28 377.904" className="h-6 w-auto" fill="#8BC43D">
-              <path d="M83.0434 302.626L65.459 377.904H130.12L217.28 0.117188H169.559L99.9748 302.626H83.0434Z" />
-              <path d="M45.5521 0H107.282L61.7298 194.832H0L45.5521 0Z" />
-              <path d="M48.0839 210.911L30.5078 286.189H95.1684L162.274 0.126221H114.553L65.0236 210.911H48.0839Z" />
+            {/* A tiny drawing of the robot from the hero: screen face with two eyes, antennae, ear pods and a round body */}
+            <svg viewBox="0 0 48 48" className="size-10">
+              <path d="M17.5 9 15.5 4M30.5 9l2-5" stroke="#9a9a9a" strokeWidth="1.2" strokeLinecap="round" />
+              <circle cx="15.3" cy="3.6" r="1.4" fill="#bcea3e" />
+              <circle cx="32.7" cy="3.6" r="1.4" fill="#bcea3e" />
+              <circle cx="24" cy="38" r="9.5" fill="#a3a3a3" />
+              <rect x="15.5" y="26.5" width="17" height="3.6" rx="1.8" fill="#8c8c8c" />
+              <rect x="8.2" y="14.5" width="4" height="8" rx="2" fill="#dcdcdc" stroke="#9a9a9a" strokeWidth="0.8" />
+              <rect x="35.8" y="14.5" width="4" height="8" rx="2" fill="#dcdcdc" stroke="#9a9a9a" strokeWidth="0.8" />
+              <circle cx="24" cy="18" r="11" fill="#0a0a0a" stroke="#8bc43d" strokeWidth="1.6" />
+              <rect x="18.6" y="14.6" width="3.6" height="6" rx="1.8" fill="none" stroke="#e8ffd0" strokeWidth="1.3" />
+              <rect x="25.8" y="14.6" width="3.6" height="6" rx="1.8" fill="none" stroke="#e8ffd0" strokeWidth="1.3" />
             </svg>
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4d7a1f]">Webixus</p>
-            <h2 className="truncate font-display text-[24px] leading-[1.1]">About Bot</h2>
+            <h2 className="truncate font-display text-[24px] leading-[1.1]">{bot.name}</h2>
           </div>
           <button
             type="button"
@@ -143,7 +150,7 @@ export default function AboutBotChat({ onClose: done }: { onClose: () => void })
           ))}
           {msgs.length === 1 && (
             <div className="flex flex-wrap gap-2 pt-1">
-              {SUGGESTIONS.map((s) => (
+              {bot.suggestions.map((s) => (
                 <button
                   key={s}
                   type="button"
@@ -168,7 +175,7 @@ export default function AboutBotChat({ onClose: done }: { onClose: () => void })
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value.slice(0, 300))}
-            placeholder="Ask about Webixus"
+            placeholder={bot.placeholder}
             aria-label="Your question"
             className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[15px] text-[#0a0a0a] outline-none placeholder:text-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
           />

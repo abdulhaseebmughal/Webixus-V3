@@ -7,21 +7,21 @@ const PILL =
 const RESOURCES = [
   {
     title: "Blog & Insights",
-    text: "Practical articles on branding web design AI and digital marketing to help your business grow.",
+    text: "Practical articles on AI and content and web and brand to help your business grow.",
     href: "/blog",
     cta: "Read the blog",
     cls: "bg-cream",
   },
   {
     title: "Our Services",
-    text: "Explore AI Content Web and Brand & Marketing Solutions and find the right starting point for your business.",
+    text: "See our four solution areas and find the right place to start for your business.",
     href: "/services#offers",
     cta: "View services",
     cls: "bg-white border border-black/10",
   },
   {
     title: "Services Overview",
-    text: "Explore every Webixus capability from marketing and design to software video and automation.",
+    text: "Every Webixus service in one place from AI assistants and content to websites and brand.",
     href: "/services",
     cta: "Explore services",
     cls: "bg-[#f0f1fe]",

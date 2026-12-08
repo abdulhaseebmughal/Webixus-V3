@@ -17,12 +17,18 @@ export default function EditorialSlider({
   label,
   titleClass = "font-display text-[40px] leading-[1.1] tracking-[-0.02em] text-[#0a0a0a] lg:text-[56px]",
   lineClass = "text-[19px] leading-[30px] text-[#2b2f2c] lg:text-[24px] lg:leading-[38px]",
+  sweepTabs = false,
+  flowText = false,
 }: {
   slides: readonly EditorialSlide[];
   /** Name of the carousel for screen readers */
   label: string;
   titleClass?: string;
   lineClass?: string;
+  /** Tab names take the soft green to black ink sweep on hover (globals.css .ink-sweep) */
+  sweepTabs?: boolean;
+  /** A slow green wave keeps flowing over each slide's title and lines (globals.css .ink-flow) */
+  flowText?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -111,10 +117,13 @@ export default function EditorialSlider({
               className={`w-full shrink-0 px-2 text-center transition-opacity duration-[900ms] ease-in-out ${i === index ? "opacity-100" : "opacity-0"}`}
             >
               <div className="mx-auto max-w-[860px]">
-                <h3 className={titleClass}>{title}</h3>
+                <h3 className={`${titleClass} ${flowText ? "ink-flow" : ""}`}>{title}</h3>
                 <div className={`mt-6 space-y-3 ${lineClass}`}>
-                  {lines.map((l) => (
-                    <p key={l}>{l}</p>
+                  {lines.map((l, n) => (
+                    // Each line starts a little later, so the wave runs down the slide from the title
+                    <p key={l} className={flowText ? "ink-flow" : undefined} style={flowText ? { animationDelay: `${(n + 1) * 0.35}s` } : undefined}>
+                      {l}
+                    </p>
                   ))}
                 </div>
               </div>
@@ -132,7 +141,11 @@ export default function EditorialSlider({
               role="tab"
               aria-selected={i === index}
               onClick={() => setIndex(i)}
-              className={`text-[16px] transition-colors duration-300 ${i === index ? "font-semibold text-[#0a0a0a]" : "text-[#0a0a0a]/45 hover:text-[#0a0a0a]/75"}`}
+              className={
+                sweepTabs
+                  ? `ink-sweep text-[16px] ${i === index ? "font-semibold" : ""}`
+                  : `text-[16px] transition-colors duration-300 ${i === index ? "font-semibold text-[#0a0a0a]" : "text-[#0a0a0a]/45 hover:text-[#0a0a0a]/75"}`
+              }
             >
               {s.tab ?? s.title}
             </button>

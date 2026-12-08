@@ -31,7 +31,7 @@ const IMG = "/Offers%20images/web%20solution";
 const REVIEWS: Review[] = [
   {
     quote:
-      "You are the best. You are way too cheap. Save your price on different packages. We Swedes are suspicious when things are too cheap but we also love it when good things are actually affordable.",
+      "Abdul is a very kind helpful and humble person who has helped me a lot. He is good at explaining things and making them simple for me since I do not know much about the web. Together with his team he is now helping me build a new website for Stallyckan so we can be free of all the trouble with texts and pictures that are not where they should be. I warmly recommend Abdul Haseeb and Webixus.",
     name: "Jeanette Kobilsek",
     role: "Founder · Stallyckan i Mark",
     avatar: `${IMG}/jenne.jpg`,
@@ -113,18 +113,18 @@ function ReviewCard({ r, copy }: { r: Review; copy: number }) {
 
 export default function ClientStories() {
   return (
-    <section className="relative w-full overflow-hidden py-16 lg:pb-[118px] lg:pt-[388px]">
+    <section data-tour="stories" className="relative w-full overflow-hidden py-16 lg:pb-[118px] lg:pt-[388px]">
       <div className="px-6 lg:px-0">
-        <Link href="/portfolio" data-reveal className="flex h-16 w-[200px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
+        <Link href="/client-voices" data-reveal className="flex h-16 w-[200px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
           Client Stories
         </Link>
 
         <h2 data-reveal data-reveal-delay="100" className="mt-8 whitespace-normal font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[902px] lg:top-[150px] lg:mt-0 lg:w-[749px] lg:whitespace-nowrap">
-          How We Helped Clients Thrive
+          What Our Clients Say
         </h2>
         <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] lg:absolute lg:left-[902px] lg:top-[232px] lg:mt-0 lg:w-[818px] lg:text-[28px] lg:leading-[36px] lg:tracking-[-0.006em]">
-          Feedback from clients who have worked with Webixus sharing their experiences with project
-          delivery communication and final results.
+          Real feedback from founders and experts we have worked with. How the project went and what
+          changed for them.
         </p>
       </div>
 

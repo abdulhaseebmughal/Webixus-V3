@@ -46,7 +46,7 @@ export const APPROACH = {
 };
 
 export const JEANETTE_REVIEW =
-  "You are the best. You are way too cheap. Save your price on different packages. We Swedes are suspicious when things are too cheap but we also love it when good things are actually affordable.";
+  "Abdul is a very kind helpful and humble person who has helped me a lot. He is good at explaining things and making them simple for me since I do not know much about the web. Together with his team he is now helping me build a new website for Stallyckan so we can be free of all the trouble with texts and pictures that are not where they should be. I warmly recommend Abdul Haseeb and Webixus.";
 
 /** Everything the Jeanette bot may say, beyond the texts above. Only what the case study itself states. */
 export const JEANETTE_FACTS = [

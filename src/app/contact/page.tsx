@@ -15,9 +15,9 @@ export default function ContactPage() {
   return (
     <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
       <Navbar active="Contact" />
-      <InnerHero
-        title="Your Next Big Move Starts Here."
-        text="Whether you have a project in mind a question or simply want to explore ideas we would love to hear from you. Let us turn your vision into reality."
+      <InnerHero bot="contact"
+        title="Tell Us Where You Want to Grow."
+        text="Book a free growth check or just ask a question. We reply within one business day with honest advice and a clear next step. No pressure and no hard sell."
         titleWidth={612}
       />
       <ContactSection />

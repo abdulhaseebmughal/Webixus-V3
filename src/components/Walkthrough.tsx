@@ -1,0 +1,720 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
+import { useLang } from "@/components/i18n/LangProvider";
+import { ASK, buildPlan, GOAL_PAGE, NEXT, QUIZ, spoken, stopById, stopSeconds, tourFor, type TourStop } from "@/data/tour";
+import { openGrowthCheck } from "@/lib/growth-check";
+import { WALK_EVENT } from "@/lib/walkthrough";
+
+/**
+ * The Auto Walkthrough. For visitors with little time: it shows them around, section by section,
+ * with a short caption, an optional voice and a timer that counts down so they always know how long is left.
+ *
+ * Two ways in
+ * - This page: every stop on the current page, then two questions (what they want and what blocks them) and the
+ *   best next page for their answers, which it offers to walk them through as well.
+ * - Whole website: three quick taps (who they are, what they want, how much time they have), then a personal tour
+ *   across pages built by buildPlan in src/data/tour.ts. It works the same every time and needs no AI call.
+ * Answers are saved through /api/walkthrough. The run lives in sessionStorage so it carries on across pages.
+ */
+
+type Answer = { q: string; a: string; key?: string };
+type Run = {
+  mode: "page" | "site";
+  queue: string[];
+  index: number;
+  answers: Answer[];
+  summary?: string;
+  goal?: string;
+};
+type Phase =
+  | { kind: "closed" }
+  | { kind: "choose" }
+  | { kind: "quiz"; step: number }
+  | { kind: "plan" }
+  | { kind: "tour" }
+  | { kind: "ask"; step: "want" | "friction" | "next" }
+  | { kind: "finish" };
+
+const KEY = "wx-walkthrough";
+
+const fmt = (sec: number) => `${Math.floor(Math.max(0, sec) / 60)}:${String(Math.max(0, Math.round(sec)) % 60).padStart(2, "0")}`;
+// Estimate for a tour: each stop's reading time plus a few seconds for scrolling through its section
+const totalOf = (ids: string[]) => ids.reduce((n, id) => n + (stopById(id) ? stopSeconds(stopById(id)!) + 2 : 0), 0);
+
+/**
+ * What the voice says at a stop, like a presenter: on the first stop it first says what the tour will cover, then
+ * the stop's own spoken line, and on the last stop it closes the tour.
+ */
+function presenterLine(run: Run | null, stop: TourStop, lang: string, t: (s: string) => string) {
+  const sv = lang === "sv";
+  const line = t(spoken(stop));
+  if (!run) return line;
+  let out = line;
+  // Like a presenter: greet first (the first line), then say what is coming
+  if (run.index === 0 && run.queue.length > 2) {
+    const n = run.queue.length;
+    const min = Math.max(1, Math.round(totalOf(run.queue) / 60));
+    const mins = sv ? `${min} ${min === 1 ? "minut" : "minuter"}` : `${min} ${min === 1 ? "minute" : "minutes"}`;
+    const next = sv
+      ? run.mode === "site"
+        ? `Jag har valt ${n} korta stopp åt dig, och det tar ungefär ${mins}. Då kör vi!`
+        : `Den här sidan har ${n} korta stopp, och det tar ungefär ${mins}. Då kör vi!`
+      : run.mode === "site"
+        ? `I've picked ${n} short stops just for you, and it takes about ${mins}. Let's go!`
+        : `This page has ${n} short stops, and it takes about ${mins}. Let's go!`;
+    out = `${line} ${next}`;
+  }
+  if (run.index === run.queue.length - 1 && run.queue.length > 1) out += sv ? " Och det var rundturen. Tack för att du lyssnade!" : " And that's the tour. Thanks for listening!";
+  return out;
+}
+
+/**
+ * A spoken line made smooth for the voice: a "..." pause becomes a short comma pause (or a full stop before a new
+ * sentence), so the voice never goes quiet in the middle of a line
+ */
+function forSpeech(text: string) {
+  return text
+    .replace(/\s*(?:\.\.\.|…)\s*(?=[A-ZÅÄÖ])/g, ". ")
+    .replace(/\s*(?:\.\.\.|…)\s*/g, ", ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The most natural voice the browser has: Natural or neural voices first (Edge), then online ones (Chrome), then any */
+function bestVoice(lang: string) {
+  const want = lang === "sv" ? ["sv"] : ["en-gb", "en-us", "en"];
+  const score = (v: SpeechSynthesisVoice) => {
+    const l = v.lang.toLowerCase().replace("_", "-");
+    const i = want.findIndex((w) => l.startsWith(w));
+    if (i < 0) return -1;
+    return (want.length - i) * 10 + (/natural|neural/i.test(v.name) ? 100 : /online|google/i.test(v.name) ? 50 : 0);
+  };
+  return window.speechSynthesis
+    .getVoices()
+    .map((v) => ({ v, s: score(v) }))
+    .filter((x) => x.s >= 0)
+    .sort((a, b) => b.s - a.s)[0]?.v;
+}
+
+export default function Walkthrough() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { lang, t } = useLang();
+  const [phase, setPhase] = useState<Phase>({ kind: "closed" });
+  const [run, setRun] = useState<Run | null>(null);
+  const [voice, setVoice] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [want, setWant] = useState("");
+  const started = useRef(0);
+  const elapsedRef = useRef(0);
+  const lastStop = useRef<string | null>(null);
+  const restored = useRef(false);
+
+  const page = tourFor(pathname);
+  const stop: TourStop | undefined = run && phase.kind === "tour" ? stopById(run.queue[run.index]) : undefined;
+
+  // Carry on after a page change or reload: the run and the phase are kept for this tab
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as { run: Run; phase: Phase; voice: boolean } | null;
+      if (saved?.run && (saved.phase.kind === "tour" || saved.phase.kind === "ask" || saved.phase.kind === "finish")) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a run saved by this tab
+        setRun(saved.run);
+        setPhase(saved.phase);
+        setVoice(saved.voice);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (phase.kind === "closed") sessionStorage.removeItem(KEY);
+    else if (run) sessionStorage.setItem(KEY, JSON.stringify({ run, phase, voice }));
+  }, [run, phase, voice]);
+
+  useEffect(() => {
+    const open = () => {
+      window.speechSynthesis?.cancel();
+      setRun(null);
+      setPaused(false);
+      setPhase({ kind: "choose" });
+    };
+    window.addEventListener(WALK_EVENT, open);
+    return () => window.removeEventListener(WALK_EVENT, open);
+  }, []);
+
+  const close = useCallback(() => {
+    window.speechSynthesis?.cancel();
+    document.querySelectorAll("[data-tour-active]").forEach((el) => el.removeAttribute("data-tour-active"));
+    setPhase({ kind: "closed" });
+    setRun(null);
+  }, []);
+
+  // Escape closes it, like any dialog
+  useEffect(() => {
+    if (phase.kind === "closed") return;
+    const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase.kind, close]);
+
+  const saveRun = useCallback(
+    (r: Run, extra: Record<string, unknown> = {}) => {
+      void fetch("/api/walkthrough", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save", mode: r.mode, path: pathname, lang, answers: r.answers, plan: r.queue, ...extra }),
+      }).catch(() => {});
+    },
+    [pathname, lang],
+  );
+
+  const startPage = useCallback(
+    (path: string) => {
+      const p = tourFor(path);
+      if (!p) return;
+      setRun({ mode: "page", queue: p.stops.map((s) => s.id), index: 0, answers: [] });
+      setPaused(false);
+      setPhase({ kind: "tour" });
+      if (path !== pathname) router.push(path);
+    },
+    [pathname, router],
+  );
+
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  }, [run]);
+
+  const advance = useCallback(
+    (by = 1) => {
+      const r = runRef.current;
+      if (!r) return;
+      const i = r.index + by;
+      if (i < 0) return;
+      if (i >= r.queue.length) {
+        window.speechSynthesis?.cancel();
+        document.querySelectorAll("[data-tour-active]").forEach((el) => el.removeAttribute("data-tour-active"));
+        setPhase(r.mode === "page" ? { kind: "ask", step: "want" } : { kind: "finish" });
+        if (r.mode === "site") saveRun(r, { completed: true });
+        return;
+      }
+      const nextRun = { ...r, index: i };
+      runRef.current = nextRun;
+      setRun(nextRun);
+    },
+    [saveRun],
+  );
+
+  // How long the current stop really takes: its reading time or the time to scroll through its section, whichever is longer
+  const [dur, setDur] = useState(0);
+
+  // Chrome loads its voices late: ask for them early so the most natural one is ready when the tour starts
+  useEffect(() => {
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    if (!synth) return;
+    synth.getVoices();
+    const load = () => synth.getVoices();
+    synth.addEventListener?.("voiceschanged", load);
+    return () => synth.removeEventListener?.("voiceschanged", load);
+  }, []);
+
+  // One stop: go to its page, bring its section into view and light it up. Then, while the voice talks without a break,
+  // scroll at a steady pace through the whole section so nothing in it is skipped. It moves on as soon as both the
+  // voice and the scroll are finished. Scrolling by hand stops the auto scroll; the voice still finishes.
+  useEffect(() => {
+    if (!stop || paused) return;
+    if (stop.path !== pathname) {
+      router.push(stop.path);
+      return;
+    }
+    let cancelled = false;
+    let poll: ReturnType<typeof setInterval> | undefined;
+    let raf = 0;
+    // A stop always plays from its start, also after a pause or a voice change, so it is never heard half
+    lastStop.current = stop.id;
+    elapsedRef.current = 0;
+    started.current = Date.now();
+    const cleanup: (() => void)[] = [];
+
+    const find = async () => {
+      // A page that was just opened may still be loading: wait for its section for up to 8 seconds
+      for (let i = 0; i < 80 && !cancelled; i++) {
+        const el = document.querySelector<HTMLElement>(`[data-tour="${stop.section}"]`);
+        if (el) return el;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      return null;
+    };
+    void find().then((el) => {
+      if (cancelled) return;
+      if (!el) return advance();
+      document.querySelectorAll("[data-tour-active]").forEach((x) => x !== el && x.removeAttribute("data-tour-active"));
+      el.setAttribute("data-tour-active", "");
+      const header = document.querySelector("header")?.getBoundingClientRect().height ?? 80;
+      const rect = el.getBoundingClientRect();
+      const startY = Math.max(0, rect.top + window.scrollY - header - 16);
+      // On phones the tour card sits at the bottom of the screen, so the section has to clear it
+      const card = window.innerWidth < 640 ? (document.querySelector('[role="dialog"][aria-label="Auto Walkthrough"]')?.getBoundingClientRect().height ?? 0) + 12 : 0;
+      // The point where the bottom of the section reaches the bottom of what is visible
+      const endY = Math.max(startY, rect.bottom + window.scrollY - (window.innerHeight - card) + 24);
+      const travel = endY - startY;
+      // What the voice says, cleaned for smooth speech, and about how long that takes at a clear pace
+      const line = forSpeech(presenterLine(runRef.current, stop, lang, t));
+      const talkSecs = line.split(/\s+/).length / 2.6;
+      // The scroll through the section starts once the jump to it has settled. It finishes while the voice is still
+      // talking, at a steady pace of 180 to 600 pixels a second, so a tall section never crawls
+      const HOLD = 0.9;
+      const speed = Math.min(600, Math.max(180, travel / Math.max(1, talkSecs * 0.7)));
+      const scrollDur = travel > 60 ? Math.max(1.2, travel / speed) : 0;
+      const scrollEnd = travel > 60 ? HOLD + scrollDur : 0;
+      const total = Math.max(stopSeconds(stop), scrollEnd);
+      setDur(total);
+      window.scrollTo({ top: startY, behavior: "smooth" });
+
+      // Stop the auto scroll the moment the visitor scrolls by hand
+      let userScroll = false;
+      const mine = () => (userScroll = true);
+      const opts = { passive: true } as AddEventListenerOptions;
+      window.addEventListener("wheel", mine, opts);
+      window.addEventListener("touchmove", mine, opts);
+      if (travel > 60) {
+        // Soft start and soft stop, with no sudden rush in the middle
+        const ease = (p: number) => -(Math.cos(Math.PI * p) - 1) / 2;
+        const step = () => {
+          if (cancelled || userScroll) return;
+          const tSec = (Date.now() - started.current) / 1000;
+          const p = Math.min(1, Math.max(0, (tSec - HOLD) / scrollDur));
+          if (tSec > HOLD) window.scrollTo(0, startY + travel * ease(p));
+          if (p < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      }
+
+      // The voice presents the stop like a person talking: its spoken line from SAY in tour.ts (title and tip are on
+      // the card), with an opening on the first stop and a closing on the last. The whole line is ONE utterance, so
+      // the voice runs on without stopping between sentences (separate pieces left a gap of a second or two)
+      let voiceOk = voice && "speechSynthesis" in window;
+      let voiceDone = !voiceOk;
+      let spoke = false;
+      if (voiceOk) {
+        const synth = window.speechSynthesis;
+        const v = bestVoice(lang);
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(line);
+        u.lang = lang === "sv" ? "sv-SE" : "en-GB";
+        if (v) u.voice = v;
+        // A natural pace: clear for native speakers and for anyone listening in a second language
+        u.rate = 1;
+        u.pitch = 1;
+        u.onstart = () => (spoke = true);
+        u.onend = () => (voiceDone = true);
+        u.onerror = (e) => {
+          if (e.error !== "interrupted" && e.error !== "canceled") voiceOk = false;
+          voiceDone = true;
+        };
+        synth.speak(u);
+        // Chrome's online Google voices stop one long utterance after about 15 seconds. A quick pause and resume
+        // every 10 seconds keeps them talking; other voices do not need it
+        if (v && !v.localService && /google/i.test(v.name)) {
+          const keep = setInterval(() => {
+            if (synth.speaking && !synth.paused) {
+              synth.pause();
+              synth.resume();
+            }
+          }, 10000);
+          cleanup.push(() => clearInterval(keep));
+        }
+      }
+
+      // Move on as soon as the voice is done and the scroll has reached the end of the section, so the talk flows
+      // straight into the next stop. Without a voice (switched off, failed or never started) the stop keeps its
+      // reading time. A safety net covers browsers that never report the end of speech
+      poll = setInterval(() => {
+        if (cancelled) return;
+        const tSec = (Date.now() - started.current) / 1000;
+        if (voiceOk && !spoke && tSec > 5) voiceOk = false;
+        const scrolled = userScroll || tSec >= scrollEnd;
+        const ready = voiceOk ? voiceDone && scrolled : tSec >= total;
+        if (ready || tSec >= total + 25) {
+          clearInterval(poll);
+          setTimeout(() => !cancelled && advance(), 200);
+        }
+      }, 100);
+      const off = () => {
+        window.removeEventListener("wheel", mine);
+        window.removeEventListener("touchmove", mine);
+      };
+      cleanup.push(off);
+    });
+    return () => {
+      cancelled = true;
+      if (poll) clearInterval(poll);
+      cancelAnimationFrame(raf);
+      window.speechSynthesis?.cancel();
+      cleanup.forEach((fn) => fn());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the stop restarts only when these change, not on every tick
+  }, [stop?.id, pathname, paused, voice, lang]);
+
+  // The clock: it ticks while the tour plays
+  useEffect(() => {
+    if (!stop || paused) return;
+    const tick = () => {
+      elapsedRef.current = (Date.now() - started.current) / 1000;
+      setElapsed(lastStop.current === stop.id ? elapsedRef.current : 0);
+    };
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [stop, paused]);
+
+  const curDur = stop ? Math.max(dur, stopSeconds(stop)) : 0;
+  const remaining = useMemo(() => {
+    if (!run) return 0;
+    return totalOf(run.queue.slice(run.index + 1)) + Math.max(0, curDur - elapsed);
+  }, [run, curDur, elapsed]);
+
+  const togglePause = () => {
+    if (!paused) window.speechSynthesis?.cancel();
+    // Playing again replays the current stop from its start, voice included
+    else elapsedRef.current = 0;
+    setPaused((p) => !p);
+  };
+  const toggleVoice = () => {
+    if (voice) window.speechSynthesis?.cancel();
+    setVoice((v) => !v);
+  };
+
+  // Whole website: three quick taps, then the plan
+  const answerQuiz = (a: string) => {
+    if (phase.kind !== "quiz") return;
+    const q = QUIZ[phase.step];
+    const answers = [...(run?.answers ?? []).filter((x) => x.key !== q.key), { key: q.key, q: q.question, a }];
+    if (phase.step + 1 < QUIZ.length) {
+      setRun({ mode: "site", queue: [], index: 0, answers });
+      setPhase({ kind: "quiz", step: phase.step + 1 });
+      return;
+    }
+    const plan = buildPlan(answers.map((x) => ({ key: x.key ?? "", a: x.a })));
+    const r: Run = { mode: "site", queue: plan.stops, index: 0, answers, summary: plan.summary, goal: plan.goal };
+    setRun(r);
+    saveRun(r);
+    setPhase({ kind: "plan" });
+  };
+
+  if (phase.kind === "closed") return null;
+
+  // The card always sits in the middle of the screen. While choosing and answering the page behind is dimmed.
+  // During the tour there is no dim and clicks pass through around the card, so the section stays easy to see.
+  // On phones the tour card sits at the bottom instead: in the middle it would hide most of a narrow section
+  const dim = phase.kind !== "tour";
+  const shell =
+    "wt-in pointer-events-auto relative flex max-h-[calc(100dvh-24px)] w-full max-w-[680px] overflow-hidden overflow-y-auto rounded-[6px] border border-black/10 bg-white text-[#0a0a0a] shadow-[0_24px_70px_rgba(0,0,0,0.18)]";
+  const primary = "inline-flex h-11 items-center gap-2 rounded-full bg-[#0a0a0a] px-6 text-[15px] text-white transition-opacity duration-150 hover:opacity-80";
+  const secondary = "inline-flex h-11 items-center rounded-full border border-black/20 px-5 text-[15px] transition-colors duration-150 hover:border-black";
+  const quiet = "inline-flex h-11 items-center px-2 text-[15px] text-black/70 transition-colors duration-150 hover:text-black";
+  const chip = "rounded-full border border-black/15 px-4 py-2 text-[15px] transition-colors duration-150 hover:border-black";
+  const control = "flex size-9 items-center justify-center rounded-full border border-black/15 transition-colors duration-150 hover:border-black disabled:opacity-30 disabled:hover:border-black/15";
+  const title = "font-display text-[30px] leading-[1.12] tracking-[-0.01em]";
+  const body = "mt-2 text-[16px] leading-[24px] text-black/75";
+  const head = (label: string) => (
+    <div className="flex items-center justify-between gap-3 px-6 pt-5">
+      <span className="text-[12px] uppercase tracking-[0.14em] text-black/65">{label}</span>
+      <button type="button" onClick={close} aria-label="Close the walkthrough" className="-mr-1.5 flex size-8 items-center justify-center transition-opacity duration-150 hover:opacity-50">
+        <X className="size-5" strokeWidth={1.5} />
+      </button>
+    </div>
+  );
+
+  return (
+    <div className={`fixed inset-0 z-[105] flex justify-center p-3 ${dim ? "wt-fade items-center bg-black/30" : "pointer-events-none items-end sm:items-center"}`}>
+      {dim && <div aria-hidden className="absolute inset-0" onClick={close} />}
+      <div role="dialog" aria-modal={dim} aria-label="Auto Walkthrough" className={shell}>
+      <div className="min-w-0 flex-1">
+        {phase.kind === "choose" && (
+          <div className="pb-6">
+            {head("Auto Walkthrough")}
+            <div className="px-6">
+              <p className={`mt-4 ${title}`}>Short on time? Let me show you around.</p>
+              <p className={body}>We value your time. You see how long it takes before you start and you can pause or stop anytime.</p>
+              <div className="mt-5 border-b border-black/10">
+                {page && (
+                  <button type="button" onClick={() => startPage(pathname)} className="flex w-full items-center justify-between gap-4 border-t border-black/10 py-4 text-left transition-opacity duration-150 hover:opacity-60">
+                    <span>
+                      <span className="block text-[17px]">Walk me through this page</span>
+                      <span className="mt-0.5 block text-[14px] text-black/70">{`${page.stops.length} stops · about ${fmt(totalOf(page.stops.map((s) => s.id)))}`}</span>
+                    </span>
+                    <ArrowRight className="size-5 shrink-0" strokeWidth={1.5} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRun({ mode: "site", queue: [], index: 0, answers: [] });
+                    setPhase({ kind: "quiz", step: 0 });
+                  }}
+                  className="flex w-full items-center justify-between gap-4 border-t border-black/10 py-4 text-left transition-opacity duration-150 hover:opacity-60"
+                >
+                  <span>
+                    <span className="block text-[17px]">Walk me through the whole website</span>
+                    <span className="mt-0.5 block text-[14px] text-black/70">Three quick taps. Then a tour made just for you.</span>
+                  </span>
+                  <ArrowRight className="size-5 shrink-0" strokeWidth={1.5} />
+                </button>
+              </div>
+              <button type="button" onClick={toggleVoice} className="mt-4 inline-flex items-center gap-2 text-[14px] text-black/75 transition-colors duration-150 hover:text-black" aria-pressed={voice}>
+                {voice ? <Volume2 className="size-4" strokeWidth={1.5} /> : <VolumeX className="size-4" strokeWidth={1.5} />}
+                {voice ? "Voice on" : "Voice off"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {phase.kind === "quiz" && (
+          <div className="pb-6">
+            {head("Your personal tour")}
+            <div className="px-6">
+              <div className="mt-4 flex items-center gap-3">
+                <span className="text-[13px] tabular-nums text-black/65">{`Question ${phase.step + 1} of ${QUIZ.length}`}</span>
+                <span className="flex gap-1" aria-hidden>
+                  {QUIZ.map((q, i) => (
+                    <span key={q.key} className={`h-[2px] w-6 ${i <= phase.step ? "bg-[#0a0a0a]" : "bg-black/15"}`} />
+                  ))}
+                </span>
+              </div>
+              <p className={`mt-3 ${title}`}>{QUIZ[phase.step].question}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {QUIZ[phase.step].choices.map((c) => (
+                  <button key={c} type="button" onClick={() => answerQuiz(c)} className={chip}>
+                    {c}
+                  </button>
+                ))}
+              </div>
+              {phase.step > 0 && (
+                <button type="button" onClick={() => setPhase({ kind: "quiz", step: phase.step - 1 })} className="mt-5 inline-flex items-center gap-1.5 text-[14px] text-black/65 transition-colors hover:text-black">
+                  <ArrowLeft className="size-4" strokeWidth={1.5} /> Back
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {phase.kind === "plan" && run && (
+          <div className="pb-6">
+            {head("Your tour is ready")}
+            <div className="px-6">
+              <p className={`mt-4 ${title}`}>Picked for you.</p>
+              {run.summary && <p className={body}>{run.summary}</p>}
+              <ol className="mt-5 grid gap-x-6 border-t border-black/10 pt-4 text-[15px] leading-[26px] sm:grid-cols-2">
+                {run.queue.map((id, i) => (
+                  <li key={id} className="flex gap-3">
+                    <span className="w-4 shrink-0 tabular-nums text-black/55">{`${i + 1}`}</span>
+                    {t(stopById(id)?.title ?? "")}
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <span className="text-[14px] text-black/70">{`About ${fmt(totalOf(run.queue))}`}</span>
+                <button type="button" onClick={() => setPhase({ kind: "tour" })} className={primary}>
+                  Start my tour <ArrowRight className="size-4" strokeWidth={1.5} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {phase.kind === "tour" && run && stop && (
+          <div className="pb-5">
+            {head(`${run.mode === "site" ? "Your tour" : "Page tour"} · ${run.index + 1} / ${run.queue.length}`)}
+            <div className="px-6">
+              <p className={`mt-2 ${title}`}>{t(stop.title)}</p>
+              <p className={body}>{t(stop.text)}</p>
+              {stop.tip && (
+                <p className="mt-3 flex items-baseline gap-2.5 text-[15px] leading-[22px]">
+                  <span className="shrink-0 text-[11px] uppercase tracking-[0.14em] text-black/60">Try</span>
+                  {t(stop.tip)}
+                </p>
+              )}
+              <div className="mt-5 h-[2px] bg-black/10" aria-hidden>
+                <span className="block h-full bg-[#0a0a0a] transition-[width] duration-300" style={{ width: `${Math.min(100, ((run.index + Math.min(1, elapsed / Math.max(1, curDur))) / run.queue.length) * 100)}%` }} />
+              </div>
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-[14px] tabular-nums text-black/70" aria-live="off">{`${fmt(remaining)} left`}</span>
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={toggleVoice} aria-label={voice ? "Mute voice" : "Turn voice on"} className={control}>
+                    {voice ? <Volume2 className="size-4" strokeWidth={1.5} /> : <VolumeX className="size-4" strokeWidth={1.5} />}
+                  </button>
+                  <button type="button" onClick={() => { window.speechSynthesis?.cancel(); advance(-1); }} disabled={run.index === 0} aria-label="Previous stop" className={control}>
+                    <ArrowLeft className="size-4" strokeWidth={1.5} />
+                  </button>
+                  <button type="button" onClick={togglePause} aria-label={paused ? "Play" : "Pause"} className="flex size-9 items-center justify-center rounded-full bg-[#0a0a0a] text-white transition-opacity hover:opacity-80">
+                    {paused ? <Play className="size-4" strokeWidth={1.5} /> : <Pause className="size-4" strokeWidth={1.5} />}
+                  </button>
+                  <button type="button" onClick={() => { window.speechSynthesis?.cancel(); advance(); }} aria-label="Next stop" className={control}>
+                    <ArrowRight className="size-4" strokeWidth={1.5} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {phase.kind === "ask" && run && (
+          <div className="pb-6">
+            {head("Before you go")}
+            <div className="px-6">
+              {phase.step !== "next" ? (
+                <>
+                  <p className={`mt-3 ${title}`}>{phase.step === "want" ? ASK.want.question : ASK.friction.question}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {(phase.step === "want" ? ASK.want.choices : ASK.friction.choices).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => {
+                          const q = phase.step === "want" ? ASK.want.question : ASK.friction.question;
+                          const r = { ...run, answers: [...run.answers, { q, a: c }] };
+                          setRun(r);
+                          if (phase.step === "want") {
+                            setWant(c);
+                            setPhase({ kind: "ask", step: "friction" });
+                          } else {
+                            saveRun(r, { next: NEXT[want]?.path ?? null, completed: true });
+                            setPhase({ kind: "ask", step: "next" });
+                          }
+                        }}
+                        className={chip}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" onClick={close} className="mt-4 text-[14px] text-black/65 underline underline-offset-4 transition-colors hover:text-black">
+                    Skip
+                  </button>
+                </>
+              ) : (
+                (() => {
+                  const next = NEXT[want] ?? NEXT["Just exploring"];
+                  const same = next.path === pathname;
+                  return (
+                    <>
+                      <p className={`mt-3 ${title}`}>Thank you. Here is your best next step.</p>
+                      <p className={body}>
+                        {same ? "You are already in the right place. The fastest way forward is a free growth check made for you." : `Based on your answers ${t(next.label)} fits you best. Should I walk you through it?`}
+                      </p>
+                      <div className="mt-6 flex flex-wrap items-center gap-2">
+                        {!same && tourFor(next.path) && (
+                          <button type="button" onClick={() => startPage(next.path)} className={primary}>
+                            Yes walk me through <ArrowRight className="size-4" strokeWidth={1.5} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            close();
+                            openGrowthCheck();
+                          }}
+                          className={same ? primary : secondary}
+                        >
+                          Free Growth Check
+                        </button>
+                        <button type="button" onClick={close} className={quiet}>
+                          No thanks
+                        </button>
+                      </div>
+                    </>
+                  );
+                })()
+              )}
+            </div>
+          </div>
+        )}
+
+        {phase.kind === "finish" && (
+          <div className="pb-6">
+            {head("That was your tour")}
+            <div className="px-6">
+              <p className={`mt-3 ${title}`}>Now you know us. Let us get to know you.</p>
+              <p className={body}>Take the free growth check. In about 3 minutes you get a personal plan for your goal and what holds you back.</p>
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    openGrowthCheck();
+                  }}
+                  className={primary}
+                >
+                  Free Growth Check
+                </button>
+                {run?.goal && GOAL_PAGE[run.goal] && (
+                  <button type="button" onClick={() => startPage(GOAL_PAGE[run.goal!].path)} className={secondary}>
+                    {`See ${t(GOAL_PAGE[run.goal].label)} in full`}
+                  </button>
+                )}
+                <button type="button" onClick={close} className={quiet}>
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Quiet line art on the right, like a map of where the visitor is going. Hidden on phones to keep the card small */}
+      <ContourArt className={`hidden shrink-0 sm:block ${dim ? "w-[210px]" : "w-[170px]"}`} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Hand drawn looking contour lines, made in code so the card needs no image. Dotted rings around a point near the
+ * lower right, each a little uneven, in a soft ink on a pale paper tone.
+ */
+const RINGS = (() => {
+  const cx = 128;
+  const cy = 250;
+  const out: string[] = [];
+  for (let k = 1; k <= 9; k++) {
+    const n = 48;
+    const pts: [number, number][] = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const r = k * 17 * (1 + 0.13 * Math.sin(3 * a + k * 0.9) + 0.07 * Math.sin(5 * a - k * 0.6) + 0.04 * Math.cos(2 * a + k));
+      pts.push([cx + r * Math.cos(a) * 1.08, cy + r * Math.sin(a) * 0.86]);
+    }
+    // Catmull Rom through the points, as smooth cubic curves
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n];
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % n];
+      const p3 = pts[(i + 2) % n];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    out.push(d + "Z");
+  }
+  return out;
+})();
+
+function ContourArt({ className = "" }: { className?: string }) {
+  return (
+    <div aria-hidden className={`relative overflow-hidden bg-[#eef0ec] ${className}`}>
+      <svg viewBox="0 0 170 320" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full" fill="none" strokeLinecap="round">
+        {RINGS.map((d, i) => (
+          <path key={i} d={d} stroke="#1f3a2c" strokeOpacity={0.75 - i * 0.06} strokeWidth={i < 3 ? 1.6 : 1.3} strokeDasharray={i % 2 ? "0.1 4.2" : undefined} />
+        ))}
+        <circle cx="128" cy="250" r="1.8" fill="#1f3a2c" />
+      </svg>
+    </div>
+  );
+}

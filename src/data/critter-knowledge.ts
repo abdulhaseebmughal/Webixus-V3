@@ -23,6 +23,8 @@ export type Knowledge = {
 /** True for every mascot */
 export const COMPANY: string[] = [
   "Webixus is an AI company and an AI production studio. It builds AI systems and AI-powered content, together with websites, brand identity and growth work.",
+  "Full builds usually start at $3500 and every quote depends on the scope. Plans are on the Services page at /services.",
+  "Full builds usually start at $3500 and every quote depends on the scope. Plans are on the Services page at /services.",
   "To start, book a free growth check on the Contact page or email haseeb@webixus.com. The team replies within one business day.",
 ];
 

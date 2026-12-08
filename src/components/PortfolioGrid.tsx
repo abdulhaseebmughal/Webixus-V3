@@ -7,7 +7,7 @@ export default function PortfolioGrid({ variant = "portfolio", overlap = 87 }: {
   // The Portfolio page lists every project; the shorter sections on other pages show the featured few.
   const count = about ? FEATURED_COUNT : PROJECTS.length;
   return (
-    <section className={`relative z-10 w-full rounded-t-[100px] bg-white px-6 py-16 shadow-[0px_1px_75px_rgba(0,0,0,0.05)] lg:h-[var(--sec-h)] lg:p-0 ${about ? "lg:mt-[var(--ov)]" : "-mt-[55px]"}`}
+    <section data-tour="work" className={`relative z-10 w-full rounded-t-[100px] bg-white px-6 py-16 shadow-[0px_1px_75px_rgba(0,0,0,0.05)] lg:h-[var(--sec-h)] lg:p-0 ${about ? "lg:mt-[var(--ov)]" : "-mt-[55px]"}`}
       style={{ ["--sec-h" as string]: `${projectsLgHeight(count)}px`, ...(about ? { ["--ov" as string]: `${-overlap}px` } : {}) }}>
       <Link href="/portfolio" data-reveal className="flex h-16 w-[225px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)] lg:absolute lg:left-[100px] lg:top-[180px] btn-hover">
         Proven Results

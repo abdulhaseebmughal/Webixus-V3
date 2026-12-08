@@ -6,6 +6,7 @@ import { SERVICES, serviceHref, subHref } from "@/data/services";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/components/i18n/LangProvider";
+import { openWalkthrough } from "@/lib/walkthrough";
 
 // The green W mark, positioned inside the 100px tall logo box (px values derived from the Figma frame).
 // The rest of the name (EBIXUS) is set as text in Didot (font-didot), not drawn.
@@ -149,7 +150,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
     <header
       ref={headerRef}
       onMouseLeave={() => setMenu(null)}
-      className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[100px]"
+      className="sticky top-0 z-30 flex h-[100px] w-full items-center justify-between border-b border-black/20 bg-cream px-6 lg:grid lg:grid-cols-[auto_1fr_auto] lg:gap-12 lg:px-[100px]"
     >
       {/* Logo */}
       <Link href="/" aria-label="Webixus home" className="relative block h-[100px] w-[188px] shrink-0">
@@ -170,7 +171,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
       </Link>
 
       {/* Primary links */}
-      <nav aria-label="Primary" className="hidden items-center gap-10 lg:flex">
+      <nav aria-label="Primary" className="hidden items-center justify-self-center gap-10 lg:flex">
         <div className="flex h-[100px] items-center" onPointerEnter={() => setMenu(null)}>
           {plain("/", "Home", "Home")}
         </div>
@@ -244,28 +245,41 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
         </div>
       )}
 
-      <div className="flex items-center justify-self-end gap-5">
-        <div
-          role="group"
-          aria-label="Language"
-          className="hidden h-[46px] items-center rounded-[80px] border border-black/20 p-[3px] text-[16px] font-semibold tracking-[0.16px] sm:flex"
+      {/* Right side: two quiet text controls and one clear button, so the header keeps its calm */}
+      <div className="flex items-center justify-self-end gap-3 sm:gap-6">
+        {/* Auto Walkthrough: a short guided tour for visitors with little time */}
+        <button
+          type="button"
+          onClick={openWalkthrough}
+          aria-label="Auto Walkthrough"
+          title="Auto Walkthrough"
+          className="flex size-[46px] items-center justify-center gap-2 rounded-full border border-black/20 text-[16px] tracking-[0.16px] transition-opacity duration-150 hover:opacity-60 lg:size-auto lg:rounded-none lg:border-0"
         >
-          {(["EN", "SV"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={lang === l}
-              onClick={() => chooseLang(l)}
-              className={`h-full rounded-[80px] px-4 transition-opacity duration-150 ${
-                lang === l ? "bg-black text-white" : "hover:opacity-60"
-              }`}
-            >
-              {l}
-            </button>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+            <circle cx="9" cy="9" r="8.2" />
+            <path d="M7.3 5.9v6.2L12.2 9 7.3 5.9Z" strokeLinejoin="round" />
+          </svg>
+          <span className="hidden whitespace-nowrap lg:inline">Walkthrough</span>
+        </button>
+        <span aria-hidden className="hidden h-5 w-px bg-black/20 sm:block" />
+        <div role="group" aria-label="Language" className="hidden items-center gap-2 text-[16px] tracking-[0.16px] sm:flex">
+          {(["EN", "SV"] as const).map((l, i) => (
+            <span key={l} className="flex items-center gap-2">
+              {i > 0 && <span aria-hidden className="text-black/25">/</span>}
+              <button
+                type="button"
+                aria-pressed={lang === l}
+                onClick={() => chooseLang(l)}
+                className={`transition-opacity duration-150 ${lang === l ? "font-semibold" : "opacity-40 hover:opacity-100"}`}
+              >
+                {l}
+              </button>
+            </span>
           ))}
         </div>
         <Link
           href={CTA_HREF}
+          data-growth-check
           className="btn-hover hidden h-[46px] items-center justify-center whitespace-nowrap rounded-[80px] bg-lime px-6 text-[16px] font-semibold capitalize tracking-[0.16px] sm:flex"
         >
           Book a Free Growth Check
@@ -409,6 +423,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
             </div>
             <Link
               href={CTA_HREF}
+              data-growth-check
               onClick={closeAll}
               className="btn-hover flex h-[46px] flex-1 items-center justify-center rounded-[80px] bg-lime px-4 text-center text-[16px] font-semibold capitalize tracking-[0.16px]"
             >

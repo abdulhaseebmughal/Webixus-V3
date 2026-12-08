@@ -25,7 +25,7 @@ const CARDS = [
     cls: "bg-[#f5f0ed]",
   },
   {
-    label: "Talk to sales",
+    label: "Call us",
     value: "+92 333 1355286",
     note: "We typically respond within 24 hours.",
     top: 563,
@@ -77,7 +77,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[1635px] lg:p-0">
+    <section data-tour="form" className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-16 pt-[60px] lg:h-[1635px] lg:p-0">
       <Link href="/services" data-reveal className={`${PILL} lg:absolute lg:left-[200px] lg:top-[151px] btn-hover`}>A project in mind</Link>
       <ScrollText data-reveal data-reveal-delay="100" className="mt-10 text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:absolute lg:left-[701px] lg:top-[151px] lg:mt-0 lg:w-[1019px]" text="We are here to help with your next project partnership or just a friendly conversation." />
 

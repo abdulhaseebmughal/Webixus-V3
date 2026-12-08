@@ -37,8 +37,18 @@ export default function AboutMascot() {
           className="left-0 top-0"
         />
         {!chat && (
-          <div aria-hidden className="pointer-events-none absolute" style={{ left: 300, top: 70 }}>
-            <div className="crit-bubble whitespace-nowrap" style={{ maxWidth: 300, fontSize: 16 }}>
+          <div aria-hidden className="pointer-events-none absolute" style={{ left: 250, top: 70 }}>
+            <div className="crit-bubble crit-bubble-cloud whitespace-nowrap" style={{ maxWidth: 300, fontSize: 16 }}>
+              {/* The cloud outline, stretched around the text; the two small circles below lead down to the mascot */}
+              <svg className="crit-cloud" viewBox="12 -14 296 120" preserveAspectRatio="none" aria-hidden>
+                <path
+                  d="M30 62A22 22 0 0 1 28 22A26 26 0 0 1 75 12A30 30 0 0 1 130 8A30 30 0 0 1 185 8A28 28 0 0 1 240 12A27 27 0 0 1 290 26A22 22 0 0 1 292 66A24 24 0 0 1 250 80A28 28 0 0 1 195 84A28 28 0 0 1 140 84A28 28 0 0 1 85 82A30 30 0 0 1 30 62Z"
+                  fill="#fff"
+                  stroke="#161a18"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
               <span className="crit-slot"><span className="crit-dots"><i /><i /><i /></span></span>
               <span className="crit-slot">Need a quick answer?</span>
               <span className="crit-slot"><span className="crit-dots"><i /><i /><i /></span></span>
@@ -66,7 +76,7 @@ export default function AboutMascot() {
             className="left-0 top-0"
           />
         </div>
-        <p className="mb-6 rounded-[18px] rounded-bl-[4px] bg-[#f3f5ee] px-4 py-2.5 text-[15px] leading-[21px] text-[#2b2f2a]">Need a quick answer? Tap me and ask.</p>
+        <p className="mb-6 rounded-[18px] rounded-bl-[4px] border border-[#161a18] bg-white px-4 py-2.5 text-[15px] leading-[21px] text-[#2b2f2a]">Need a quick answer? Tap me and ask.</p>
       </div>
 
       {chat && (

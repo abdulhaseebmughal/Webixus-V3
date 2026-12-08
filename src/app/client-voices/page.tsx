@@ -27,7 +27,7 @@ export default function ClientVoicesPage() {
       <Navbar active="Work" />
 
       {/* Hero: same background as the other inner pages, but short, so the content starts in the first screen */}
-      <section className="relative w-full overflow-hidden bg-black text-white">
+      <section data-tour="hero" className="relative w-full overflow-hidden bg-black text-white">
         <MeshDriftBg />
         <div className={`relative pb-14 pt-20 lg:pb-[72px] lg:pt-[110px] ${PAD}`}>
           <p data-reveal className="text-[12px] font-semibold uppercase tracking-[0.14em] text-lime lg:text-[14px]">
@@ -54,12 +54,12 @@ export default function ClientVoicesPage() {
       {/* Everything between the hero and the footer: a calm, light page in the shape of a feed */}
       <div className="bg-[#F7F7F5] text-[#141414]">
         {featured.length > 0 && (
-          <section id="voices" aria-label="Featured" className={`scroll-mt-[100px] pt-14 lg:pt-[96px] ${PAD}`}>
+          <section data-tour="featured" id="voices" aria-label="Featured" className={`scroll-mt-[100px] pt-14 lg:pt-[96px] ${PAD}`}>
             <FeaturedShelf items={featured} />
           </section>
         )}
 
-        <section id={featured.length ? "feed" : "voices"} aria-label="All client voices" className={`relative scroll-mt-[100px] pb-20 pt-16 lg:pb-[120px] lg:pt-[104px] ${PAD}`}>
+        <section data-tour="all" id={featured.length ? "feed" : "voices"} aria-label="All client voices" className={`relative scroll-mt-[100px] pb-20 pt-16 lg:pb-[120px] lg:pt-[104px] ${PAD}`}>
           <VoicesFeed items={all} />
 
           <div data-reveal className="mx-auto mt-16 flex max-w-[680px] flex-col items-start gap-5 rounded-[20px] border border-[#E5E5E0] bg-white p-7 sm:flex-row sm:items-center sm:justify-between lg:mt-20 lg:p-8">
@@ -67,7 +67,7 @@ export default function ClientVoicesPage() {
               <p className="font-display text-[24px] leading-[1.2] lg:text-[28px]">Your project could be the next story</p>
               <p className="mt-2 text-[15px] leading-[1.6] text-[#6B6B66]">Tell us what you want to build and we will take it from there.</p>
             </div>
-            <Link href="/contact" className="btn-hover bg-black inline-flex h-12 shrink-0 items-center rounded-full px-6 text-[15px] font-semibold text-white">
+            <Link href="/contact" data-growth-check className="btn-hover bg-black inline-flex h-12 shrink-0 items-center rounded-full px-6 text-[15px] font-semibold text-white">
               Book a Free Growth Check
             </Link>
           </div>

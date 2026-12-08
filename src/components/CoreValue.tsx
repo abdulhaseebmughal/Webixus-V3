@@ -1,5 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PhotoDeck, type DeckPhoto } from "@/components/ui/photo-deck";
+
+/** How We Work: four steps, each said in one clear line, as a deck of photos (public/assets/About Work) */
+const STEPS: DeckPhoto[] = [
+  { src: "/assets/About Work/Discover.png", title: "Discover", place: "We listen first. Your goals and your clients and what holds you back." },
+  { src: "/assets/About Work/Strategy.png", title: "Strategize", place: "We choose the one system that brings you the most of the right clients." },
+  { src: "/assets/About Work/Design.png", title: "Design & Develop", place: "We build your AI and website and content in your voice and brand." },
+  { src: "/assets/About Work/Laucnch.png", title: "Launch & Scale", place: "We launch it and measure it and improve it every month." },
+];
 
 type Insets = readonly [string, string, string, string]; // top right bottom left (Figma values)
 
@@ -74,7 +83,7 @@ export const CARDS: Card[] = [
   {
     title: "Discover",
     icon: "discover",
-    text: "Understand your goals and audience and challenges and opportunities.",
+    text: "We learn your goals and your audience and what is holding you back.",
     textY: 312.37,
     right: 68.92,
     titleY: 139.74,
@@ -82,7 +91,7 @@ export const CARDS: Card[] = [
   {
     title: "Strategize",
     icon: "strategize",
-    text: "Create a tailored digital strategy built around your business objectives.",
+    text: "We map the one system that will bring you the most qualified leads.",
     textY: 312.37,
     right: 50.88,
     titleY: 139.74,
@@ -90,7 +99,7 @@ export const CARDS: Card[] = [
   {
     title: "Design & Develop",
     icon: "growth",
-    text: "Bring your vision to life through thoughtful design and technology and development.",
+    text: "We build your AI and website and content around your voice and brand.",
     textY: 306.85,
     right: 32.7,
     titleY: 140.74,
@@ -99,7 +108,7 @@ export const CARDS: Card[] = [
   {
     title: "Launch & Scale",
     icon: "launch",
-    text: "Deploy and optimize and measure and continuously improve for sustainable growth.",
+    text: "We launch and measure and keep improving so results grow every month.",
     textY: 306.37,
     right: 50.54,
     titleY: 139.74,
@@ -116,16 +125,21 @@ const TINTS = [
 
 export default function CoreValue() {
   return (
-    <section className="relative w-full px-6 py-16 lg:h-[906px] lg:p-0">
-      <Link href="/about" data-reveal className="flex h-16 w-[214px] items-center justify-center rounded-[40px] border border-black text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px] btn-hover">
-        Our Core Value
+    <section data-tour="process" id="how-we-work" className="relative w-full scroll-mt-[100px] px-6 py-16 md:px-10 lg:px-[200px] lg:py-[150px]">
+      {/* The lime pill (it turns black on hover), the heading under it, then the steps as a photo deck */}
+      <Link href="/about" data-reveal className="mx-auto flex h-16 w-[214px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] btn-hover">
+        How We Work
       </Link>
 
-      <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[980px] lg:top-[150px] lg:mt-0 lg:w-[739px]">
+      <h2 data-reveal data-reveal-delay="100" className="mx-auto mt-8 max-w-[900px] text-balance text-center font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:mt-[30px]">
         Built Around Your Business Rather Than a One Size Fits All Package
       </h2>
 
-      <CoreCards className="mt-12 lg:absolute lg:left-[201px] lg:top-[381px] lg:mt-0" />
+      {/* Photos on the left, the step and its line on the right. The reveal sits on this wrapper so it never
+          moves the cards the deck animates */}
+      <div data-reveal className="mt-12 lg:mt-[80px]">
+        <PhotoDeck photos={STEPS} heading="How we work in four steps" reverse />
+      </div>
     </section>
   );
 }
@@ -148,8 +162,9 @@ export function CoreCards({
           key={c.title}
           data-reveal
           data-reveal-delay={i * 120}
-          style={{ ["--tint" as string]: TINTS[i % 4][0] }}
-          className={`tint-card relative h-[374px] w-full overflow-hidden lg:w-[357px] rounded-[20px] ${
+          style={{ ["--tint" as string]: TINTS[i % 4][0], ["--ty" as string]: `${c.titleY}px`, ["--py" as string]: `${c.textY}px`, ["--pr" as string]: `${c.right}px` }}
+          // Phones and tablets: the card grows with its text. Desktop: the fixed card from the design
+          className={`tint-card relative w-full overflow-hidden rounded-[20px] px-[30px] pb-8 pt-[100px] lg:h-[374px] lg:w-[357px] lg:p-0 ${
             c.highlight ? "border border-[#fbfef3] bg-[#fbfef3]" : "border border-[#fbfef3] bg-cream"
           }`}
         >
@@ -161,14 +176,12 @@ export function CoreCards({
             <CmdIcon variant={c.icon} />
           )}
           <h3
-            className={`absolute left-[30px] right-[30px] -translate-y-1/2 font-serif lg:right-auto lg:whitespace-nowrap ${titleSize} font-medium leading-[50px] tracking-[-0.012em]`}
-            style={{ top: c.titleY }}
+            className={`relative font-serif lg:absolute lg:left-[30px] lg:top-[var(--ty)] lg:-translate-y-1/2 lg:whitespace-nowrap ${titleSize} font-medium leading-[50px] tracking-[-0.012em]`}
           >
             {c.title}
           </h3>
           <p
-            className="absolute left-[30px] -translate-y-1/2 text-[16px] leading-6"
-            style={{ top: c.textY, right: c.right }}
+            className="relative mt-3 text-[16px] leading-6 lg:absolute lg:left-[30px] lg:right-[var(--pr)] lg:top-[var(--py)] lg:mt-0 lg:-translate-y-1/2"
           >
             {c.text}
           </p>

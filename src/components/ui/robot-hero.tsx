@@ -455,9 +455,13 @@ export function RobotHero({
 
   return (
     <div ref={wrapRef} className={className}>
+      {/* resize offsetSize: measure the layout size. Pages scale the whole desktop canvas with CSS zoom, and the
+          on screen size would set the canvas too big on wide screens (the robot got cut off at the bottom) and too
+          small on smaller ones (the robot sat off centre). */}
       <Canvas
         shadows
         dpr={[1, 2]}
+        resize={{ offsetSize: true }}
         frameloop={live ? "always" : "never"}
         camera={{ position: [0, 0.2, 6], fov: 40 }}
         gl={{ alpha: true, antialias: true }}

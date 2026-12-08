@@ -271,7 +271,7 @@ export function CaseStudyCTA({ headline, text }: { headline: string; text: strin
   return (
     <div className="pt-8 lg:pt-[60px]">
       <CaseCta label="Next step" quote={headline} by={text}>
-        <Link href="/contact" className="btn-hover inline-flex h-[56px] items-center justify-center rounded-[80px] bg-lime px-9 text-black lg:h-[64px]">
+        <Link href="/contact" data-growth-check className="btn-hover inline-flex h-[56px] items-center justify-center rounded-[80px] bg-lime px-9 text-black lg:h-[64px]">
           <span className="text-[16px] font-semibold">Book a Free Growth Check</span>
         </Link>
       </CaseCta>

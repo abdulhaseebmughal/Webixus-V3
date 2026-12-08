@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { BRAND_BOOKS, MORE_BOOKS, bookHref } from "@/data/brand-books";
@@ -144,10 +145,10 @@ export default function BrandBooks() {
   };
 
   return (
-    <section id="brand-portfolios" aria-labelledby="brand-books-title" className="relative w-full scroll-mt-[100px] rounded-[50px] bg-[#0a0a0a] px-6 py-16 text-white lg:px-[100px] lg:py-[110px]">
-      <span data-reveal className="inline-flex h-12 items-center rounded-[40px] border border-white/25 px-6 text-[17px] text-white/85">
+    <section data-tour="books" id="brand-portfolios" aria-labelledby="brand-books-title" className="relative w-full scroll-mt-[100px] rounded-[50px] bg-[#0a0a0a] px-6 py-16 text-white lg:px-[100px] lg:py-[110px]">
+      <Link href="/case-studies" data-reveal style={{ ["--sweep" as string]: "#bcea3e", ["--sweep-text" as string]: "#0a0a0a" }} className="inline-flex h-12 items-center rounded-[40px] border border-white/25 px-6 text-[17px] text-white/85 btn-hover">
         More work
-      </span>
+      </Link>
       <h2 id="brand-books-title" data-reveal data-reveal-delay="100" className="mt-6 font-display text-[clamp(34px,2.9vw,56px)] leading-[1.1] tracking-[-0.03em] lg:text-[55.68px]">
         Brand Portfolios
       </h2>

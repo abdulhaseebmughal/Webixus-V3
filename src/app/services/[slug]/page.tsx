@@ -8,6 +8,7 @@ import { OFFER_PAGES, getOfferPage } from "@/lib/offers";
 import Link from "next/link";
 import ServicePage from "@/components/ServicePage";
 import { SERVICE_PAGES, getServicePage } from "@/data/service-pages";
+import { SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -18,6 +19,28 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = getServicePage(slug);
+  if (service?.offer) {
+    // The main offer page: one name everywhere, a share card for LinkedIn, and a canonical link
+    const title = "The Chosen System AI Client Acquisition | Webixus";
+    const description = `${service.offer.heroText} ${service.offer.problemText}`;
+    const path = `/services/${service.slug}`;
+    return {
+      metadataBase: new URL(SITE_URL),
+      title,
+      description,
+      alternates: { canonical: path },
+      robots: { index: true, follow: true },
+      openGraph: {
+        type: "website",
+        url: path,
+        siteName: "Webixus",
+        title,
+        description,
+        images: [{ url: `/og/${service.slug}`, width: 1200, height: 630, alt: "The Chosen System by Webixus. Found. Trusted. Booked." }],
+      },
+      twitter: { card: "summary_large_image", title, description, images: [`/og/${service.slug}`] },
+    };
+  }
   if (service) return { title: `${service.card.title} | Webixus`, description: `${service.card.subline} ${service.card.smallLine}` };
   const offer = getOfferPage(slug);
   if (!offer) return {};

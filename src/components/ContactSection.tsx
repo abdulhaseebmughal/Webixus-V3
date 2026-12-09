@@ -25,18 +25,10 @@ const CARDS = [
     cls: "bg-[#f5f0ed]",
   },
   {
-    label: "Call us",
-    value: "+92 333 1355286",
-    note: "We typically respond within 24 hours.",
-    top: 563,
-    h: 200,
-    cls: "border border-black/10 bg-white",
-  },
-  {
     label: "Support",
     value: "dev@webixus.com",
     note: "Existing customer? Reach the team that ships the fixes.",
-    top: 785,
+    top: 563,
     h: 230,
     cls: "bg-[#f0f1fe]",
   },
@@ -189,7 +181,7 @@ export default function ContactSection() {
             </p>
           </div>
         ))}
-        <div data-reveal className="relative h-[330px] w-full overflow-hidden rounded-[28px] lg:absolute lg:left-[1249px] lg:top-[1036px] lg:w-[471px]">
+        <div data-reveal className="relative h-[330px] w-full overflow-hidden rounded-[28px] lg:absolute lg:left-[1249px] lg:top-[815px] lg:w-[471px]">
           <Image src="/assets/contact/team.png" alt="" fill sizes="471px" className="object-cover" />
         </div>
       </div>

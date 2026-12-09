@@ -5,12 +5,52 @@
  * Anything marked [TO CONFIRM] is a visible placeholder on purpose: replace it with the real
  * value once it is confirmed. Never fill it with made up numbers, prices or results.
  *
+ * The main offer page (chosen-system) works differently: it has an `offer` block whose decisions are
+ * empty strings until they are confirmed, and an empty decision is never shown on the page or said by
+ * its AI. Fill a decision there and it appears.
+ *
  * Visible text follows the site copy rules: no dashes, hyphens, quotation marks, commas or
  * exclamation marks.
  */
 
-/** What the main button does: go to a page or a section, or open the site walkthrough. */
-export type ServiceCta = { label: string; href?: string; action?: "walkthrough" };
+/** What the main button does: go to a page or a section, open the site walkthrough, or open the Free Growth Check
+ * (or the booking link in src/data/booking.ts once it is set). */
+export type ServiceCta = { label: string; href?: string; action?: "walkthrough" | "growth-check" };
+
+/**
+ * Decisions for the main offer page. An empty string or empty list means not decided yet: it stays hidden
+ * on the page and the AI says those details are shared on the first call.
+ */
+export type OfferDecisions = {
+  /** D4 */
+  price: string;
+  /** D5: payment split or monthly fee or length in months */
+  payment: string;
+  /** D6: the guarantee and its conditions */
+  guarantee: string;
+  /** D7: steps and days from signing to live */
+  timeline: string;
+  /** D8: what the client does */
+  effort: string[];
+  /** D9: clients per month. Empty means no urgency message anywhere */
+  capacity: string;
+  /** D11 */
+  bonuses: string[];
+  /** D12: path of the AI case study once the client has said yes to showing it */
+  aiCaseStudy: string;
+};
+
+/** The main offer page: the hero line, the problem under the hero, the closing band and a short FAQ */
+export type OfferPage = {
+  heroText: string;
+  problemTitle: string;
+  problemText: string;
+  secondaryCta: ServiceCta;
+  decisions: OfferDecisions;
+  band: { title: string; text: string; reassurance: string[] };
+  /** Only answers that are confirmed */
+  faq: [question: string, answer: string][];
+};
 
 /** One deliverable. With a title it shows as "title" plus text; with href the card links to that page. */
 export type ServiceItem = { title?: string; text: string; href?: string };
@@ -52,6 +92,8 @@ export type ServicePageData = {
   caseStudies: ServiceCase[];
   /** Price and how to start */
   start: string[];
+  /** Only on the main offer page */
+  offer?: OfferPage;
 };
 
 /** The trust line used on every service page */
@@ -59,6 +101,9 @@ export const TRUST_LINE = "Nothing goes live without your yes.";
 
 /** Same on every card */
 export const CARD_PILL = "See how it works ↓";
+
+/** The main button of the offer page */
+export const PRIMARY_CTA: ServiceCta = { label: "Start your Free Growth Check", action: "growth-check" };
 
 export const SERVICE_PAGES: ServicePageData[] = [
   {
@@ -82,13 +127,41 @@ export const SERVICE_PAGES: ServicePageData[] = [
       { title: "Booked in Your Voice", text: "An AI trained on your work that turns visitors into calls.", href: "/services/booked-in-your-voice" },
       { title: "The Guided Walkthrough", text: "A button that guides every visitor.", href: "/services/guided-walkthrough" },
     ],
+    // Steps and the split of work live in offer.decisions below (D7 and D8)
     steps: [],
-    stepsNote: "Steps and timeline [TO CONFIRM: time from signing to live]",
-    youDo: ["Approve the work before it goes live [TO CONFIRM exact split]"],
-    weDo: ["Build the system [TO CONFIRM exact split]"],
-    cta: { label: "See case studies", href: "#case-studies" },
+    youDo: [],
+    weDo: [],
+    cta: PRIMARY_CTA,
     caseStudies: [],
-    start: ["Price [TO CONFIRM]", "Length in months [TO CONFIRM]", "Guarantee [TO CONFIRM]"],
+    start: [],
+    offer: {
+      heroText: "Found by AI and Google. Trusted by visitors. Calls booked in your voice.",
+      problemTitle: "You are good at what you do.",
+      problemText: "But AI tools and Google do not recommend you. And visitors leave without booking.",
+      secondaryCta: { label: "See how it works", href: "#offer-cards" },
+      decisions: {
+        price: "",
+        payment: "",
+        guarantee: "",
+        timeline: "",
+        effort: ["Approve the work before it goes live."],
+        capacity: "",
+        bonuses: [],
+        aiCaseStudy: "",
+      },
+      band: {
+        title: "Get found. Earn trust. Book calls.",
+        text: "Start with the Free Growth Check. It is free and has no sales pitch.",
+        reassurance: ["Nothing goes live without your yes", "First call is with the founder with no sales team", "The Free Growth Check is free"],
+      },
+      faq: [
+        ["Who is The Chosen System for?", "Advisors and coaches and consultants and other high ticket businesses who want the full system. Get found. Earn trust. Book calls."],
+        ["What do I need to do?", "Approve the work before it goes live. Nothing goes live without your yes."],
+        ["Who will I talk to first?", "You talk to our founder Abdul Haseeb. There is no sales team."],
+        ["What is the Free Growth Check?", "A short conversation with the Webixus AI. You get a personal growth plan. It is free and has no sales pitch."],
+        ["What does it cost?", "Price and terms are shared on the first call."],
+      ],
+    },
   },
   {
     slug: "ai-visibility",

@@ -1,4 +1,5 @@
-import { TRUST_LINE, type ServicePageData } from "@/data/service-pages";
+import { CASE_STUDIES } from "@/lib/case-studies";
+import { TRUST_LINE, getServicePage, type OfferDecisions, type ServicePageData } from "@/data/service-pages";
 
 /**
  * Everything one of the five services says on its page, written out for the AI that answers about it
@@ -6,6 +7,7 @@ import { TRUST_LINE, type ServicePageData } from "@/data/service-pages";
  * so the AI always matches the page.
  */
 export function serviceFacts(s: ServicePageData) {
+  if (s.offer) return offerFacts(s);
   const list = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
   const get = s.get.map((g) => `- ${g.title ? `${g.title}: ` : ""}${g.text}${g.href ? ` (its own page: ${g.href})` : ""}`).join("\n");
   const how = s.steps.length ? s.steps.map((st) => `- ${st.title}${st.text ? `: ${st.text}` : ""} Time: ${st.time}`).join("\n") : `- ${s.stepsNote ?? "[TO CONFIRM]"}`;
@@ -37,4 +39,84 @@ ${list(s.start)}
 The next step on the page: ${next}
 
 Anything marked [TO CONFIRM] is not decided yet. Never guess it or give a number for it. Say the team will confirm it and invite them to /contact or haseeb@webixus.com.`;
+}
+
+/** What each decision is called when the AI talks about it */
+const DECISION_NAMES: [keyof OfferDecisions, string][] = [
+  ["price", "Price"],
+  ["payment", "Payment and length"],
+  ["guarantee", "Guarantee"],
+  ["timeline", "Steps and time from signing to live"],
+  ["capacity", "Clients taken per month"],
+];
+
+/**
+ * The main offer page (a service with an offer block). Only confirmed facts. Empty decisions are named as
+ * "shared on the first call", so the AI never fills them in.
+ */
+function offerFacts(s: ServicePageData) {
+  const offer = s.offer!;
+  const d = offer.decisions;
+  const parts = s.get
+    .map((g) => {
+      const page = g.href ? getServicePage(g.href.replace("/services/", "")) : undefined;
+      return `- ${g.title}: ${g.text}${page ? ` ${page.card.smallLine} Who it is for: ${page.whoFor}` : ""} Its own page: ${g.href}`;
+    })
+    .join("\n");
+  const known = DECISION_NAMES.filter(([k]) => String(d[k]).trim()).map(([k, name]) => `- ${name}: ${d[k]}`);
+  const unknown = DECISION_NAMES.filter(([k]) => !String(d[k]).trim()).map(([, name]) => name.toLowerCase());
+  const effort = d.effort.filter((e) => e.trim());
+  const bonuses = d.bonuses.filter((b) => b.trim());
+  const work = CASE_STUDIES.filter((c) => !/\bAI\b/i.test(c.kind))
+    .slice(0, 4)
+    .map((c) => `- ${c.name}: ${c.kind} (/case-studies/${c.slug})`)
+    .join("\n");
+  return `About Webixus: an AI company and AI production studio. To reach the team email haseeb@webixus.com.
+
+The service: ${s.name}. This is the main offer: the full system.
+Page: /services/${s.slug}
+Headline: ${s.card.headline}
+The outcome: ${offer.heroText}
+Who it is for: ${s.whoFor}
+The problem it solves: ${s.problem}
+What the client gets: ${s.getIntro ?? ""}
+${parts}
+How it works (confirmed facts only):
+- First call is with the founder Abdul Haseeb with no sales team.
+${effort.map((e) => `- The client's part: ${e}`).join("\n")}
+- ${TRUST_LINE}
+${known.length ? `Confirmed terms:\n${known.join("\n")}\n` : ""}${bonuses.length ? `Bonuses:\n${bonuses.map((b) => `- ${b}`).join("\n")}\n` : ""}Past work (website and brand work for real clients, not AI results):
+${work}
+More stories at /case-studies and client videos and reviews at /client-voices.
+${d.aiCaseStudy.trim() ? `AI case study: ${d.aiCaseStudy}` : "There is no AI case study to share yet. Never name an AI client or an AI result."}
+The next step: Start your Free Growth Check with the button on the page. It is a short conversation with the Webixus AI that gives a personal growth plan. It is free and has no sales pitch.
+
+Strict rules for this service
+- ${unknown.length ? `The ${unknown.join(" and the ")} are shared on the first call. When asked about any of them say exactly that and offer the Free Growth Check.` : "Use only the confirmed terms above."}
+- Never say any price or dollar amount. Prices of other Webixus offers do not apply to this one.
+- Never give a rating or a number of projects or countries.
+- Never say where the team is based or name a country or city for the team. If asked say the team works online with clients in different countries and the first call is with the founder.
+- Never say what material the AI is trained on beyond the client's own work and material.
+- If asked whether we do something that is not one of the three parts above say it is not part of ${s.name} and they can ask about it on the first call or email haseeb@webixus.com.
+- Never create urgency or say spots are limited.`;
+}
+
+/** The four cards on each service page (src/components/ServicePage.tsx): card id is "<slug>-<part>" */
+export const CARD_PARTS = {
+  get: { title: "What You Get", focus: "what the client gets and who it is for and the problem it solves" },
+  how: { title: "How It Works", focus: "how the work runs and what the client does and what Webixus does and the promise that nothing goes live without their yes" },
+  cases: { title: "Case Studies", focus: "case studies for this service. None are published yet so never name a client or a result. Say real case studies are added only with client permission" },
+  start: { title: "Price and How to Start", focus: "the price and how to start. The price and the other details are not confirmed yet so never guess a number. Give the next step on the page" },
+} as const;
+export type CardPart = keyof typeof CARD_PARTS;
+
+/** What one card's mascot focuses on. The main offer page names its third card Proof. */
+export function cardFocus(s: ServicePageData, part: CardPart): { title: string; focus: string } {
+  if (s.offer && part === "cases")
+    return { title: "Proof", focus: "our past work. It is website and brand work for real clients and not AI results. Say that honestly and point to the case studies and client voices" };
+  if (s.offer && part === "how")
+    return { title: "How It Works", focus: "how it works and how little the client has to do. Use only the confirmed facts" };
+  if (s.offer && part === "start")
+    return { title: "Price and How to Start", focus: "how to start. Price and terms are shared on the first call. The next step is the Free Growth Check" };
+  return CARD_PARTS[part];
 }

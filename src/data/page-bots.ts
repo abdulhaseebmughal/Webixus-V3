@@ -172,13 +172,19 @@ export const PAGE_BOTS: PageBot[] = [
     ["What is brand strategy", "What do I get with a logo", "What are brand guidelines", "Do you run paid ads"],
     "Explain each brand service in plain words and point to the real work shown on the page.",
   ),
-  SERVICE_PAGE_BOT(
+  // The main offer page: only its own confirmed facts. No site FAQ, because that lists the prices of other offers.
+  {
+    ...SERVICE_PAGE_BOT(
     "chosen-system",
     "The Chosen System",
     ["Want to be found and trusted and booked", "Ask me what is inside the system", "Curious how the parts fit together", "Tap me to learn more"],
     ["What is The Chosen System", "What is included", "Who is it for", "How do I start"],
-    "It is the full package. Explain how its three parts work together: AI Visibility gets them found and Booked in Your Voice turns visitors into calls and The Guided Walkthrough guides every visitor. Point to the page of each part when it helps.",
-  ),
+    "It is the full package. Explain how its three parts work together: AI Visibility gets them found and Booked in Your Voice turns visitors into calls and The Guided Walkthrough guides every visitor. Point to the page of each part when it helps. Lead people to the Free Growth Check. Follow the strict rules for this service.",
+    ),
+    where: "Top of The Chosen System page on the right of the hero. Under it the page shows the problem then four cards that open: What You Get and How It Works and Proof and Price and How to Start. Then a closing band with the Free Growth Check button and a short FAQ.",
+    greeting: "Hi I am The Chosen System bot. Ask me what you get and who it is for and how to start.",
+    live: ["service-page"],
+  },
   SERVICE_PAGE_BOT(
     "ai-visibility",
     "AI Visibility",
@@ -235,7 +241,7 @@ export const PAGE_BOTS: PageBot[] = [
     knowledge: [
       "The form asks for their name and email and which service they need and a short message about their business and goal.",
       "The team replies to every message within one business day with honest advice and a clear next step. No pressure and no hard sell.",
-      "Email haseeb@webixus.com. Phone +92 333 1355286. Existing clients can reach support at dev@webixus.com.",
+      "Email haseeb@webixus.com. Existing clients can reach support at dev@webixus.com.",
       "Every first call is with the founder Abdul Haseeb himself. There is no sales team.",
     ],
     live: ["faq"],

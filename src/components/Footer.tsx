@@ -144,16 +144,9 @@ export default function Footer({
       <Column items={COMPANY} left={1163} />
       <Column items={SERVICES} left={1414} />
       <Column items={SOCIAL} left={1739} />
-
-      <a
-        href="tel:+923331355286"
-        className="mt-8 block text-[18px] font-medium leading-[25px] tracking-[-0.04em] lg:absolute lg:left-[1655px] lg:top-[93px] lg:mt-0"
-      >
-        +92 (333) 1355286
-      </a>
       <a
         href={`mailto:${email}`}
-        className="mt-2 block font-[Inter,sans-serif] text-[clamp(22px,1.7vw,32px)] lg:text-[32px] leading-[55px] tracking-[-0.06em] lg:absolute lg:right-[139px] lg:top-[120px] lg:mt-0 lg:text-right"
+        className="mt-8 block font-[Inter,sans-serif] text-[clamp(22px,1.7vw,32px)] lg:text-[32px] leading-[55px] tracking-[-0.06em] lg:absolute lg:right-[139px] lg:top-[120px] lg:mt-0 lg:text-right"
       >
         {email}
       </a>

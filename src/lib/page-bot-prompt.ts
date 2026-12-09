@@ -57,7 +57,10 @@ export function pagePrompt(bot: PageBot) {
   }
   if (live.includes("faq")) parts.push(`Common questions\n${FAQ.map(([q, a]) => `Q: ${q}\nA: ${a}`).join("\n")}`);
 
-  parts.push(`Webixus in short\n${list(SITE_FACTS)}`);
+  // On the main offer page leave out site facts with prices, counts or timelines of other offers: they do not apply to it
+  const offerPage = live.includes("service-page") && !!getServicePage(bot.service ?? "")?.offer;
+  const facts = offerPage ? SITE_FACTS.filter((f) => !/\$|\d+\+|4\.9|Timelines|countries|AI Growth System/i.test(f)) : SITE_FACTS;
+  parts.push(`Webixus in short\n${list(facts)}`);
   parts.push(`Every page on the site\n${SITE_MAP.map((p) => `- ${p.name} at ${p.path}: ${p.what}`).join("\n")}`);
   parts.push(`How to answer
 - Talk like a warm and curious little robot: friendly and clear and brief, at most 70 words, short sentences. Plain text only. Do not use markdown or lists or emojis. Avoid commas and dashes and quotation marks and exclamation marks in your replies.

@@ -4,7 +4,7 @@ import { caseFacts } from "@/data/project-cases";
 import { botFor, type PageBot } from "@/data/page-bots";
 import { pagePrompt } from "@/lib/page-bot-prompt";
 import { getServicePage, type ServicePageData } from "@/data/service-pages";
-import { serviceFacts } from "@/lib/service-page-facts";
+import { cardFocus, serviceFacts, type CardPart } from "@/lib/service-page-facts";
 import { APPROACH, BEGINNING, CHALLENGE, JEANETTE_FACTS, JEANETTE_QUOTE, JEANETTE_REVIEW } from "@/data/stallyckan";
 
 export const runtime = "nodejs";
@@ -34,14 +34,6 @@ type Msg = { role: "user" | "assistant"; content: string };
 
 type Scope = { kind: "solution"; s: Solution } | { kind: "service"; page: (typeof OFFER_PAGES)[number] } | { kind: "studio" } | { kind: "page"; bot: PageBot } | { kind: "jeanette" } | { kind: "case"; c: NonNullable<ReturnType<typeof caseFacts>> } | { kind: "service-card"; page: ServicePageData; part: CardPart };
 
-/** The four cards on each of the five service pages (src/components/ServicePage.tsx): card id is "<slug>-<part>" */
-const CARD_PARTS = {
-  get: { title: "What You Get", focus: "what the client gets and who it is for and the problem it solves" },
-  how: { title: "How It Works", focus: "how the work runs and what the client does and what Webixus does and the promise that nothing goes live without their yes" },
-  cases: { title: "Case Studies", focus: "case studies for this service. None are published yet so never name a client or a result. Say real case studies are added only with client permission" },
-  start: { title: "Price and How to Start", focus: "the price and how to start. The price and the other details are not confirmed yet so never guess a number. Give the next step on the page" },
-} as const;
-type CardPart = keyof typeof CARD_PARTS;
 
 /** What the visitor is asking about: one solution card, a whole service, or the studio. Ids are matched on the server only. */
 function resolve(id: string): Scope | undefined {
@@ -205,13 +197,11 @@ How to answer
 
 /** A mascot on one card of one of the five service pages: it focuses on its card but knows the whole service */
 function serviceCardPrompt(page: ServicePageData, part: CardPart) {
-  const c = CARD_PARTS[part];
+  const c = cardFocus(page, part);
   return `You are a friendly fuzzy mascot of Webixus, an AI company and AI production studio. You live on the "${c.title}" card of the ${page.name} page (/services/${page.slug}). Your card is about ${c.focus}. Answer about your card first. You also know the whole service below.
 
 ${serviceFacts(page)}
-
-${ABOUT}
-
+${page.offer ? "" : `\n${ABOUT}\n`}
 How to answer
 - Talk like a cute caring little fluffy friend: warm and playful and brief, at most 70 words, short sentences. Plain text only. Do not use markdown or lists or emojis. Avoid commas and dashes and quotation marks and exclamation marks in your replies.
 - Reply in the language the visitor writes in including Swedish and Roman Urdu or Hinglish.

@@ -1,5 +1,6 @@
 import { CASE_STUDIES } from "@/lib/case-studies";
-import { TRUST_LINE, getServicePage, type OfferDecisions, type ServicePageData } from "@/data/service-pages";
+import { SERVICE_PAGES, TRUST_LINE, getServicePage, type OfferDecisions, type ServicePageData } from "@/data/service-pages";
+import { publishedVoices } from "@/data/client-voices";
 
 /**
  * Everything one of the five services says on its page, written out for the AI that answers about it
@@ -51,44 +52,58 @@ const DECISION_NAMES: [keyof OfferDecisions, string][] = [
 ];
 
 /**
- * The main offer page (a service with an offer block). Only confirmed facts. Empty decisions are named as
- * "shared on the first call", so the AI never fills them in.
+ * An offer page (a service with an offer block). Only confirmed facts. Empty decisions are named as
+ * "shared on the first call", so the AI never fills them in. The Chosen System lists its parts (each with its own
+ * page); the other offer pages list plain items.
  */
 function offerFacts(s: ServicePageData) {
   const offer = s.offer!;
   const d = offer.decisions;
+  const system = s.get.some((g) => g.href);
   const parts = s.get
     .map((g) => {
-      const page = g.href ? getServicePage(g.href.replace("/services/", "")) : undefined;
+      if (!g.href) return `- ${g.text}`;
+      const page = getServicePage(g.href.replace("/services/", ""));
       return `- ${g.title}: ${g.text}${page ? ` ${page.card.smallLine} Who it is for: ${page.whoFor}` : ""} Its own page: ${g.href}`;
     })
     .join("\n");
+  // The system offer that includes this service as one of its parts, if any
+  const parent = SERVICE_PAGES.find((p) => p.offer && p.get.some((g) => g.href === `/services/${s.slug}`));
   const known = DECISION_NAMES.filter(([k]) => String(d[k]).trim()).map(([k, name]) => `- ${name}: ${d[k]}`);
   const unknown = DECISION_NAMES.filter(([k]) => !String(d[k]).trim()).map(([, name]) => name.toLowerCase());
   const effort = d.effort.filter((e) => e.trim());
   const bonuses = d.bonuses.filter((b) => b.trim());
+  const voices = publishedVoices().length > 0;
+  const noteOnly = offer.proof === "note";
   const work = CASE_STUDIES.filter((c) => !/\bAI\b/i.test(c.kind))
     .slice(0, 4)
     .map((c) => `- ${c.name}: ${c.kind} (/case-studies/${c.slug})`)
     .join("\n");
+  const pastWork = noteOnly
+    ? `Past work: website and brand work for real clients, not AI results. The Proof card says exactly that and links to /case-studies${voices ? " and to client videos and reviews at /client-voices" : ""}.`
+    : `Past work (website and brand work for real clients, not AI results):\n${work}\nMore stories at /case-studies${voices ? " and client videos and reviews at /client-voices" : ""}.`;
+  const intro = system
+    ? `The service: ${s.name}. This is the main offer: the full system.`
+    : `The service: ${s.name}.${parent ? ` It is also one of the parts of ${parent.name} at /services/${parent.slug}.` : ""}`;
+  const layout = system
+    ? "The page layout: four cards that open: What You Get and How It Works and Proof and Price and How to Start. The three parts below are listed inside the What You Get card. They are not separate cards."
+    : "The page layout: four cards that open: What You Get and How It Works and Proof and Price and How to Start. What the client gets is listed inside the What You Get card.";
+  const scope = system ? "one of the three parts above" : "one of the items the client gets above";
   return `About Webixus: an AI company and AI production studio. To reach the team email haseeb@webixus.com.
 
-The service: ${s.name}. This is the main offer: the full system.
+${intro}
 Page: /services/${s.slug}
 Headline: ${s.card.headline}
 The outcome: ${offer.heroText}
 Who it is for: ${s.whoFor}
 The problem it solves: ${s.problem}
-The page layout: four cards that open: What You Get and How It Works and Proof and Price and How to Start. The three parts below are listed inside the What You Get card. They are not separate cards.
+${layout}
 What the client gets: ${s.getIntro ?? ""}
 ${parts}
 How it works (confirmed facts only):
 - First call is with the founder Abdul Haseeb with no sales team.
-${effort.map((e) => `- The client's part: ${e}`).join("\n")}
-- ${TRUST_LINE}
-${known.length ? `Confirmed terms:\n${known.join("\n")}\n` : ""}${bonuses.length ? `Bonuses:\n${bonuses.map((b) => `- ${b}`).join("\n")}\n` : ""}Past work (website and brand work for real clients, not AI results):
-${work}
-More stories at /case-studies and client videos and reviews at /client-voices.
+${effort.map((e) => `- The client's part: ${e}\n`).join("")}- ${TRUST_LINE}
+${known.length ? `Confirmed terms:\n${known.join("\n")}\n` : ""}${bonuses.length ? `Bonuses:\n${bonuses.map((b) => `- ${b}`).join("\n")}\n` : ""}${pastWork}
 ${d.aiCaseStudy.trim() ? `AI case study: ${d.aiCaseStudy}` : "There is no AI case study to share yet. Never name an AI client or an AI result."}
 The next step: Start your Free Growth Check with the button on the page. It is a short conversation with the Webixus AI that gives a personal growth plan. It is free and has no sales pitch.
 
@@ -98,9 +113,10 @@ Strict rules for this service
 - Never give a rating or a number of projects or countries.
 - Never say where the team is based or name a country or city for the team. If asked say the team works online with clients in different countries and the first call is with the founder.
 - Never say what material the AI is trained on beyond the client's own work and material.
-- If asked whether we do something that is not one of the three parts above say it is not part of ${s.name} and they can ask about it on the first call or email haseeb@webixus.com.
-- When you name the three parts say they are inside the What You Get card. Never call them cards on this page.
-- Never create urgency or say spots are limited.`;
+- Never describe a method or a tool or a process or a report that is not written above.
+- The page has only the four cards named above. Never mention any other card.
+- If asked whether we do something that is not ${scope} say it is not part of ${s.name} and they can ask about it on the first call or email haseeb@webixus.com.
+${system ? "- When you name the three parts say they are inside the What You Get card. Never call them cards on this page.\n" : ""}${(offer.botRules ?? []).map((r) => `- ${r}\n`).join("")}- Never create urgency or say spots are limited.`;
 }
 
 /** The four cards on each service page (src/components/ServicePage.tsx): card id is "<slug>-<part>" */
@@ -115,7 +131,7 @@ export type CardPart = keyof typeof CARD_PARTS;
 /** What one card's mascot focuses on. The main offer page names its third card Proof. */
 export function cardFocus(s: ServicePageData, part: CardPart): { title: string; focus: string } {
   if (s.offer && part === "cases")
-    return { title: "Proof", focus: "our past work. It is website and brand work for real clients and not AI results. Say that honestly and point to the case studies and client voices" };
+    return { title: "Proof", focus: `our past work. It is website and brand work for real clients and not AI results. Say that honestly and point to the case studies${publishedVoices().length ? " and client voices" : ""}` };
   if (s.offer && part === "how")
     return { title: "How It Works", focus: "how it works and how little the client has to do. Use only the confirmed facts" };
   if (s.offer && part === "start")

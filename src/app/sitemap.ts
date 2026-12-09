@@ -1,7 +1,12 @@
 import type { MetadataRoute } from "next";
+import { SERVICE_PAGES } from "@/data/service-pages";
 import { SITE_URL } from "@/lib/site";
 
-/** /sitemap.xml. For now it lists the main offer page only; add more pages here when they are ready. */
+/** /sitemap.xml: the offer pages (services with an offer block) as they become ready. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${SITE_URL}/services/chosen-system`, changeFrequency: "monthly", priority: 1 }];
+  return SERVICE_PAGES.filter((s) => s.offer).map((s) => ({
+    url: `${SITE_URL}/services/${s.slug}`,
+    changeFrequency: "monthly",
+    priority: s.slug === "chosen-system" ? 1 : 0.8,
+  }));
 }

@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = getServicePage(slug);
   if (service?.offer) {
-    // The main offer page: one name everywhere, a share card for LinkedIn, and a canonical link
-    const title = "The Chosen System AI Client Acquisition | Webixus";
+    // An offer page: its own title, a share card for LinkedIn, and a canonical link
+    const title = service.offer.seo.title;
     const description = `${service.offer.heroText} ${service.offer.problemText}`;
     const path = `/services/${service.slug}`;
     return {
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         siteName: "Webixus",
         title,
         description,
-        images: [{ url: `/og/${service.slug}`, width: 1200, height: 630, alt: "The Chosen System by Webixus. Found. Trusted. Booked." }],
+        images: [{ url: `/og/${service.slug}`, width: 1200, height: 630, alt: service.offer.seo.ogAlt }],
       },
       twitter: { card: "summary_large_image", title, description, images: [`/og/${service.slug}`] },
     };

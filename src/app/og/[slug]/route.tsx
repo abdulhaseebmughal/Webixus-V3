@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getServicePage } from "@/data/service-pages";
 
 /**
- * The share card (Open Graph image, 1200 x 630) for the main offer page, in the Webixus colours:
+ * The share card (Open Graph image, 1200 x 630) for an offer page, in the Webixus colours:
  * near black, lime and cream, with the green mark. Only pages with an offer block have one.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {

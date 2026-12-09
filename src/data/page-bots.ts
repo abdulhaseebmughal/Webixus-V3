@@ -63,7 +63,7 @@ export const SITE_MAP: { path: string; name: string; what: string }[] = [
   { path: "/", name: "Home", what: "The AI Growth System and how it works. Client stories. Live websites. The FAQ. Three ways to start including the Growth Plan." },
   { path: "/services", name: "Services", what: "Five services as cards: The Chosen System then AI Visibility then Booked in Your Voice then Vision Friction Lift then The Guided Walkthrough. Each card opens its own page." },
   { path: "/services/chosen-system", name: "The Chosen System", what: "The full package: AI Visibility and Booked in Your Voice and The Guided Walkthrough as one system. Found. Trusted. Booked." },
-  { path: "/services/ai-visibility", name: "AI Visibility", what: "Get found on ChatGPT and Claude and Perplexity and Google. A visibility check and content AI can read and monthly measurement." },
+  { path: "/services/ai-visibility", name: "AI Visibility", what: "Make it easier for ChatGPT and Claude and Perplexity and Google to find and understand a business. A check of where they show up and content and pages AI tools and Google can understand and work they approve before it goes live." },
   { path: "/services/booked-in-your-voice", name: "Booked in Your Voice", what: "An AI trained on your own work that answers visitors in your voice and leads them to a booked call. You approve every answer." },
   { path: "/services/vision-friction-lift", name: "Vision Friction Lift", what: "A founder led walkthrough: what you want and what is blocking you and your plan with visual designs before you commit." },
   { path: "/services/guided-walkthrough", name: "The Guided Walkthrough", what: "A trained AI button on your site that guides each visitor to the pages that fit them." },
@@ -185,13 +185,18 @@ export const PAGE_BOTS: PageBot[] = [
     greeting: "Hi I am The Chosen System bot. Ask me what you get and who it is for and how to start.",
     live: ["service-page"],
   },
-  SERVICE_PAGE_BOT(
+  // An offer page: only its own confirmed facts. No site FAQ, because that lists the prices of other offers.
+  {
+    ...SERVICE_PAGE_BOT(
     "ai-visibility",
     "AI Visibility",
-    ["Does AI recommend you yet", "Ask me about the visibility check", "Curious how it is measured", "Tap me to learn more"],
-    ["What is AI Visibility", "What is the visibility check", "How is it measured", "Who is it for"],
-    "Explain in plain words how being recommended by ChatGPT and Claude and Perplexity and Google works and what the visibility check shows.",
-  ),
+    ["Easier to find on AI and Google", "Ask me what you get", "Curious how it works", "Tap me to learn more"],
+    ["What is AI Visibility", "What do I get", "Who is it for", "How do I start"],
+    "Explain in plain words what the client gets and who it is for using only the confirmed facts. Lead people to the Free Growth Check. Follow the strict rules for this service.",
+    ),
+    where: "Top of the AI Visibility page on the right of the hero. Under it the page shows four cards that open: What You Get and How It Works and Proof and Price and How to Start. Then a closing band with the Free Growth Check button and a short FAQ.",
+    live: ["service-page"],
+  },
   SERVICE_PAGE_BOT(
     "booked-in-your-voice",
     "Booked in Your Voice",

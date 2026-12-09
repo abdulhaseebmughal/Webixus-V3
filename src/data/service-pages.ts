@@ -40,8 +40,10 @@ export type OfferDecisions = {
   aiCaseStudy: string;
 };
 
-/** The main offer page: the hero line, the problem under the hero, the closing band and a short FAQ */
+/** An offer page: the hero line, the problem under the hero, the closing band and a short FAQ */
 export type OfferPage = {
+  /** Browser title and the alt text of the share image */
+  seo: { title: string; ogAlt: string };
   heroText: string;
   problemTitle: string;
   problemText: string;
@@ -50,6 +52,10 @@ export type OfferPage = {
   band: { title: string; text: string; reassurance: string[] };
   /** Only answers that are confirmed */
   faq: [question: string, answer: string][];
+  /** The Proof card: real project tiles, or only the honest note with the links. Default: projects */
+  proof?: "projects" | "note";
+  /** Extra rules for the AI on this page only */
+  botRules?: string[];
 };
 
 /** One deliverable. With a title it shows as "title" plus text; with href the card links to that page. */
@@ -135,6 +141,7 @@ export const SERVICE_PAGES: ServicePageData[] = [
     caseStudies: [],
     start: [],
     offer: {
+      seo: { title: "The Chosen System AI Client Acquisition | Webixus", ogAlt: "The Chosen System by Webixus. Found. Trusted. Booked." },
       heroText: "Found by AI and Google. Trusted by visitors. Calls booked in your voice.",
       problemTitle: "You are good at what you do.",
       problemText: "If AI tools and Google do not recommend you yet, visitors never get the chance to book.",
@@ -167,32 +174,65 @@ export const SERVICE_PAGES: ServicePageData[] = [
     slug: "ai-visibility",
     name: "AI Visibility",
     card: {
-      headline: "Found Everywhere.",
-      subline: "AI and Google Visibility. Measured.",
-      smallLine: "Be the name AI recommends.",
-      badge: "Free Check [TO CONFIRM]",
-      title: "AI Visibility: Found Everywhere",
-      chips: ["Visibility check", "Content AI can read", "Monthly measurement"],
+      headline: "Easier to Find on AI and Google.",
+      subline: "AI and Google Visibility.",
+      smallLine: "Easier for AI to understand you.",
+      badge: "",
+      title: "AI Visibility: Easier to Find",
+      chips: ["Where you show up", "Content AI can read", "Your approval first"],
     },
-    whoFor: "Businesses with a good service that do not show up when people ask ChatGPT Claude Perplexity or Google.",
-    problem: "When buyers ask AI tools for a recommendation another name comes up. Not yours.",
+    whoFor: "Businesses with a good service that do not show up when people ask ChatGPT, Claude, Perplexity or Google.",
+    problem: "When buyers ask AI tools for a recommendation, another name may come up instead of yours.",
+    // Plain items without links: the What You Get card lists them as they are
     get: [
-      { text: "A visibility check: where you show up today and where you do not" },
+      { text: "A check of where you show up and where you do not" },
       { text: "Content and pages that AI tools and Google can understand" },
-      { text: "Measurement every month" },
+      { text: "Work you approve before it goes live" },
     ],
+    // Steps and the split of work stay hidden until they are confirmed (offer.decisions below)
     steps: [],
-    stepsNote: "Steps and timeline [TO CONFIRM: when the first report arrives]",
-    youDo: ["[TO CONFIRM]"],
-    weDo: ["[TO CONFIRM]"],
-    cta: { label: "Get your free visibility check", href: "/contact" },
+    youDo: [],
+    weDo: [],
+    cta: PRIMARY_CTA,
     caseStudies: [],
-    start: [
-      "Price [TO CONFIRM]",
-      "Whether the check is free [TO CONFIRM]",
-      "How it is measured [TO CONFIRM]",
-      "When reports arrive [TO CONFIRM]",
-    ],
+    start: [],
+    offer: {
+      seo: { title: "AI Visibility: Easier to Find on AI and Google | Webixus", ogAlt: "AI Visibility by Webixus. Easier to Find on AI and Google." },
+      heroText: "Make it easier for ChatGPT, Claude, Perplexity and Google to find and understand your business.",
+      problemTitle: "AI and Google Visibility",
+      problemText: "Nothing goes live without your yes.",
+      secondaryCta: { label: "See how it works", href: "#offer-cards" },
+      decisions: {
+        price: "",
+        payment: "",
+        guarantee: "",
+        timeline: "",
+        effort: [],
+        capacity: "",
+        bonuses: [],
+        aiCaseStudy: "",
+      },
+      band: {
+        title: "Easier to Find on AI and Google.",
+        text: "Start with the Free Growth Check. It is free and has no sales pitch.",
+        reassurance: ["Nothing goes live without your yes", "First call is with the founder with no sales team", "The Free Growth Check is free"],
+      },
+      faq: [
+        ["Who is this for?", "Businesses with a good service that do not show up when people ask ChatGPT, Claude, Perplexity or Google."],
+        ["What do I need to do?", "Approve the work before it goes live. Nothing goes live without your yes."],
+        ["Who will I talk to first?", "You talk to our founder Abdul Haseeb. There is no sales team."],
+        ["What is the Free Growth Check?", "A short conversation with the Webixus AI. You get a personal growth plan. It is free and has no sales pitch."],
+        ["What does it cost?", "The team will confirm the price on the first call."],
+      ],
+      proof: "note",
+      botRules: [
+        "The free first step is the Free Growth Check: a short conversation with the Webixus AI that gives a personal growth plan. It does not test or measure visibility. Never call it a visibility check or a visibility test and never offer a free visibility check.",
+        "If asked about a guarantee or about results say no one can guarantee results because no one controls what AI tools or Google show or recommend.",
+        "Never promise rankings or citations or recommendations or any number.",
+        "If asked about the price or the timeline or when reports arrive say the team will confirm it on the first call.",
+        "If asked how visibility is measured or which tools are used or who does the work say the team will confirm it on the first call. Never describe a method or a tool or a report.",
+      ],
+    },
   },
   {
     slug: "booked-in-your-voice",

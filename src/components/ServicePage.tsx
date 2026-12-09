@@ -6,6 +6,7 @@ import PageFaq from "@/components/PageFaq";
 import { TINT_ORDER, type Solution } from "@/lib/offers";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { primaryTarget } from "@/data/booking";
+import { publishedVoices } from "@/data/client-voices";
 import { PRIMARY_CTA, TRUST_LINE, getServicePage, type OfferPage, type ServicePageData } from "@/data/service-pages";
 
 /** Small uppercase label, the same one the offer cards use inside an opened card */
@@ -23,6 +24,8 @@ const PLACEHOLDER_CASE: [string, string][] = [
 ];
 
 const withStop = (t: string) => t.replace(/\.?$/, ".");
+/** "The Chosen System" keeps its own article, any other name gets "the" */
+const theName = (name: string) => (/^the /i.test(name) ? name : `the ${name}`);
 
 /** The service broken into the same expandable cards the offer pages use. Each card opens to its details. */
 function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
@@ -197,8 +200,9 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
 }
 
 /**
- * The main offer page (chosen-system). Same four cards, filled only with confirmed facts. Every decision that
- * is still empty in offer.decisions is left out of the page completely.
+ * An offer page (a service with an offer block). Same four cards, filled only with confirmed facts. Every decision
+ * that is still empty in offer.decisions is left out of the page completely. When the items of What You Get link to
+ * their own pages (The Chosen System) they show as the parts of one system; plain items show as a simple list.
  */
 function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint">[] {
   const d = offer.decisions;
@@ -219,6 +223,9 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
   ).filter(([, v]) => v.trim());
   const bonuses = d.bonuses.filter((b) => b.trim());
   const effort = d.effort.filter((e) => e.trim());
+  const system = parts.some((p) => p.href);
+  const who = theName(s.name);
+  const voices = publishedVoices().length > 0;
   return [
     {
       id: `${s.slug}-get`,
@@ -228,11 +235,11 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       metaLabel: "Who It Is For",
       meta: s.whoFor,
       chat: {
-        greeting: `Hi I am ${s.name} mascot. Ask me what you get and who it is for.`,
-        suggestions: ["What do I get", "Who is this for", "How do the three parts work together"],
-        thought: "Want more booked calls?",
+        greeting: `Hi I am ${who} mascot. Ask me what you get and who it is for.`,
+        suggestions: system ? ["What do I get", "Who is this for", "How do the three parts work together"] : ["What do I get", "Who is this for", "What problem does it solve"],
+        thought: system ? "Want more booked calls?" : "Want to see what you get?",
       },
-      details: (
+      details: system ? (
         <div>
           <p data-critter-ledge className={LABEL}>
             One System
@@ -253,6 +260,24 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
             <p className={`mt-8 ${TEXT}`}>{[d.price, d.payment].filter((v) => v.trim()).join(" ")}</p>
           )}
         </div>
+      ) : (
+        <div>
+          <p data-critter-ledge className={LABEL}>
+            The Problem
+          </p>
+          <p className={`mt-3 max-w-[760px] ${TEXT}`}>{s.problem}</p>
+          <p className={`mt-10 lg:mt-14 ${LABEL}`}>Included</p>
+          <ul className="mt-5 grid gap-4 md:grid-cols-3 lg:mt-6 lg:gap-6">
+            {parts.map((p) => (
+              <li key={p.what} className={`h-full ${TILE}`}>
+                <p className={TEXT}>{p.what}</p>
+              </li>
+            ))}
+          </ul>
+          {(d.price.trim() || d.payment.trim()) && (
+            <p className={`mt-8 ${TEXT}`}>{[d.price, d.payment].filter((v) => v.trim()).join(" ")}</p>
+          )}
+        </div>
       ),
     },
     {
@@ -260,13 +285,13 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       anchor: "how-it-works",
       label: s.name,
       title: "How It Works",
-      description: effort.length ? `Your part is small. ${effort.join(" ")}` : "Your part is small.",
+      description: effort.length ? `Your part is small. ${effort.join(" ")}` : TRUST_LINE,
       metaLabel: "First Call",
       meta: "With the founder. No sales team.",
       chat: {
-        greeting: `Hi I am ${s.name} mascot. Ask me how it works and what you need to do.`,
+        greeting: `Hi I am ${who} mascot. Ask me how it works and what you need to do.`,
         suggestions: ["How does it work", "What do I need to do", "How long does it take"],
-        thought: "Your part is small",
+        thought: effort.length ? "Your part is small" : "Curious how it works?",
       },
       details: (
         <div>
@@ -310,11 +335,28 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       metaLabel: "Honest Note",
       meta: "This is past website and brand work. Not AI results.",
       chat: {
-        greeting: `Hi I am ${s.name} mascot. Ask me about our past work.`,
+        greeting: `Hi I am ${who} mascot. Ask me about our past work.`,
         suggestions: ["What work have you done", "Do you have AI results", "Where can I read a case study"],
         thought: "Want to see our work?",
       },
-      details: (
+      details:
+        offer.proof === "note" ? (
+          <div>
+            <p data-critter-ledge className={LABEL}>
+              Real Projects
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3 lg:mt-6">
+              <Link href="/case-studies" className="btn-hover inline-flex h-[50px] items-center rounded-[80px] border border-black/80 px-7 text-[16px] font-semibold text-black lg:h-[56px]">
+                All case studies
+              </Link>
+              {voices && (
+                <Link href="/client-voices" className="btn-hover inline-flex h-[50px] items-center rounded-[80px] border border-black/80 px-7 text-[16px] font-semibold text-black lg:h-[56px]">
+                  Client voices
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : (
         <div>
           <p data-critter-ledge className={LABEL}>
             Website and Brand Work
@@ -358,7 +400,7 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       metaLabel: "Next Step",
       meta: PRIMARY_CTA.label,
       chat: {
-        greeting: `Hi I am ${s.name} mascot. Ask me how to start.`,
+        greeting: `Hi I am ${who} mascot. Ask me how to start.`,
         suggestions: ["How much does it cost", "How do I start", "What happens on the first call"],
         thought: "Ready for your free check?",
       },

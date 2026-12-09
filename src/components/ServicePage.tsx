@@ -34,6 +34,7 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       chat: {
         greeting: `Hi I am the ${s.name} mascot. Ask me what you get and who it is for.`,
         suggestions: ["What do I get", "Who is this for", "What problem does it solve"],
+        thought: "Want to see what you get?",
       },
       description: s.getIntro ?? withStop(s.card.subline),
       metaLabel: "Who It Is For",
@@ -75,6 +76,7 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       chat: {
         greeting: `Hi I am the ${s.name} mascot. Ask me how it works and what you need to do.`,
         suggestions: ["How does it work", "What do I need to do", "How long does it take"],
+        thought: "Curious how it works?",
       },
       description: s.steps.length ? s.steps.map((st) => st.title).join(". ") + "." : (s.stepsNote ?? "[TO CONFIRM]"),
       metaLabel: "Your Part",
@@ -129,6 +131,7 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       chat: {
         greeting: `Hi I am the ${s.name} mascot. Ask me about case studies for this service.`,
         suggestions: ["Do you have case studies", "Can I see real results", "How are case studies added"],
+        thought: "Want to see real work?",
       },
       description: "Real clients only. Shared with their permission.",
       metaLabel: "Status",
@@ -169,6 +172,7 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       chat: {
         greeting: `Hi I am the ${s.name} mascot. Ask me about price and how to start.`,
         suggestions: ["How much does it cost", "How do I start", "What happens first"],
+        thought: "Ready to start?",
       },
       description: withStop(s.start.join(". ")),
       metaLabel: "Next Step",
@@ -226,6 +230,7 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       chat: {
         greeting: `Hi I am ${s.name} mascot. Ask me what you get and who it is for.`,
         suggestions: ["What do I get", "Who is this for", "How do the three parts work together"],
+        thought: "Want more booked calls?",
       },
       details: (
         <div>
@@ -261,6 +266,7 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       chat: {
         greeting: `Hi I am ${s.name} mascot. Ask me how it works and what you need to do.`,
         suggestions: ["How does it work", "What do I need to do", "How long does it take"],
+        thought: "Your part is small",
       },
       details: (
         <div>
@@ -306,6 +312,7 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       chat: {
         greeting: `Hi I am ${s.name} mascot. Ask me about our past work.`,
         suggestions: ["What work have you done", "Do you have AI results", "Where can I read a case study"],
+        thought: "Want to see our work?",
       },
       details: (
         <div>
@@ -353,6 +360,7 @@ function offerCards(s: ServicePageData, offer: OfferPage): Omit<Solution, "tint"
       chat: {
         greeting: `Hi I am ${s.name} mascot. Ask me how to start.`,
         suggestions: ["How much does it cost", "How do I start", "What happens on the first call"],
+        thought: "Ready for your free check?",
       },
       details: (
         <div>

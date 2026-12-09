@@ -92,7 +92,7 @@ export default function Footer({
   logo?: "mark" | "full";
 }) {
   return (
-    <footer className="relative w-full overflow-hidden rounded-t-[100px] border border-black bg-black px-6 pb-10 pt-20 text-white lg:h-[690px] lg:p-0">
+    <footer className="relative w-full overflow-hidden rounded-t-[100px] border border-black bg-black px-6 pb-10 pt-20 text-white lg:h-[1040px] lg:p-0">
       {/* Logo: the home page uses the mark only, inner pages use the full wordmark. */}
       {logo === "mark" ? (
         <div className="relative h-[90px] lg:absolute lg:left-[125px] lg:top-[87.4px] lg:h-[87px] lg:w-[60px]">
@@ -165,6 +165,22 @@ export default function Footer({
         </span>
       </div>
 
+      {/* Big wordmark printed in halftone dots: they part around the pointer and glow brand green */}
+      <div data-reveal="fade" className="relative -mx-6 mt-10 h-[26vw] lg:absolute lg:left-0 lg:top-[640px] lg:mx-0 lg:mt-0 lg:h-[360px] lg:w-full">
+        <HalftoneWordmarkFooter
+          as="div"
+          showTop={false}
+          wordmark="WEBIXUS"
+          preset="webixus"
+          fontFamily="var(--font-display)"
+          fontWeight={500}
+          fit={0.92}
+          padBottom={0.1}
+          grain={0.35}
+          height=""
+          className="h-full"
+        />
+      </div>
     </footer>
   );
 }

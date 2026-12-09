@@ -77,7 +77,7 @@ export const SITE_MAP: { path: string; name: string; what: string }[] = [
   { path: "/about", name: "About", what: "The story and vision and mission. How we work in four steps. The team." },
   { path: "/blog", name: "Blog", what: "Practical ideas on AI and content and websites and brand." },
   { path: "/resources", name: "Resources", what: "Case studies and pricing and answers in one place." },
-  { path: "/contact", name: "Contact", what: "The contact form and email and phone. Book a free growth check or a free call here." },
+  { path: "/contact", name: "Contact", what: "The contact form and email. Book a free growth check or a free call here." },
 ];
 
 /** The robot at the top of one of the five service pages (src/data/service-pages.ts) */

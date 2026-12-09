@@ -79,7 +79,7 @@ export const TEAM = [
 /** Extra facts for the About bot only. Taken from the About page and its FAQ. */
 export const BOT_FACTS = [
   "Webixus is an AI company and AI production studio. It builds AI assistants trained on a client's own knowledge and tone, AI driven SaaS products, CRM and lead funnels, video and content, websites and brands. Its four solution areas are AI Solutions, Content Solutions, Web Solutions and Brand & Marketing.",
-  "The studio started in 2024 and has delivered 80+ projects for businesses across 10+ countries including Nigeria and Sweden and Ghana and Cameroon and Denmark and Canada and Kenya and the USA and the UK and Pakistan. Every project was delivered on time.",
+  "The studio started in 2024 and has delivered 80+ projects for businesses across 10+ countries including Nigeria and Sweden and Ghana and Cameroon and Denmark and Canada and Kenya and the USA and the UK. Every project was delivered on time.",
   "Webixus serves coaches, advisors, founders and growing businesses. It does not take on projects it cannot finish and does not promise what it cannot deliver.",
   "The work process has four steps: Discover, Strategize, Design & Develop, and Launch & Scale.",
   "Plans on the Services page start at $3500 (Foundational) and $5500 (Standard). A one to one Founder Consulting Call costs $99. Every quote is based on what the business needs. The easiest first step is a free growth check on the Contact page.",

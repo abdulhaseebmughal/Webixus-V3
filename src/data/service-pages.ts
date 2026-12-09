@@ -120,7 +120,7 @@ export const SERVICE_PAGES: ServicePageData[] = [
     whoFor:
       "Advisors and coaches and consultants and other high ticket businesses who want the full system. Get found. Earn trust. Book calls.",
     problem:
-      "You are good at what you do. But AI tools and Google do not recommend you and visitors leave without booking.",
+      "You are good at what you do. If AI tools and Google do not recommend you yet, visitors never get the chance to book.",
     getIntro: "Three of our services working together as one system.",
     get: [
       { title: "AI Visibility", text: "Get found on ChatGPT Claude Perplexity and Google.", href: "/services/ai-visibility" },
@@ -137,7 +137,7 @@ export const SERVICE_PAGES: ServicePageData[] = [
     offer: {
       heroText: "Found by AI and Google. Trusted by visitors. Calls booked in your voice.",
       problemTitle: "You are good at what you do.",
-      problemText: "But AI tools and Google do not recommend you. And visitors leave without booking.",
+      problemText: "If AI tools and Google do not recommend you yet, visitors never get the chance to book.",
       secondaryCta: { label: "See how it works", href: "#offer-cards" },
       decisions: {
         price: "",

@@ -79,6 +79,7 @@ Headline: ${s.card.headline}
 The outcome: ${offer.heroText}
 Who it is for: ${s.whoFor}
 The problem it solves: ${s.problem}
+The page layout: four cards that open: What You Get and How It Works and Proof and Price and How to Start. The three parts below are listed inside the What You Get card. They are not separate cards.
 What the client gets: ${s.getIntro ?? ""}
 ${parts}
 How it works (confirmed facts only):
@@ -98,6 +99,7 @@ Strict rules for this service
 - Never say where the team is based or name a country or city for the team. If asked say the team works online with clients in different countries and the first call is with the founder.
 - Never say what material the AI is trained on beyond the client's own work and material.
 - If asked whether we do something that is not one of the three parts above say it is not part of ${s.name} and they can ask about it on the first call or email haseeb@webixus.com.
+- When you name the three parts say they are inside the What You Get card. Never call them cards on this page.
 - Never create urgency or say spots are limited.`;
 }
 

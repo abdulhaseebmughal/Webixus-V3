@@ -1025,7 +1025,7 @@ label {
 @media (prefers-reduced-motion: reduce) {
   .crit-bubble, .crit-modal, .crit-backdrop, .crit-msg { animation: none; }
   .crit-slot { animation: none; }
-  .crit-slot:first-child { opacity: 1; }
+  .crit-slot:nth-child(2) { opacity: 1; }
   .crit-dots i { animation: none; opacity: 0.6; }
 }
 

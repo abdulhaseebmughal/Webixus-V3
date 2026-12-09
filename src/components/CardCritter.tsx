@@ -7,8 +7,30 @@ import FuzzyCritter, { type CritterApi, type CritterEyes, type CritterShape } fr
 // The chat (and its code) is only fetched the first time someone opens it.
 const CritterChat = dynamic(() => import("@/components/CritterChat"), { ssr: false });
 
-/** What the mascot seems to be thinking about, by kind of service */
-function thoughtFor(label: string) {
+/** Each card has its own thought, so the mascots on one page do not all think the same line */
+const THOUGHTS: Record<string, string> = {
+  "Train On Your Voice": "Can your site talk like you?",
+  "AI Driven SaaS Product (EMS)": "What would you automate?",
+  "CRM & lead funnels": "Where do your leads go?",
+  "Business Website": "Is your site fast enough?",
+  "Brand Portfolio": "Does your work shine?",
+  "Brand Strategy": "How should your brand feel?",
+  "Logo & Visual Identity": "Is your logo memorable?",
+  "Brand Guidelines": "Is your brand consistent?",
+  "Brand Collateral Design": "What do clients take home?",
+  "Long Form": "Which story is next?",
+  "Reels & Short Videos": "Which reel is next?",
+  "UGC": "Who could tell your story?",
+  "AI powered content": "What could AI make for you?",
+  "Paid Ads Management": "Where is your next client?",
+  "SEO & AI search (AEO)": "Can AI find you?",
+  "Lead Funnels & B2B Outreach": "Who should hear from you?",
+  "Analytics & Reporting": "Which numbers matter?",
+};
+
+/** What the mascot seems to be thinking about: its own card first, then the kind of service */
+function thoughtFor(label: string, title = "") {
+  if (THOUGHTS[title]) return THOUGHTS[title];
   const l = label.toLowerCase();
   if (l.includes("ai")) return "What could AI do for you?";
   if (l.includes("content")) return "Which video is next?";
@@ -60,7 +82,7 @@ export default function CardCritter({
   solution: { id: string; title: string; label: string };
   tint: string;
   /** Optional first line and quick questions for its chat */
-  chatText?: { greeting: string; suggestions: string[] };
+  chatText?: { greeting: string; suggestions: string[]; thought?: string };
 }) {
   const [chat, setChat] = useState(false);
   // Desktop (1280px and up) has a wide empty area to live in; smaller screens get a compact one in the corner.
@@ -279,7 +301,7 @@ export default function CardCritter({
         <div aria-hidden className="pointer-events-none absolute" style={{ left: SIZE * 0.66, top: BOX_H * 0.14 }}>
           <div className="crit-bubble">
             <span className="crit-slot"><span className="crit-dots"><i /><i /><i /></span></span>
-            <span className="crit-slot">{thoughtFor(solution.label)}</span>
+            <span className="crit-slot">{chatText?.thought ?? thoughtFor(solution.label, solution.title)}</span>
             <span className="crit-slot"><span className="crit-dots"><i /><i /><i /></span></span>
             <span className="crit-slot">Tap me and ask</span>
           </div>

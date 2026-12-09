@@ -24,7 +24,7 @@ export type Solution = {
   /** Keeps the small label off the card (the mascot still uses it). */
   hideLabel?: boolean;
   /** The mascot's first line and quick questions in its chat. Without them it greets with the card title. */
-  chat?: { greeting: string; suggestions: string[] };
+  chat?: { greeting: string; suggestions: string[]; thought?: string };
 };
 
 /** cover: the image fills the whole tile (square artwork with its own background). */

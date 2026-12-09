@@ -60,7 +60,7 @@ export default function OfferSolutions({ solutions }: { solutions: Solution[] })
             className={`solution-card relative scroll-mt-[120px] overflow-hidden rounded-[24px] bg-gradient-to-br lg:rounded-[32px] ${s.tint}`}
             data-open={isOpen ? "true" : "false"}
           >
-            <CardCritter open={isOpen} variant={index} seed={index + 1} solution={{ id: s.id, title: s.title, label: s.label }} tint={s.tint} />
+            <CardCritter open={isOpen} variant={index} seed={index + 1} solution={{ id: s.id, title: s.title, label: s.label }} tint={s.tint} chatText={s.chat} />
             {/* Summary: label, title, description and goal. The whole row toggles the details. */}
             <button
               type="button"
@@ -69,10 +69,12 @@ export default function OfferSolutions({ solutions }: { solutions: Solution[] })
               onClick={() => setOpen(isOpen ? null : s.id)}
               className="group relative block w-full p-6 pr-20 text-left md:p-10 md:pr-28 pt-[76px] md:pt-[84px] lg:px-[60px] lg:py-[56px] lg:pr-[160px]"
             >
-              <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]">
-                {s.label}
-              </span>
-              <h3 className="mt-3 font-display text-[32px] leading-[1.1] tracking-[-0.02em] text-black md:text-[40px] lg:mt-4 lg:text-[56px]">
+              {!s.hideLabel && (
+                <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]">
+                  {s.label}
+                </span>
+              )}
+              <h3 className={`${s.hideLabel ? "" : "mt-3 lg:mt-4"} font-display text-[32px] leading-[1.1] tracking-[-0.02em] text-black md:text-[40px] lg:text-[56px]`}>
                 {s.title}
               </h3>
               <p className="mt-3 max-w-[760px] text-[16px] leading-[26px] text-[#4b4f4a] lg:mt-4 lg:text-[20px] lg:leading-[32px]">
@@ -100,7 +102,11 @@ export default function OfferSolutions({ solutions }: { solutions: Solution[] })
               <div className="min-h-0 overflow-hidden">
                 <div className="px-6 pb-8 md:px-10 md:pb-10 lg:px-[60px] lg:pb-[64px]">
                   {/* Projects: each one shows its screenshot, a short note and its live link */}
-                  {s.showcase ? (
+                  {s.details ? (
+                    <div className="solution-rise" style={{ ["--i" as string]: 0 }}>
+                      {s.details}
+                    </div>
+                  ) : s.showcase ? (
                     <div className="solution-rise" style={{ ["--i" as string]: 0 }}>
                       <ShowcaseBlock showcase={s.showcase} active={isOpen} />
                     </div>

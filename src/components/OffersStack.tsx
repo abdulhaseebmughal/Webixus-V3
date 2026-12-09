@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { SERVICES, serviceHref } from "@/data/services";
+import { CARD_PILL, SERVICE_PAGES, servicePageHref } from "@/data/service-pages";
 
 type Offer = {
   id: string;
   title: string;
+  /** Short name for the chip under the stack */
+  label: string;
   tag: string;
   text: string;
   items: string[];
@@ -24,10 +26,9 @@ type Theme = {
     bg?: string; // optional artwork from the existing site assets
 };
 
-/** Card look per service. Titles, copy, items and links come from src/data/services.ts. */
-const LOOK: Record<string, { tag: string; theme: Theme }> = {
-  "ai-solutions": {
-    tag: "Automate & Scale",
+/** Card look per service. Every line of text and the links come from src/data/service-pages.ts. */
+const LOOK: Record<string, { theme: Theme }> = {
+  "chosen-system": {
     theme: {
       card: "bg-black text-white",
       muted: "text-white/70",
@@ -36,8 +37,7 @@ const LOOK: Record<string, { tag: string; theme: Theme }> = {
       bg: "/assets/stories/card1-bg.jpg",
     },
   },
-  "content-solutions": {
-    tag: "Engage & Explain",
+  "ai-visibility": {
     theme: {
       card: "bg-white text-black",
       muted: "text-[#6f7781]",
@@ -45,8 +45,7 @@ const LOOK: Record<string, { tag: string; theme: Theme }> = {
       cta: "bg-lime text-black",
     },
   },
-  "web-solutions": {
-    tag: "Build & Convert",
+  "booked-in-your-voice": {
     theme: {
       card: "bg-lime text-black",
       muted: "text-black/70",
@@ -54,8 +53,7 @@ const LOOK: Record<string, { tag: string; theme: Theme }> = {
       cta: "bg-black text-white",
     },
   },
-  "brand-solutions": {
-    tag: "Stand Out & Grow",
+  "vision-friction-lift": {
     theme: {
       card: "bg-[#f0f1fe] text-[#111616]",
       muted: "text-[#111616]/70",
@@ -63,15 +61,25 @@ const LOOK: Record<string, { tag: string; theme: Theme }> = {
       cta: "bg-black text-white",
     },
   },
+  "guided-walkthrough": {
+    theme: {
+      card: "bg-[#f8eaed] text-[#111616]",
+      muted: "text-[#111616]/70",
+      chip: "bg-white text-[#111616]",
+      cta: "bg-black text-white",
+    },
+  },
 };
 
-const OFFERS: Offer[] = SERVICES.map((s) => ({
+const OFFERS: Offer[] = SERVICE_PAGES.map((s) => ({
   id: s.slug,
-  title: s.title,
-  tag: LOOK[s.slug].tag,
-  text: s.short,
-  items: s.subs.map((sub) => sub.label),
-  page: serviceHref(s),
+  title: s.card.headline,
+  label: s.card.title,
+  tag: s.card.badge,
+  // Subline then the small line, as one short paragraph
+  text: `${s.card.subline.replace(/\.?$/, ".")} ${s.card.smallLine}`,
+  items: s.card.chips,
+  page: servicePageHref(s),
   theme: LOOK[s.slug].theme,
 }));
 
@@ -89,7 +97,7 @@ const SLOTS = [
 ];
 
 /** Extra spin each card has while it drops in from the top of the screen. */
-const DROP_SPIN = [-16, 12, -9, 18];
+const DROP_SPIN = [-16, 12, -9, 18, -12];
 
 export default function OffersStack() {
   // order[0] is the card at the front, order[1] directly behind it, and so on.
@@ -261,13 +269,7 @@ export default function OffersStack() {
                     />
                   )}
                   <div className="relative flex h-full flex-col">
-                    <div className="flex items-center justify-between">
-                      <span className={`ml-auto rounded-[40px] px-4 py-2 text-[13px] font-medium uppercase tracking-[0.08em] lg:text-[14px] ${offer.theme.chip}`}>
-                        {offer.tag}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-6 font-display text-[32px] leading-[1.1] tracking-[-0.02em] md:text-[36px] lg:mt-9 lg:text-[48px]">
+                    <h3 className="font-display text-[32px] leading-[1.1] tracking-[-0.02em] md:text-[36px] lg:mt-9 lg:text-[48px]">
                       {offer.title}
                     </h3>
                     <p className={`mt-3 text-[15px] leading-[23px] md:text-[16px] md:leading-[25px] lg:mt-4 lg:text-[18px] lg:leading-[28px] ${offer.theme.muted}`}>
@@ -288,7 +290,7 @@ export default function OffersStack() {
                         tabIndex={isFront ? 0 : -1}
                         className={`btn-hover flex h-[46px] items-center justify-center rounded-[80px] px-6 text-[15px] font-semibold capitalize tracking-[0.01em] lg:h-[52px] lg:px-8 lg:text-[16px] ${offer.theme.cta}`}
                       >
-                        Discuss This Offer
+                        {CARD_PILL}
                       </Link>
                     </div>
                   </div>
@@ -320,7 +322,7 @@ export default function OffersStack() {
                 front === i ? "border-transparent bg-lime text-black" : "border-black/20 bg-white/60 text-[#222] hover:border-black/60"
               }`}
             >
-              {offer.title}
+              {offer.label}
             </button>
           ))}
           <button

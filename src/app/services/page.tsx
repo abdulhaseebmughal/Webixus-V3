@@ -35,7 +35,7 @@ export default function ServicesPage() {
           </Link>
           <div className="mt-8 lg:mt-[30px] lg:max-w-[780px]">
             <h2 data-reveal data-reveal-delay="100" className="font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:text-[55.68px]">
-              Four Ways We Help Businesses Grow
+              Five Ways We Help Businesses Grow
             </h2>
             <p data-reveal data-reveal-delay="200" className="mt-4 text-[18px] leading-[28px] md:text-[20px] md:leading-[30px] lg:text-[24px] lg:leading-[34px]">
               Every service is shaped around your goals. Pick a card to see what it includes then

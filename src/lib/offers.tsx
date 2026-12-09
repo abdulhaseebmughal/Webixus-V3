@@ -1,4 +1,5 @@
 import { Compass, Layers, Rocket } from "lucide-react";
+import type { ReactNode } from "react";
 import type { PricingPlan } from "@/components/ui/pricing-module";
 
 export type Solution = {
@@ -18,6 +19,12 @@ export type Solution = {
   projects?: Project[];
   /** Brand work shown instead of projects: turnable 3D logos, or a gallery with the 3D guidelines book. */
   showcase?: Showcase;
+  /** Written details shown when the card opens, instead of projects (used by the service pages). */
+  details?: ReactNode;
+  /** Keeps the small label off the card (the mascot still uses it). */
+  hideLabel?: boolean;
+  /** The mascot's first line and quick questions in its chat. Without them it greets with the card title. */
+  chat?: { greeting: string; suggestions: string[] };
 };
 
 /** cover: the image fills the whole tile (square artwork with its own background). */
@@ -66,7 +73,7 @@ const TINTS = {
   rose: "from-[#f6e6e8] to-[#eed5d9]",
   sand: "from-[#f4eedb] to-[#eae0c2]",
 };
-const TINT_ORDER = [TINTS.green, TINTS.blue, TINTS.rose, TINTS.sand];
+export const TINT_ORDER = [TINTS.green, TINTS.blue, TINTS.rose, TINTS.sand];
 
 /** The same three plans are offered on every offer page. */
 const FEATURES = [

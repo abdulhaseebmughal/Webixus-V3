@@ -6,21 +6,40 @@ import OfferSolutions from "@/components/OfferSolutions";
 import Footer from "@/components/Footer";
 import { OFFER_PAGES, getOfferPage } from "@/lib/offers";
 import Link from "next/link";
+import ServicePage from "@/components/ServicePage";
+import { SERVICE_PAGES, getServicePage } from "@/data/service-pages";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return OFFER_PAGES.map((o) => ({ slug: o.slug }));
+  return [...SERVICE_PAGES, ...OFFER_PAGES].map((o) => ({ slug: o.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const offer = getOfferPage((await params).slug);
+  const { slug } = await params;
+  const service = getServicePage(slug);
+  if (service) return { title: `${service.card.title} | Webixus`, description: `${service.card.subline} ${service.card.smallLine}` };
+  const offer = getOfferPage(slug);
   if (!offer) return {};
   return { title: `${offer.name} | Webixus`, description: offer.hero.text };
 }
 
 export default async function OfferDetailPage({ params }: Props) {
-  const offer = getOfferPage((await params).slug);
+  const { slug } = await params;
+
+  // The five services (src/data/service-pages.ts) share one template
+  const service = getServicePage(slug);
+  if (service) {
+    return (
+      <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
+        <Navbar active="Services" />
+        <ServicePage service={service} />
+        <Footer email="haseeb@webixus.com" logo="full" />
+      </main>
+    );
+  }
+
+  const offer = getOfferPage(slug);
   if (!offer) notFound();
 
   return (

@@ -1125,74 +1125,13 @@ label {
   }
 }
 
-/* Soft ink hover for tab names and team names: a band of Webixus green passes over the text and leaves it black.
-   The text is painted by the gradient (clipped to the glyphs); --ink-rest is its colour at rest. A selected tab
-   is painted solid black on top, so a tab that changes on its own never shows the green band */
+/* Tab names and team names: plain text, no hover effect. --ink-rest is the colour at rest; a selected tab is solid black */
 .ink-sweep {
-  /* Four text widths: rest, a soft ramp, a full width of green, a soft ramp, black. The text shows one width at a time */
-  background-image: linear-gradient(
-    90deg,
-    #0a0a0a 0%,
-    #0a0a0a 25%,
-    #8bc43d 39%,
-    #8bc43d 61%,
-    var(--ink-rest, rgba(10, 10, 10, 0.42)) 75%,
-    var(--ink-rest, rgba(10, 10, 10, 0.42)) 100%
-  );
-  background-size: 400% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: rgba(10, 10, 10, 0);
-  transition: background-position 1.1s cubic-bezier(0.45, 0, 0.2, 1), -webkit-text-fill-color 0.45s ease;
-}
-.ink-sweep:hover,
-.ink-sweep:focus-visible,
-.ink-host:hover .ink-sweep,
-.ink-host:focus-within .ink-sweep {
-  background-position: 0 0;
+  color: var(--ink-rest, rgba(10, 10, 10, 0.42));
 }
 .ink-sweep[aria-selected="true"],
 .ink-sweep[aria-current] {
-  -webkit-text-fill-color: #0a0a0a;
-}
-/* Slow green wave that keeps flowing over a slide's heading and lines. The text keeps its own colour
-   (currentColor) and a soft band of Webixus green passes over it every few seconds */
-.ink-flow {
-  background-image: linear-gradient(
-    100deg,
-    currentColor 0%,
-    currentColor 35%,
-    #8bc43d 50%,
-    currentColor 65%,
-    currentColor 100%
-  );
-  background-size: 250% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: ink-flow 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-@keyframes ink-flow {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ink-flow {
-    animation: none;
-  }
-}
-@media (forced-colors: active) {
-  .ink-sweep,
-  .ink-flow {
-    background-image: none;
-    -webkit-text-fill-color: currentColor;
-  }
+  color: #0a0a0a;
 }
 
 /* Team: square photos in a row. On hover a soft arched shade rises behind the person and their LinkedIn shows */

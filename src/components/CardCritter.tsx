@@ -46,7 +46,22 @@ const FURS: [string, string][] = [
  * drops onto the project text when the card opens, rides back up when it closes, and can be grabbed and
  * thrown anywhere inside the card. The card itself must be `position: relative`.
  */
-export default function CardCritter({ open, variant, seed, solution, tint }: { open: boolean; variant: number; seed: number; solution: { id: string; title: string; label: string }; tint: string }) {
+export default function CardCritter({
+  open,
+  variant,
+  seed,
+  solution,
+  tint,
+  chatText,
+}: {
+  open: boolean;
+  variant: number;
+  seed: number;
+  solution: { id: string; title: string; label: string };
+  tint: string;
+  /** Optional first line and quick questions for its chat */
+  chatText?: { greeting: string; suggestions: string[] };
+}) {
   const [chat, setChat] = useState(false);
   // Desktop (1280px and up) has a wide empty area to live in; smaller screens get a compact one in the corner.
   const [size, setSize] = useState<number | null>(null);
@@ -89,7 +104,8 @@ export default function CardCritter({ open, variant, seed, solution, tint }: { o
       const shelf = compact ? parseFloat(getComputedStyle(summary).paddingTop) + 16 : summary.offsetHeight / 2 + SIZE * 0.36;
       const W = card.offsetWidth, Hc = cr.height / k;
       let ledge: { y: number; x0: number; x1: number } | null = null;
-      const led = openRef.current ? card.querySelector("[data-critter-ledge]") : null;
+      // It stays where it rests when the card opens. Only once the visitor has picked it up does the text in the open card become a ledge it can land on.
+      const led = openRef.current && st.userMoved ? card.querySelector("[data-critter-ledge]") : null;
       if (led) {
         const r = led.getBoundingClientRect();
         ledge = { y: (r.top - cr.top) / k, x0: (r.left - cr.left) / k, x1: (r.right - cr.left) / k };
@@ -269,7 +285,16 @@ export default function CardCritter({ open, variant, seed, solution, tint }: { o
           </div>
         </div>
       )}
-      {chat && <CritterChat solution={solution} tint={tint} look={look} onClose={() => setChat(false)} />}
+      {chat && (
+        <CritterChat
+          solution={solution}
+          tint={tint}
+          look={look}
+          greeting={chatText?.greeting}
+          suggestions={chatText?.suggestions}
+          onClose={() => setChat(false)}
+        />
+      )}
     </div>
   );
 }

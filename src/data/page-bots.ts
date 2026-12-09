@@ -27,7 +27,7 @@
  * prompts are not sent to the browser.
  */
 
-export type BotLive = "about" | "services" | "service" | "cases" | "faq";
+export type BotLive = "about" | "services" | "service" | "service-page" | "cases" | "faq";
 
 export type PageBot = {
   id: string;
@@ -41,7 +41,7 @@ export type PageBot = {
   instructions: string;
   knowledge: string[];
   live?: BotLive[];
-  /** For live "service": which service page */
+  /** For live "service" (src/lib/offers.tsx) or "service-page" (src/data/service-pages.ts): which service page */
   service?: string;
 };
 
@@ -61,7 +61,12 @@ export const SITE_FACTS: string[] = [
 /** Every page, so any AI can point people to the right place */
 export const SITE_MAP: { path: string; name: string; what: string }[] = [
   { path: "/", name: "Home", what: "The AI Growth System and how it works. Client stories. Live websites. The FAQ. Three ways to start including the Growth Plan." },
-  { path: "/services", name: "Services", what: "The four service areas and the plans with prices." },
+  { path: "/services", name: "Services", what: "Five services as cards: The Chosen System then AI Visibility then Booked in Your Voice then Vision Friction Lift then The Guided Walkthrough. Each card opens its own page." },
+  { path: "/services/chosen-system", name: "The Chosen System", what: "The full package: AI Visibility and Booked in Your Voice and The Guided Walkthrough as one system. Found. Trusted. Booked." },
+  { path: "/services/ai-visibility", name: "AI Visibility", what: "Get found on ChatGPT and Claude and Perplexity and Google. A visibility check and content AI can read and monthly measurement." },
+  { path: "/services/booked-in-your-voice", name: "Booked in Your Voice", what: "An AI trained on your own work that answers visitors in your voice and leads them to a booked call. You approve every answer." },
+  { path: "/services/vision-friction-lift", name: "Vision Friction Lift", what: "A founder led walkthrough: what you want and what is blocking you and your plan with visual designs before you commit." },
+  { path: "/services/guided-walkthrough", name: "The Guided Walkthrough", what: "A trained AI button on your site that guides each visitor to the pages that fit them." },
   { path: "/services/ai-solutions", name: "AI Solutions", what: "An AI assistant trained on your voice and AI driven SaaS products. The main offer lives here. Plans with prices." },
   { path: "/services/web-solutions", name: "Web Solutions", what: "Business websites and personal brand portfolios with real live examples." },
   { path: "/services/content-solutions", name: "Content Solutions", what: "Long form video edits and reels and UGC ads and AI powered content with samples." },
@@ -74,6 +79,22 @@ export const SITE_MAP: { path: string; name: string; what: string }[] = [
   { path: "/resources", name: "Resources", what: "Case studies and pricing and answers in one place." },
   { path: "/contact", name: "Contact", what: "The contact form and email and phone. Book a free growth check or a free call here." },
 ];
+
+/** The robot at the top of one of the five service pages (src/data/service-pages.ts) */
+const SERVICE_PAGE_BOT = (service: string, name: string, moods: string[], suggestions: string[], focus: string): PageBot => ({
+  id: service,
+  path: `/services/${service}`,
+  service,
+  where: `Top of the ${name} page on the right of the hero. Under it the page has four cards that open: What You Get and How It Works and Case Studies and Price and How to Start.`,
+  name: `${name} Bot`,
+  greeting: `Hi I am the ${name} bot. Ask me what you get and who it is for and how to start.`,
+  placeholder: `Ask about ${name}`,
+  moods,
+  suggestions,
+  instructions: `You are the friendly little robot at the top of the ${name} page of Webixus. You know this service in depth. ${focus}`,
+  knowledge: [],
+  live: ["service-page", "faq"],
+});
 
 const SERVICE_BOT = (service: string, name: string, path: string, moods: string[], suggestions: string[], focus: string): PageBot => ({
   id: service,
@@ -115,7 +136,7 @@ export const PAGE_BOTS: PageBot[] = [
     moods: ["Not sure which service fits", "Ask me about prices and plans", "AI or website or both", "Tap me and I will guide you"],
     suggestions: ["Which service fits me", "What do your plans cost", "What is the AI Growth System", "I do not know where to start"],
     instructions:
-      "You are the friendly little robot at the top of the Services page of Webixus. You help visitors pick the right service area fast. AI Solutions comes first because it holds the main offer. When someone does not know where to start tell them about the Growth Plan and the free growth check.",
+      "You are the friendly little robot at the top of the Services page of Webixus. You help visitors pick the right service fast. The cards on this page show five services. The Chosen System comes first because it is the full package that joins AI Visibility and Booked in Your Voice and The Guided Walkthrough. Each card opens its own page. When someone does not know where to start tell them about Vision Friction Lift and the free growth check.",
     knowledge: [],
     live: ["services", "faq"],
   },
@@ -150,6 +171,41 @@ export const PAGE_BOTS: PageBot[] = [
     ["Want a brand people remember", "Ask me about logos and guidelines", "Curious about paid ads", "Tap me to learn more"],
     ["What is brand strategy", "What do I get with a logo", "What are brand guidelines", "Do you run paid ads"],
     "Explain each brand service in plain words and point to the real work shown on the page.",
+  ),
+  SERVICE_PAGE_BOT(
+    "chosen-system",
+    "The Chosen System",
+    ["Want to be found and trusted and booked", "Ask me what is inside the system", "Curious how the parts fit together", "Tap me to learn more"],
+    ["What is The Chosen System", "What is included", "Who is it for", "How do I start"],
+    "It is the full package. Explain how its three parts work together: AI Visibility gets them found and Booked in Your Voice turns visitors into calls and The Guided Walkthrough guides every visitor. Point to the page of each part when it helps.",
+  ),
+  SERVICE_PAGE_BOT(
+    "ai-visibility",
+    "AI Visibility",
+    ["Does AI recommend you yet", "Ask me about the visibility check", "Curious how it is measured", "Tap me to learn more"],
+    ["What is AI Visibility", "What is the visibility check", "How is it measured", "Who is it for"],
+    "Explain in plain words how being recommended by ChatGPT and Claude and Perplexity and Google works and what the visibility check shows.",
+  ),
+  SERVICE_PAGE_BOT(
+    "booked-in-your-voice",
+    "Booked in Your Voice",
+    ["Visitors leaving without booking", "Ask me how the AI learns your voice", "You approve every answer", "Tap me to learn more"],
+    ["How is the AI trained on my work", "Do I approve the answers", "Who is it for", "How do I start"],
+    "Explain how an AI trained on the client's own work answers visitors and leads them to a booked call and that the client approves the answers before they go live.",
+  ),
+  SERVICE_PAGE_BOT(
+    "vision-friction-lift",
+    "Vision Friction Lift",
+    ["Feeling stuck on what comes next", "Ask me about the three parts", "See your plan before you commit", "Tap me to learn more"],
+    ["What happens in the walkthrough", "Who leads it", "What do I take away", "Who is it for"],
+    "Explain the founder led walkthrough in its three parts: Vision is what they want and Friction is what is blocking them and Lift is their plan with visual designs before they commit.",
+  ),
+  SERVICE_PAGE_BOT(
+    "guided-walkthrough",
+    "The Guided Walkthrough",
+    ["Do visitors get lost on your site", "Ask me how the guide works", "One button and no more wandering", "Tap me to learn more"],
+    ["How does it work", "What are the two paths", "Can I try it here", "Who is it for"],
+    "Explain the two paths: This page gives a guided walkthrough of the page they are on and Whole site asks why they came and what is in the way and then shows the pages that fit them. The button on the page opens the guide this website uses. Whether the product is live on this site is not confirmed yet so do not claim it.",
   ),
   {
     id: "case-studies",

@@ -4,6 +4,8 @@ import { FAQ } from "@/data/faq";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { OFFER_PAGES, PLANS } from "@/lib/offers";
 import { BOT_FACTS, MISSION, TEAM, VISION, WHO } from "@/data/about";
+import { SERVICE_PAGES, getServicePage } from "@/data/service-pages";
+import { serviceFacts } from "@/lib/service-page-facts";
 
 /**
  * A robot at the top of a page (see src/data/page-bots.ts). Its prompt: its own instructions and facts, the page
@@ -25,7 +27,9 @@ export function pagePrompt(bot: PageBot) {
   }
   if (live.includes("services")) {
     parts.push(
-      `The service areas (AI first)\n${OFFER_PAGES.map((p) => `- ${p.name} at /services/${p.slug}: ${p.hero.text} Solutions: ${p.solutions.map((s) => s.title).join(" and ")}.`).join("\n")}`,
+      `The five services shown as cards on this page in this order\n${SERVICE_PAGES.map((p) => `- ${p.name} at /services/${p.slug}: ${p.card.headline} ${p.card.subline} ${p.card.smallLine} Who it is for: ${p.whoFor}`).join("\n")}`,
+      `Prices and timelines for these five are not confirmed yet. Never guess them.`,
+      `The older service area pages that are still on the site (AI first)\n${OFFER_PAGES.map((p) => `- ${p.name} at /services/${p.slug}: ${p.hero.text} Solutions: ${p.solutions.map((s) => s.title).join(" and ")}.`).join("\n")}`,
       `Plans\n${PLANS.map((p) => `- ${p.name}: ${p.description} ${p.price ?? ""} ${p.overview ?? ""}`.trim()).join("\n")}`,
     );
   }
@@ -43,6 +47,10 @@ export function pagePrompt(bot: PageBot) {
       );
       if (page.solutions.some((s) => s.showPricing)) parts.push(`Plans\n${PLANS.map((p) => `- ${p.name}: ${p.description} ${p.price ?? ""} ${p.overview ?? ""}`.trim()).join("\n")}`);
     }
+  }
+  if (live.includes("service-page")) {
+    const page = getServicePage(bot.service ?? "");
+    if (page) parts.push(`This service in full\n${serviceFacts(page)}`);
   }
   if (live.includes("cases")) {
     parts.push(`The stories on this page\n${CASE_STUDIES.map((c) => `- ${c.name} (${c.kind}) at /case-studies/${c.slug}: ${c.hero.text}`).join("\n")}`);

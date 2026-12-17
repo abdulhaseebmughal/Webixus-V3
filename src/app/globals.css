@@ -1155,26 +1155,6 @@ html {
   }
 }
 
-/* About "Your next step": the answer card rises in softly each time a line is picked */
-.about-step-in {
-  animation: about-step-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes about-step-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .about-step-in {
-    animation: none;
-  }
-}
-
 /* Anything that can be clicked shows the hand cursor */
 a[href],
 button:not(:disabled),
@@ -1435,52 +1415,8 @@ label {
   color: #0a0a0a;
 }
 
-/* Team: square photos in a row. On hover a soft arched shade rises behind the person and their LinkedIn shows */
-.team-shade {
-  border-radius: 50% 50% 24px 24px / 64px 64px 24px 24px;
-  background: linear-gradient(180deg, #ffffff 0%, #f2f6e9 100%);
-  box-shadow: 0 26px 50px -32px rgba(23, 56, 44, 0.35);
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 0.7, 0.2, 1);
-  /* Each moving part keeps its own layer, so a hover never makes the browser regroup the cards next to it */
-  will-change: transform, opacity;
-}
-.team-photo {
-  box-shadow: 0 14px 30px -22px rgba(23, 56, 44, 0.4);
-  transition: transform 0.6s cubic-bezier(0.22, 0.7, 0.2, 1), box-shadow 0.6s ease;
-  will-change: transform;
-}
-.team-in {
-  will-change: transform, opacity;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.45s ease 0.05s, transform 0.55s cubic-bezier(0.22, 0.7, 0.2, 1) 0.05s;
-}
-.team-card:hover .team-shade,
-.team-card:focus-within .team-shade,
-.team-card:hover .team-in,
-.team-card:focus-within .team-in {
-  opacity: 1;
-  transform: none;
-}
-.team-card:hover .team-photo,
-.team-card:focus-within .team-photo {
-  transform: translateY(-4px);
-  box-shadow: 0 22px 40px -24px rgba(23, 56, 44, 0.45);
-}
-/* Phones and tablets cannot hover: their LinkedIn link is always there */
-@media (hover: none) {
-  .team-in {
-    opacity: 1;
-    transform: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ink-sweep,
-  .team-shade,
-  .team-photo,
-  .team-in {
+  .ink-sweep {
     transition-duration: 1ms;
   }
 }

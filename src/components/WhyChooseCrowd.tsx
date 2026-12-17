@@ -3,7 +3,6 @@ import ScrollWords from "@/components/ScrollWords";
 import Link from "next/link";
 import CrowdCanvas from "@/components/ui/crowd-canvas";
 import { ShaderMetal } from "@/components/ui/shader-metal";
-import ChapterPill from "@/components/about/ChapterPill";
 
 const CARDS = [
   {
@@ -44,12 +43,10 @@ const CARDS = [
  */
 /**
  * joined: sits right under another dark section (Home), so only its bottom corners are rounded.
- * about: chapter 02 of the About page (Why we exist): its chapter pill and anchor, and the link goes on to chapter 03.
  */
-export default function WhyChooseCrowd({ extra = 0, joined = false, about = false }: { extra?: number; joined?: boolean; about?: boolean }) {
+export default function WhyChooseCrowd({ extra = 0, joined = false }: { extra?: number; joined?: boolean }) {
   return (
     <section data-tour="why"
-      id={about ? "why" : undefined}
       className={`relative w-full scroll-mt-24 overflow-hidden ${joined ? "rounded-b-[50px]" : "rounded-[50px]"} bg-black px-6 py-16 text-white lg:h-[calc(1230px+var(--extra))] lg:p-0`}
       style={{ ["--extra" as string]: `${extra}px` }}
     >
@@ -69,15 +66,9 @@ export default function WhyChooseCrowd({ extra = 0, joined = false, about = fals
       </div>
 
       <div className="relative lg:static">
-        {about ? (
-          <div className="lg:absolute lg:left-[203px] lg:top-[150px]">
-            <ChapterPill id="why" />
-          </div>
-        ) : (
-          <Link href="/about" data-reveal className="flex h-16 w-[247px] items-center justify-center rounded-[40px] bg-lime text-[20px] capitalize leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
+        <Link href="/about" data-reveal className="flex h-16 w-[247px] items-center justify-center rounded-[40px] bg-lime text-[20px] capitalize leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
             Why Choose Webixus
           </Link>
-        )}
 
         <p
           data-reveal
@@ -94,12 +85,12 @@ export default function WhyChooseCrowd({ extra = 0, joined = false, about = fals
         </p>
 
         <a
-          href={about ? "#what" : "/about"}
+          href="/about"
           data-reveal="fade"
           data-reveal-delay="200"
           className="mt-8 block text-right text-[24px] capitalize leading-[12px] text-lime opacity-90 transition-opacity duration-200 hover:opacity-70 lg:absolute lg:right-[200px] lg:top-[598px] lg:mt-0 lg:whitespace-nowrap"
         >
-          {about ? "See what we do" : "Explore how we work"}
+          Explore how we work
         </a>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:mt-0 lg:block">

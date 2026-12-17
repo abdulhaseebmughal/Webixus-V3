@@ -29,7 +29,7 @@ const CARDS = [
   },
   {
     label: "Support",
-    value: "dev@webixus.com",
+    value: "Support@webixus.com",
     note: "Existing customer? Reach the team that ships the fixes.",
     top: 563,
     h: 230,

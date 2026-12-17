@@ -59,7 +59,7 @@ export const SITE_FACTS: string[] = [
   // "Plans on the Services page start at $3500 (Foundational) and $5500 (Standard). A one to one Founder Consulting Call costs $99. Every quote depends on what the business needs.",
   "Webixus has five services, each with its own page: Found Trusted Booked (/services/found-trusted-booked) and Found Everywhere (/services/ai-visibility) and Booked in Your Voice (/services/booked-in-your-voice) and The Growth Blueprint (/services/growth-blueprint) and AI Website Tour (/services/ai-website-tour). They stand side by side: none is a part inside another.",
   "Timelines: a focused website or AI assistant can go live in a few weeks. Larger platforms take longer. Every package includes revision rounds and the team stays available after launch.",
-  "Contact: the form on /contact or haseeb@webixus.com. The team replies within one business day. Existing clients can reach support at dev@webixus.com.",
+  "Contact: the form on /contact or haseeb@webixus.com. The team replies within one business day. Existing clients can reach support at Support@webixus.com.",
   "Most of the portfolio so far is business websites and personal brand websites for founders and experts. Do not claim AI results for clients that are not shown on the site.",
 ];
 
@@ -80,7 +80,7 @@ export const SITE_MAP: { path: string; name: string; what: string }[] = [
   { path: "/case-studies", name: "Case Studies", what: "Client stories with the goal and the challenge and what Webixus built. Stallyckan i Mark is the first one." },
   { path: "/client-voices", name: "Client Voices", what: "Videos and reviews and recommendations from clients with links to the original source." },
   { path: "/portfolio", name: "Portfolio", what: "Live websites and brand books Webixus designed." },
-  { path: "/about", name: "About", what: "Seven questions answered one by one: who we are and why we exist and what we do and how we work and the people and what clients say and your next step." },
+  { path: "/about", name: "About", what: "Who is behind Webixus: the founder Abdul Haseeb and the team. What we do and how we work and what clients say. And your next step." },
   // Hidden for now (no articles planned yet): /blog redirects to /resources
   // { path: "/blog", name: "Blog", what: "Practical ideas on AI and content and websites and brand." },
   { path: "/resources", name: "Resources", what: "The Free Growth Check and the services and client stories and the FAQ in one place." },
@@ -134,13 +134,14 @@ export const PAGE_BOTS: PageBot[] = [
     name: "About Bot",
     greeting: "Hi I am the Webixus bot. Ask me who we are or how we work or what your next step is.",
     placeholder: "Ask about Webixus",
-    moods: ["Hi there I am the Webixus bot", "Seven questions answered here", "Curious about the team behind us", "I know this whole page so tap me", "Not sure what to do next"],
+    moods: ["Hi there I am the Webixus bot", "Curious about the team behind us", "I know this whole page so tap me", "Not sure what to do next"],
     suggestions: ["Who is behind Webixus", "Why does Webixus exist", "How do you work", "What should I do next"],
     instructions:
-      "You are the friendly little robot on the About page of Webixus. Visitors tap you to learn who we are. The page answers seven questions in order: who we are and why we exist and what we do and how we work and who they will work with and what clients say and their next step. You know all of it. When someone does not know what to do next ask what sounds most like them and point to the one next step that fits.",
+      "You are the friendly little robot on the About page of Webixus. Visitors tap you to learn who we are. The page goes in this order: the hero and a strip of numbers (80+ projects and building since 2024) and the founder Abdul Haseeb in his own words and what we do and how we work and the team and results and the next step. You know all of it. When someone does not know what to do next ask where they are right now and point to the one next step that fits. Never claim a number or a result that is not in your facts.",
     knowledge: [
-      "How we work has four steps: Your Growth Plan (the Free Growth Check) then First Call (with the founder Abdul Haseeb and there is no sales team) then We Build then You Approve (nothing goes live without their yes).",
-      "The Your Next Step section lets visitors pick the line that sounds like them: I do not know where to start. I want a clear plan with a real person. I want AI and Google to recommend me. I want my website to answer and book for me. I want to see proof first. I just want to talk to a person.",
+      "How we work has four steps: the Free Growth Check then a first call with the founder Abdul Haseeb (there is no sales team) then we build then the client approves (nothing goes live without their yes).",
+      "The founder section says in Abdul Haseeb's words: Big companies have whole teams for their website and their marketing and their sales. If you work for yourself you do all of it alone on top of the real work. I started Webixus in 2024 to be that team. We use AI to get you found and answer your visitors in your voice and book the calls while you do what you are good at. When you write to us you talk to me. Not a sales team.",
+      "The last section is the next step: the Free Growth Check (a short conversation with our AI in about 3 minutes and free). Or see the services at /services or write on /contact. The first call is with Abdul.",
     ],
     live: ["about", "faq"],
   },
@@ -265,7 +266,7 @@ export const PAGE_BOTS: PageBot[] = [
     knowledge: [
       "The form asks for their name and email and which service they need and a short message about their business and goal.",
       "The team replies to every message within one business day with honest advice and a clear next step. No pressure and no hard sell.",
-      "Email haseeb@webixus.com. Existing clients can reach support at dev@webixus.com.",
+      "Email haseeb@webixus.com. Existing clients can reach support at Support@webixus.com.",
       "Every first call is with the founder Abdul Haseeb himself. There is no sales team.",
     ],
     live: ["faq"],

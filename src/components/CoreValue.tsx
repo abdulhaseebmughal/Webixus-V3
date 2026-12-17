@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { PhotoDeck, type DeckPhoto } from "@/components/ui/photo-deck";
-import ChapterPill from "@/components/about/ChapterPill";
+import SectionPill from "@/components/about/SectionPill";
 
 /**
  * How We Work: the real four steps every client goes through, each said in one clear line, as a deck of photos
@@ -131,7 +131,7 @@ export default function CoreValue() {
     <section data-tour="process" id="how-we-work" className="relative w-full scroll-mt-[100px] px-6 py-16 md:px-10 lg:px-[200px] lg:py-[150px]">
       {/* The chapter pill, the heading under it, then the steps as a photo deck */}
       <div className="flex justify-center">
-        <ChapterPill id="how-we-work" />
+        <SectionPill>How we work</SectionPill>
       </div>
 
       <h2 data-reveal data-reveal-delay="100" className="mx-auto mt-8 max-w-[900px] text-balance text-center font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:mt-[30px]">

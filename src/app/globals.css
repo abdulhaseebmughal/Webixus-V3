@@ -787,6 +787,81 @@ html {
   }
 }
 
+/* About, How we work (AboutSteps.tsx): each step's small picture plays once when it scrolls into view.
+   The end state is the normal style, so without JS or with reduced motion the pictures simply show it. */
+.step-pick {
+  transition: background-color 0.4s ease 0.9s, border-color 0.4s ease 0.9s;
+}
+.step-fill {
+  transform-origin: left;
+  transition: transform 0.8s var(--ease-out) 1.2s;
+}
+.step-tick {
+  transition: scale 0.35s var(--ease-out);
+}
+.step-switch {
+  transition: background-color 0.35s ease 1.4s;
+}
+.step-knob {
+  transition: translate 0.35s var(--ease-out) 1.4s;
+}
+.step-off {
+  opacity: 0;
+  transition: opacity 0.3s ease 1.5s;
+}
+.step-on {
+  transition: opacity 0.3s ease 1.6s;
+}
+.js [data-reveal]:not(.is-visible) .step-pick {
+  background-color: transparent;
+  border-color: rgb(0 0 0 / 0.15);
+}
+.js [data-reveal]:not(.is-visible) .step-fill {
+  transform: scaleX(0);
+}
+.js [data-reveal]:not(.is-visible) .step-tick {
+  scale: 0;
+}
+.js [data-reveal]:not(.is-visible) .step-switch {
+  background-color: rgb(0 0 0 / 0.15);
+}
+.js [data-reveal]:not(.is-visible) .step-knob {
+  translate: -20px 0;
+}
+.js [data-reveal]:not(.is-visible) .step-off {
+  opacity: 1;
+}
+.js [data-reveal]:not(.is-visible) .step-on {
+  opacity: 0;
+}
+/* The first call: a small sound wave while the step is in view */
+.js [data-reveal].is-visible .step-wave i {
+  animation: step-wave 1.1s ease-in-out infinite;
+}
+@keyframes step-wave {
+  0%,
+  100% {
+    scale: 1 0.35;
+  }
+  50% {
+    scale: 1 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-pick,
+  .step-fill,
+  .step-tick,
+  .step-switch,
+  .step-knob,
+  .step-off,
+  .step-on {
+    transition: none !important;
+  }
+  .js [data-reveal].is-visible .step-wave i {
+    animation: none;
+  }
+}
+
 /* System demo on the home page (SystemDemo.tsx): a step's cards fade in, the month bars rise, the live dot breathes */
 .demo-in {
   animation: demo-in 0.6s ease both;

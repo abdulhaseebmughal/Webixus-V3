@@ -25,13 +25,18 @@ export default function AboutServices() {
   const small = SMALL.map((slug) => SERVICE_PAGES.find((s) => s.slug === slug)).filter((s) => s !== undefined);
   return (
     <section data-tour="what" id="what" className="w-full scroll-mt-24 bg-cream px-6 py-16 lg:px-[200px] lg:py-[120px]">
-      <Eyebrow>What we do</Eyebrow>
-      <h2 data-reveal data-reveal-delay="100" className={`mt-5 ${H2}`}>
-        Five Services. One Clear Job Each.
-      </h2>
-      <p data-reveal data-reveal-delay="200" className="mt-5 max-w-[65ch] text-[18px] leading-[30px] text-black/70">
-        Not sure which one fits? Start with the plan.
-      </p>
+      {/* Heading on the left, the one helping line on the right (stacked on phones) */}
+      <div className="lg:flex lg:items-end lg:justify-between lg:gap-16">
+        <div>
+          <Eyebrow>What we do</Eyebrow>
+          <h2 data-reveal data-reveal-delay="100" className={`mt-5 ${H2}`}>
+            Five Services. One Clear Job Each.
+          </h2>
+        </div>
+        <p data-reveal data-reveal-delay="200" className="mt-5 max-w-[65ch] text-[18px] leading-[30px] text-black/70 lg:mt-0 lg:max-w-[320px] lg:pb-1.5">
+          Not sure which one fits? Start with the plan.
+        </p>
+      </div>
 
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-5">
         {big && (

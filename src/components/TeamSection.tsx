@@ -9,13 +9,18 @@ import Eyebrow, { H2 } from "@/components/about/Eyebrow";
 export default function TeamSection() {
   return (
     <section data-tour="team" id="team" className="w-full scroll-mt-24 bg-cream px-6 py-16 lg:px-[200px] lg:py-[120px]">
-      <Eyebrow>The people</Eyebrow>
-      <h2 data-reveal data-reveal-delay="100" className={`mt-5 ${H2}`}>
-        The People Behind Webixus
-      </h2>
-      <p data-reveal data-reveal-delay="200" className="mt-5 max-w-[65ch] text-[18px] leading-[30px] text-black/70">
-        A small crew that designs and builds and ships.
-      </p>
+      {/* Heading on the left, the one line about the crew on the right (stacked on phones) */}
+      <div className="lg:flex lg:items-end lg:justify-between lg:gap-16">
+        <div>
+          <Eyebrow>The people</Eyebrow>
+          <h2 data-reveal data-reveal-delay="100" className={`mt-5 ${H2}`}>
+            The People Behind Webixus
+          </h2>
+        </div>
+        <p data-reveal data-reveal-delay="200" className="mt-5 max-w-[65ch] text-[18px] leading-[30px] text-black/70 lg:mt-0 lg:max-w-[320px] lg:pb-1.5">
+          A small crew that designs and builds and ships.
+        </p>
+      </div>
 
       <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:mt-14 lg:grid-cols-4 lg:gap-x-10">
         {TEAM.map((m, i) => (

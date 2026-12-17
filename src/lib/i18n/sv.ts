@@ -1689,6 +1689,13 @@ export const SV: Record<string, string> = {
   "Ask our AI anything": "Fråga vår AI vad som helst",
   "Get your free personal growth plan in about 3 minutes. Or ask our AI anything about this service right now.": "Få din gratis personliga tillväxtplan på ungefär 3 minuter. Eller fråga vår AI vad som helst om tjänsten just nu.",
   /* About page */
+  "Gets you found": "Gör att du hittas",
+  "Answers in your voice": "Svarar med din röst",
+  "Books the right clients": "Bokar rätt kunder",
+  "Go live": "Gå live",
+  "Waiting for your yes": "Väntar på ditt ja",
+  "Previous quote": "Föregående citat",
+  "Next quote": "Nästa citat",
   "The Team You Never Had.": "Teamet du aldrig haft.",
   "See Our Results": "Se våra resultat",
   "You Never Had": "du aldrig haft",

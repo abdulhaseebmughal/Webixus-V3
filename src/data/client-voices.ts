@@ -279,6 +279,7 @@ export const VOICES: VoiceUpdate[] = [
     id: "artem-recommendation",
     clientName: "Artem Solomakin",
     clientRole: "Operational Controller",
+    profileImage: "/clinet%20voice/artem.jpg",
     businessName: "SWAGG Consulting LLC",
     serviceCategories: ["web-solutions"],
     contentType: "recommendation",

@@ -6,7 +6,7 @@ import { BOOKING_URL } from "@/data/booking";
 import Eyebrow, { H2 } from "@/components/about/Eyebrow";
 
 /**
- * About: who is behind this. Photo on the left (on phones a smaller photo above the words so the button stays close),
+ * About: who is behind this. His standing portrait on the left (on phones a wide head and shoulders crop above the words),
  * his own words on the right. The story sentence and the proof lines show only once Abdul confirms them.
  * The button books a call when a booking link is set (src/data/booking.ts) and opens the contact page until then.
  */
@@ -16,11 +16,12 @@ export default function AboutFounder() {
   return (
     <section data-tour="story" id="founder" className="w-full scroll-mt-24 bg-white px-6 py-16 lg:px-[200px] lg:py-[120px]">
       <div className="grid gap-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-[100px]">
-        <div data-reveal className="flex items-center gap-5 lg:block">
-          <div className="relative size-[112px] shrink-0 overflow-hidden rounded-[20px] lg:size-[400px] lg:rounded-[28px]">
-            <Image src={FOUNDER.photo} alt={FOUNDER.name} fill sizes="(min-width: 1024px) 400px, 112px" className="object-cover object-[50%_20%]" priority />
+        <div data-reveal>
+          {/* The standing portrait: head and shoulders in a wide crop on phones, the full 4:5 picture on desktop */}
+          <div className="relative aspect-[4/3] w-full max-w-[460px] overflow-hidden rounded-[24px] bg-cream lg:aspect-[4/5] lg:max-w-none lg:rounded-[28px]">
+            <Image src={FOUNDER.portrait} alt={FOUNDER.name} fill sizes="(min-width: 1024px) 400px, 92vw" className="origin-[50%_15%] scale-[1.12] object-cover object-[50%_12%] lg:scale-[1.3] lg:object-[50%_20%]" />
           </div>
-          <div className="lg:mt-6">
+          <div className="mt-5 lg:mt-6">
             <p className="text-[18px] font-semibold leading-6 lg:text-[20px]">{FOUNDER.name}</p>
             <p className="mt-1 text-[15px] text-black/55 lg:text-[16px]">{FOUNDER.role}</p>
             <a

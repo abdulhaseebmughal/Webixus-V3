@@ -4,7 +4,8 @@ import Eyebrow, { H2 } from "@/components/about/Eyebrow";
 import QuoteSlider, { type Slide } from "@/components/about/QuoteSlider";
 
 /**
- * About: has it worked for someone like me. A dark band with one client quote at a time, large (QuoteSlider).
+ * About: has it worked for someone like me. One client quote at a time, large, with the client photo beside it
+ * (QuoteSlider). A plain white section, so it never looks like the lime band that follows.
  *
  * Every quote is taken word for word from its approved entry in src/data/client-voices.ts: whole sentences, in their
  * order, never edited. The large part is the first sentence(s) and the small part the sentences right after them.
@@ -35,6 +36,7 @@ const QUOTES = [
     rest: [3, 3],
     name: "Artem Solomakin",
     role: "Operational Controller of SWAGG Consulting",
+    photo: "/clinet%20voice/artem.jpg",
     initials: "AS",
   },
   {
@@ -70,9 +72,9 @@ export default function AboutResults() {
   })).filter((s) => s.big);
 
   return (
-    <section data-tour="proof" id="results" className="w-full scroll-mt-24 rounded-[50px] bg-black px-6 py-16 lg:px-[200px] lg:py-[120px]">
-      <Eyebrow tone="dark">Results</Eyebrow>
-      <h2 data-reveal data-reveal-delay="100" className={`mt-5 text-white ${H2}`}>
+    <section data-tour="proof" id="results" className="w-full scroll-mt-24 bg-white px-6 py-16 lg:px-[200px] lg:py-[120px]">
+      <Eyebrow>Results</Eyebrow>
+      <h2 data-reveal data-reveal-delay="100" className={`mt-5 ${H2}`}>
         Results and What Clients Say
       </h2>
       <div data-reveal data-reveal-delay="200" className="mt-12 lg:mt-16">

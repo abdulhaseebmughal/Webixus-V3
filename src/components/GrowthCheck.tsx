@@ -13,6 +13,7 @@ import { OPEN_EVENT, ROLES, type GrowthReport, type GrowthTurn, type Role } from
  * written from the visitor's own answers. Only then are email and phone asked for, so the team can walk them through it.
  *
  * Mounted once in the root layout. It opens on the OPEN_EVENT or on a click on anything with data-growth-check.
+ * If that element also has data-growth-role set to one of the ROLES, the intro is skipped and the chat starts with it.
  */
 
 type Msg = { role: "user" | "assistant"; content: string; choices?: string[] };
@@ -29,9 +30,13 @@ const GETS = [
 
 export default function GrowthCheck() {
   const [open, setOpen] = useState(false);
+  const [preRole, setPreRole] = useState<Role | null>(null);
 
   useEffect(() => {
-    const show = () => setOpen(true);
+    const show = () => {
+      setPreRole(null);
+      setOpen(true);
+    };
     // Captured on window, before React and next/link see the click: preventing the default here also stops
     // next/link from navigating to /contact. Other click handlers (like closing the mobile menu) still run.
     const onClick = (e: MouseEvent) => {
@@ -39,7 +44,9 @@ export default function GrowthCheck() {
       const el = (e.target as Element | null)?.closest?.("[data-growth-check]");
       if (!el) return;
       e.preventDefault();
-      show();
+      const r = el.getAttribute("data-growth-role");
+      setPreRole(ROLES.includes(r as Role) ? (r as Role) : null);
+      setOpen(true);
     };
     window.addEventListener(OPEN_EVENT, show);
     window.addEventListener("click", onClick, true);
@@ -50,13 +57,13 @@ export default function GrowthCheck() {
   }, []);
 
   if (!open) return null;
-  return createPortal(<Dialog onClose={() => setOpen(false)} />, document.body);
+  return createPortal(<Dialog onClose={() => setOpen(false)} initialRole={preRole} />, document.body);
 }
 
-function Dialog({ onClose }: { onClose: () => void }) {
+function Dialog({ onClose, initialRole = null }: { onClose: () => void; initialRole?: Role | null }) {
   const { lang } = useLang();
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [role, setRole] = useState<Role | null>(null);
+  const [phase, setPhase] = useState<Phase>(initialRole ? "chat" : "intro");
+  const [role, setRole] = useState<Role | null>(initialRole);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
@@ -118,11 +125,24 @@ function Dialog({ onClose }: { onClose: () => void }) {
         if ((e as Error).name === "AbortError") return;
         setError((e as Error).message === "busy" ? "Many people are checking right now. Please try again in a minute." : "Something went wrong. Please try again.");
       } finally {
-        setBusy(false);
+        // Only the latest request may end the busy state (an older one can still settle after being aborted)
+        if (abortRef.current === ctl) setBusy(false);
       }
     },
     [lang],
   );
+
+  // Opened with a role already chosen (data-growth-role): start the chat with it right away. Only the role is a
+  // dependency, so switching language during the chat never restarts it.
+  const turnRef = useRef(turn);
+  useEffect(() => {
+    turnRef.current = turn;
+  });
+  useEffect(() => {
+    if (!initialRole) return;
+    void turnRef.current([], initialRole);
+    return () => abortRef.current?.abort();
+  }, [initialRole]);
 
   const start = (r: Role) => {
     setRole(r);

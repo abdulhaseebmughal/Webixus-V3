@@ -38,7 +38,10 @@ export const FOUNDER = {
   proofs: [null, null, null] as (string | null)[],
   name: "Abdul Haseeb Mughal",
   role: "Founder and CEO",
+  /** Square headshot for the small round pictures (the steps, the last section, the team) */
   photo: "/our%20team/haseeb.jpg",
+  /** The large standing portrait in the founder section (3:4) */
+  portrait: "/our%20team/haseeb-portrait.webp",
   linkedin: "https://www.linkedin.com/in/abdul-haseeb-webixus/",
 };
 

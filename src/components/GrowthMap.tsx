@@ -202,16 +202,16 @@ export default function GrowthMap() {
         key={p.id}
         ref={ref(p.id)}
         {...hover(p.id)}
-        className="gs-pill flex min-h-14 w-full items-center gap-2 rounded-full border border-black/[0.06] bg-[#fbfaf6] px-4 py-2 text-[14px] leading-[18px] text-[#0a0a0a] sm:gap-3 sm:px-5 shadow-[0_12px_30px_-14px_rgba(30,30,20,0.28)] sm:text-[18px] lg:h-[76px] lg:gap-4 lg:px-8 lg:py-0 lg:text-[30px] lg:leading-none"
+        className="gs-pill flex min-h-14 w-full items-center gap-2 rounded-full border border-black/[0.06] bg-[#fbfaf6] px-4 py-2 text-[14px] leading-[18px] text-[#0a0a0a] shadow-[0_10px_26px_-14px_rgba(30,30,20,0.28)] sm:gap-3 sm:px-5 sm:text-[17px] lg:h-[64px] lg:min-h-0 lg:w-[330px] lg:gap-3.5 lg:px-7 lg:py-0 lg:text-[21px] lg:leading-none"
       >
-        <Icon className="size-4 shrink-0 sm:size-5 lg:size-8" strokeWidth={1.5} aria-hidden />
+        <Icon className="size-4 shrink-0 sm:size-5 lg:size-[22px]" strokeWidth={1.5} aria-hidden />
         <span>{p.label}</span>
       </div>
     );
   };
 
   return (
-    <div data-reveal className="mt-12 lg:mt-[72px]">
+    <div data-reveal="fade" className="mt-12 lg:mt-[64px]">
       <div ref={wrap} className="relative">
         {lines.length > 0 && (
           <svg
@@ -241,15 +241,16 @@ export default function GrowthMap() {
 
         {/* Top row: sources, the system, what it does */}
         <div className="relative grid gap-3 lg:grid-cols-[minmax(0,1fr)_150px_auto_150px_minmax(0,1fr)] lg:items-center lg:gap-0">
-          <div className="order-2 grid grid-cols-2 gap-3 lg:order-none lg:col-start-1 lg:flex lg:flex-col lg:gap-[26px]">
+          {/* The pills keep their outer edges on the outer edges of the cards below */}
+          <div className="order-2 grid grid-cols-2 gap-3 lg:order-none lg:col-start-1 lg:flex lg:flex-col lg:items-start lg:gap-4">
             {LEFT.map(pill)}
           </div>
           <div className="order-1 mb-3 flex justify-center lg:order-none lg:col-start-3 lg:mb-0">
             <div
               ref={node}
-              className="gs-node flex h-[68px] items-center gap-4 rounded-full bg-[#1c1c1a] px-8 text-white lg:h-[100px] lg:gap-5 lg:px-12"
+              className="gs-node flex h-[64px] items-center gap-3.5 rounded-full bg-[#1c1c1a] px-7 text-white lg:h-[80px] lg:gap-4 lg:px-10"
             >
-              <span aria-hidden className="relative block shrink-0 lg:[zoom:1.35]" style={{ width: 29 * MARK_SCALE, height: 30 }}>
+              <span aria-hidden className="relative block shrink-0 lg:[zoom:1.1]" style={{ width: 29 * MARK_SCALE, height: 30 }}>
                 {MARK.map((m) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -266,18 +267,18 @@ export default function GrowthMap() {
                   />
                 ))}
               </span>
-              <span className="whitespace-nowrap font-display text-[24px] leading-none tracking-[-0.01em] lg:text-[38px]">
+              <span className="whitespace-nowrap font-display text-[22px] leading-none tracking-[-0.01em] lg:text-[30px]">
                 The AI Growth System
               </span>
             </div>
           </div>
-          <div className="order-3 grid grid-cols-2 gap-3 lg:order-none lg:col-start-5 lg:flex lg:flex-col lg:gap-[26px]">
+          <div className="order-3 grid grid-cols-2 gap-3 lg:order-none lg:col-start-5 lg:flex lg:flex-col lg:items-end lg:gap-4">
             {RIGHT.map(pill)}
           </div>
         </div>
 
         {/* The three parts of the offer */}
-        <ul className="relative mt-6 grid gap-5 lg:mt-[110px] lg:grid-cols-3 lg:gap-[30px]">
+        <ul className="relative mt-6 grid gap-4 lg:mt-[84px] lg:grid-cols-3 lg:gap-6">
           {CARDS.map((c) => {
             const Icon = c.icon;
             return (
@@ -286,20 +287,20 @@ export default function GrowthMap() {
                 ref={ref(c.id)}
                 {...hover(c.id)}
                 style={{ ["--card" as string]: c.color, ["--tint" as string]: c.hover }}
-                className="tint-card group relative flex min-h-[210px] overflow-hidden rounded-[20px] border border-[#fbfef3] bg-[var(--card)] lg:min-h-[260px] lg:rounded-[24px]"
+                className="tint-card group relative flex min-h-[200px] overflow-hidden rounded-[20px] border border-[#fbfef3] bg-[var(--card)] lg:min-h-[230px] lg:rounded-[24px]"
               >
-                <div className="relative z-10 flex w-[60%] flex-col px-6 pb-7 pt-7 lg:w-[68%] lg:px-[30px] lg:pb-9 lg:pt-9">
-                  <Icon className="size-[30px] text-[#0a0a0a] lg:size-[40px]" strokeWidth={1.25} aria-hidden />
-                  <h3 className="mt-6 font-serif text-[30px] font-medium leading-[1.1] tracking-[-0.012em] lg:mt-8 lg:whitespace-nowrap lg:text-[38px]">
+                <div className="relative z-10 flex w-[60%] flex-col px-6 py-7 lg:w-[66%] lg:px-8 lg:py-8">
+                  <Icon className="size-[28px] text-[#0a0a0a] lg:size-[32px]" strokeWidth={1.3} aria-hidden />
+                  <h3 className="mt-5 font-serif text-[26px] font-medium leading-[1.1] tracking-[-0.012em] lg:mt-6 lg:whitespace-nowrap lg:text-[30px]">
                     {c.title}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-[22px] lg:mt-4 lg:max-w-[280px] lg:text-[20px] lg:leading-[29px]">{c.text}</p>
+                  <p className="mt-2.5 text-[15px] leading-[22px] text-black/75 lg:mt-3 lg:max-w-[270px] lg:text-[17px] lg:leading-[26px]">{c.text}</p>
                 </div>
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute bottom-0 right-0 top-[36px] w-[38%] max-w-[260px] overflow-hidden rounded-tl-[10px] border-l border-t border-black/[0.06] bg-white shadow-[0_12px_30px_-12px_rgba(30,30,20,0.25)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 lg:top-[50px] lg:w-[31%] lg:max-w-none lg:rounded-tl-[14px]"
+                  className="pointer-events-none absolute bottom-0 right-0 top-[34px] w-[38%] max-w-[240px] overflow-hidden rounded-tl-[10px] border-l border-t border-black/[0.06] bg-white shadow-[0_12px_30px_-12px_rgba(30,30,20,0.25)] lg:top-[40px] lg:w-[30%] lg:max-w-none lg:rounded-tl-[14px]"
                 >
-                  <div className="h-full lg:[zoom:1.25]">
+                  <div className="h-full lg:[zoom:1.1]">
                     {c.mock === "search" ? <SearchMock /> : c.mock === "calendar" ? <CalendarMock /> : <AnalyticsMock />}
                   </div>
                 </div>

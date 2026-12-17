@@ -77,7 +77,11 @@ export default function StallyckanCase() {
 
       {/* 8. CTA and navigation */}
       <CaseStudyCTA headline="Your work deserves to be found." text="Let us build a digital presence that reflects what your business stands for." />
-      <CaseNav slug="stallyckan" related={[{ label: "Web Solutions", href: "/services/web-solutions" }, { label: "Client Voices", href: "/client-voices" }]} />
+      <CaseNav
+        slug="stallyckan"
+        service={{ label: "Found Everywhere", href: "/services/ai-visibility", note: "Stallyckan i Mark comes up first on ChatGPT and Google AI." }}
+        related={[{ label: "Our Services", href: "/services" }, { label: "Client Voices", href: "/client-voices" }]}
+      />
     </>
   );
 }

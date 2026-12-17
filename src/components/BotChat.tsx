@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SendHorizontal, X } from "lucide-react";
 import { useLang } from "@/components/i18n/LangProvider";
@@ -8,20 +8,88 @@ import { plain } from "@/lib/plain";
 import type { BotLook } from "@/data/page-bots";
 
 const LEAVE_MS = 220;
+const MORPH_IN = "transform 600ms cubic-bezier(0.16,1,0.3,1)";
+const MORPH_OUT_MS = 380;
+
+/** Where the big chat grows from: the box the question was typed in (viewport pixels) */
+export type ChatOrigin = { left: number; top: number; width: number; height: number };
 
 type Msg = { role: "user" | "assistant"; content: string };
 
 const FAIL = "Oops I lost my thread for a second. Please try again or reach the team on the Contact page.";
 
 /** Chat popup for a page robot (see src/data/page-bots.ts). Answers come from /api/critter with the scope page:<id>. */
-export default function BotChat({ bot, onClose: done }: { bot: BotLook; onClose: () => void }) {
+/**
+ * first: a question the visitor already typed somewhere else (the ask box in a page hero). It is sent as soon as the chat opens.
+ * from: the box it was typed in. The chat then opens large: the box grows into the panel, the words fade in, and on
+ * close it shrinks back into the box. Without from it is the small popup of the robots.
+ * avatar: the picture in the header (a service toy). Default: the little robot.
+ * After each answer it offers up to three more questions the visitor may want next (bot.more), never one already asked.
+ */
+export default function BotChat({ bot, onClose: done, first, from, avatar }: { bot: BotLook; onClose: () => void; first?: string; from?: ChatOrigin; avatar?: ReactNode }) {
+  const big = !!from;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLDivElement>(null);
+  const fromT = useRef<string | null>(null);
   // Closing plays a short exit before the popup unmounts
   const [leaving, setLeaving] = useState(false);
   const { lang } = useLang();
+  // The latest close handler in a ref, so onClose never changes. A changing onClose re-ran the effect below,
+  // whose cleanup aborts the answer that is streaming (the page behind re-renders often)
+  const doneRef = useRef(done);
+  useEffect(() => {
+    doneRef.current = done;
+  }, [done]);
   const onClose = useCallback(() => {
     setLeaving(true);
-    setTimeout(done, LEAVE_MS);
-  }, [done]);
+    const el = panelRef.current;
+    if (el && fromT.current) {
+      // The big chat shrinks back into the box it came from
+      el.style.transition = `transform ${MORPH_OUT_MS}ms cubic-bezier(0.55,0,1,0.45)`;
+      el.style.transform = fromT.current;
+      if (innerRef.current) {
+        innerRef.current.style.transition = "opacity 160ms ease";
+        innerRef.current.style.opacity = "0";
+      }
+      if (backRef.current) backRef.current.style.opacity = "0";
+      setTimeout(() => doneRef.current(), MORPH_OUT_MS);
+      return;
+    }
+    if (backRef.current) backRef.current.style.opacity = "0";
+    setTimeout(() => doneRef.current(), LEAVE_MS);
+  }, []);
+
+  // The big chat grows out of the ask box: start at the box's place and size, then settle in the centre
+  useLayoutEffect(() => {
+    const el = panelRef.current;
+    const back = backRef.current;
+    if (!big || !el || !back || !from) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      back.style.opacity = "1";
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    const t = `translate(${from.left - r.left}px, ${from.top - r.top}px) scale(${from.width / r.width}, ${from.height / r.height})`;
+    fromT.current = t;
+    el.style.transformOrigin = "top left";
+    el.style.transition = "none";
+    el.style.transform = t;
+    const inner = innerRef.current;
+    if (inner) inner.style.opacity = "0";
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => {
+        el.style.transition = MORPH_IN;
+        el.style.transform = "none";
+        back.style.opacity = "1";
+        if (inner) {
+          inner.style.transition = "opacity 360ms ease 240ms";
+          inner.style.opacity = "1";
+        }
+      });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [big, from]);
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: bot.greeting }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -91,25 +159,77 @@ export default function BotChat({ bot, onClose: done }: { bot: BotLook; onClose:
     [busy, msgs, lang, bot.id],
   );
 
+  // Send the question typed before the chat opened, once. A timer so a quick remount (React dev mode) does not abort it
+  const sentFirst = useRef(false);
+  useEffect(() => {
+    if (!first?.trim() || sentFirst.current) return;
+    const t = setTimeout(() => {
+      sentFirst.current = true;
+      ask(first);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [first, ask]);
+
   const last = msgs[msgs.length - 1];
   const waiting = busy && last.role === "assistant" && !last.content;
+  // The next questions after an answer: the ones offered at the start and the bot's own list, not yet asked
+  const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.content.trim().toLowerCase()));
+  const next =
+    bot.more?.length && msgs.length > 1 && !busy && last.role === "assistant" && last.content
+      ? [...bot.suggestions, ...bot.more].filter((q, i, all) => all.indexOf(q) === i && !asked.has(q.toLowerCase())).slice(0, 3)
+      : [];
+
+  // Sizes: the small robot popup, or the big chat that grew out of the ask box
+  const S = big
+    ? {
+        panel: "relative flex h-[min(780px,90dvh)] w-full max-w-[900px] flex-col overflow-hidden rounded-[28px] bg-white text-[#0a0a0a] shadow-[0_2px_4px_rgba(20,25,20,0.06),0_40px_120px_-40px_rgba(20,25,20,0.55)]",
+        header: "flex items-center gap-4 border-b border-black/[0.06] px-6 pb-5 pt-6 sm:px-8",
+        avatar: "flex size-14 items-center justify-center rounded-full bg-[#eef6df]",
+        title: "truncate font-display text-[26px] leading-[1.1] sm:text-[32px]",
+        list: "flex-1 space-y-4 overflow-y-auto px-6 py-6 sm:px-8",
+        bubble: "max-w-[86%] whitespace-pre-wrap rounded-[22px] px-5 py-3.5 text-[17px] leading-[27px] sm:max-w-[78%] sm:text-[18px] sm:leading-[29px]",
+        bot: "bg-[#f3f1ed] text-[#0a0a0a]",
+        chip: "rounded-full bg-[#f3f1ed] px-5 py-2.5 text-[15px] text-[#0a0a0a] transition-colors hover:bg-[#e6efd6] sm:text-[16px]",
+        form: "flex items-center gap-3 border-t border-black/[0.06] px-5 pb-5 pt-4 sm:px-8 sm:pb-6",
+        input: "h-[58px] min-w-0 flex-1 rounded-[18px] bg-[#f3f1ed] px-5 text-[17px] text-[#0a0a0a] outline-none placeholder:text-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime",
+        send: "flex size-[58px] shrink-0 items-center justify-center rounded-[18px] bg-lime text-black transition-opacity disabled:opacity-40",
+      }
+    : {
+        panel: "bot-panel flex max-h-[min(640px,86dvh)] w-full max-w-[460px] flex-col overflow-hidden rounded-[28px] bg-[#eef6df] text-[#0a0a0a]",
+        header: "flex items-center gap-3 px-5 pb-3 pt-5",
+        avatar: "flex size-11 items-center justify-center rounded-full bg-white",
+        title: "truncate font-display text-[24px] leading-[1.1]",
+        list: "flex-1 space-y-3 overflow-y-auto px-5 py-3",
+        bubble: "max-w-[85%] whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[15px] leading-[22px]",
+        bot: "bg-white text-[#0a0a0a]",
+        chip: "rounded-full bg-white px-4 py-2 text-[14px] text-[#0a0a0a] transition-colors hover:bg-[#dcebc4]",
+        form: "flex items-center gap-2 px-4 pb-4 pt-2",
+        input: "h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[15px] text-[#0a0a0a] outline-none placeholder:text-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25",
+        send: "flex size-12 shrink-0 items-center justify-center rounded-full bg-[#8bc43d] text-black transition-opacity disabled:opacity-40",
+      };
 
   return createPortal(
     <div
       data-leaving={leaving}
-      className="bot-overlay fixed inset-0 z-[100] flex items-center justify-center bg-[#0b140f]/45 p-4"
+      className={`fixed inset-0 z-[100] flex items-center justify-center ${big ? "p-3 sm:p-6" : "bot-overlay bg-[#0b140f]/45 p-4"}`}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Chat with the ${bot.name}`}
-        className="bot-panel flex max-h-[min(640px,86dvh)] w-full max-w-[460px] flex-col overflow-hidden rounded-[28px] bg-[#eef6df] text-[#0a0a0a]"
-      >
-        <header className="flex items-center gap-3 px-5 pb-3 pt-5">
-          <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-white">
+      {/* The big chat has its own backdrop, so the panel stays sharp while it grows and shrinks */}
+      {big && (
+        <div
+          ref={backRef}
+          aria-hidden
+          onMouseDown={onClose}
+          className="absolute inset-0 bg-[#0b140f]/50 backdrop-blur-[3px]"
+          style={{ opacity: 0, transition: "opacity 420ms ease" }}
+        />
+      )}
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Chat with ${bot.name.startsWith("The ") ? "" : "the "}${bot.name}`} className={S.panel}>
+        <div ref={innerRef} className="flex min-h-0 flex-1 flex-col">
+        <header className={S.header}>
+          <span aria-hidden className={S.avatar}>
             {/* A tiny drawing of the robot from the hero: screen face with two eyes, antennae, ear pods and a round body */}
-            <svg viewBox="0 0 48 48" className="size-10">
+            {avatar ?? <svg viewBox="0 0 48 48" className={big ? "size-12" : "size-10"}>
               <path d="M17.5 9 15.5 4M30.5 9l2-5" stroke="#9a9a9a" strokeWidth="1.2" strokeLinecap="round" />
               <circle cx="15.3" cy="3.6" r="1.4" fill="#bcea3e" />
               <circle cx="32.7" cy="3.6" r="1.4" fill="#bcea3e" />
@@ -120,43 +240,34 @@ export default function BotChat({ bot, onClose: done }: { bot: BotLook; onClose:
               <circle cx="24" cy="18" r="11" fill="#0a0a0a" stroke="#8bc43d" strokeWidth="1.6" />
               <rect x="18.6" y="14.6" width="3.6" height="6" rx="1.8" fill="none" stroke="#e8ffd0" strokeWidth="1.3" />
               <rect x="25.8" y="14.6" width="3.6" height="6" rx="1.8" fill="none" stroke="#e8ffd0" strokeWidth="1.3" />
-            </svg>
+            </svg>}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4d7a1f]">Webixus</p>
-            <h2 className="truncate font-display text-[24px] leading-[1.1]">{bot.name}</h2>
+            <p className={`font-semibold uppercase tracking-[0.14em] text-[#4d7a1f] ${big ? "text-[12px]" : "text-[11px]"}`}>Webixus</p>
+            <h2 className={S.title}>{bot.name}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close chat"
-            className="flex size-10 items-center justify-center rounded-full bg-white transition-colors hover:bg-[#dcebc4]"
+            className={`flex items-center justify-center rounded-full transition-colors ${big ? "size-12 bg-[#f3f1ed] hover:bg-[#e6efd6]" : "size-10 bg-white hover:bg-[#dcebc4]"}`}
           >
             <X className="size-5" />
           </button>
         </header>
 
-        <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-5 py-3" aria-live="polite">
+        <div ref={listRef} className={S.list} aria-live="polite">
           {msgs.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-              <p
-                className={`max-w-[85%] whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[15px] leading-[22px] ${
-                  m.role === "user" ? "bg-[#bcea3e] text-black" : "bg-white text-[#0a0a0a]"
-                }`}
-              >
+              <p className={`${S.bubble} ${m.role === "user" ? "bg-[#bcea3e] text-black" : S.bot}`}>
                 {(m.role === "assistant" ? plain(m.content) : m.content) || (waiting && i === msgs.length - 1 ? "Thinking" : "")}
               </p>
             </div>
           ))}
-          {msgs.length === 1 && (
+          {(msgs.length === 1 || next.length > 0) && (
             <div className="flex flex-wrap gap-2 pt-1">
-              {bot.suggestions.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => ask(s)}
-                  className="rounded-full bg-white px-4 py-2 text-[14px] text-[#0a0a0a] transition-colors hover:bg-[#dcebc4]"
-                >
+              {(msgs.length === 1 ? bot.suggestions : next).map((s) => (
+                <button key={s} type="button" onClick={() => ask(s)} className={S.chip}>
                   {s}
                 </button>
               ))}
@@ -165,7 +276,7 @@ export default function BotChat({ bot, onClose: done }: { bot: BotLook; onClose:
         </div>
 
         <form
-          className="flex items-center gap-2 px-4 pb-4 pt-2"
+          className={S.form}
           onSubmit={(e) => {
             e.preventDefault();
             ask(input);
@@ -177,17 +288,13 @@ export default function BotChat({ bot, onClose: done }: { bot: BotLook; onClose:
             onChange={(e) => setInput(e.target.value.slice(0, 300))}
             placeholder={bot.placeholder}
             aria-label="Your question"
-            className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[15px] text-[#0a0a0a] outline-none placeholder:text-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
+            className={S.input}
           />
-          <button
-            type="submit"
-            disabled={busy || !input.trim()}
-            aria-label="Send"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#8bc43d] text-black transition-opacity disabled:opacity-40"
-          >
-            <SendHorizontal className="size-5" />
+          <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className={S.send}>
+            <SendHorizontal className={big ? "size-[22px]" : "size-5"} />
           </button>
         </form>
+        </div>
       </div>
     </div>,
     document.body,

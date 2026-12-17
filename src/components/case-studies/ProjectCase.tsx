@@ -54,7 +54,7 @@ export default function ProjectCase({ data }: { data: ProjectCaseData }) {
         />
       )}
       <CaseStudyCTA headline="Want a website like this?" text="Let us build a digital presence that reflects what your business stands for." />
-      <CaseNav slug={data.slug} related={[data.service ?? { label: "Web Solutions", href: "/services/web-solutions" }, ...(data.video?.src ? [{ label: "Client Voices", href: "/client-voices" }] : [])]} />
+      <CaseNav slug={data.slug} related={[data.service ?? { label: "Our Services", href: "/services" }, ...(data.video?.src ? [{ label: "Client Voices", href: "/client-voices" }] : [])]} />
     </>
   );
 }

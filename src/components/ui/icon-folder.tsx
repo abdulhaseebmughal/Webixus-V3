@@ -323,7 +323,7 @@ export function IconFolder(props: IconFolderProps) {
 
         <h3 className="m-0 px-[18px] pt-[34px] text-xl font-medium leading-[26px]">
           {props.href ? (
-            <Link href={props.href} onClick={(e) => e.stopPropagation()} className="hover:underline hover:underline-offset-4">
+            <Link href={props.href} onClick={(e) => e.stopPropagation()} className="transition-opacity duration-200 hover:opacity-70">
               {title}
             </Link>
           ) : (

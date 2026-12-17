@@ -249,14 +249,42 @@ export function CaseCta({
   );
 }
 
-/** Previous / next case study, plus a way back to the offer page. */
-export function CaseNav({ slug, related = [] }: { slug: string; related?: { label: string; href: string }[] }) {
+/**
+ * Previous / next case study, plus where to go next. With service, the service this story proves comes first as its
+ * own card, so the case study and the service page point at each other.
+ */
+export function CaseNav({
+  slug,
+  related = [],
+  service,
+}: {
+  slug: string;
+  related?: { label: string; href: string }[];
+  service?: { label: string; href: string; note: string };
+}) {
   const i = CASE_STUDIES.findIndex((c) => c.slug === slug);
   const prev = CASE_STUDIES[(i - 1 + CASE_STUDIES.length) % CASE_STUDIES.length];
   const next = CASE_STUDIES[(i + 1) % CASE_STUDIES.length];
   const card = `${REVEAL_ITEM} flex flex-col gap-2 rounded-[24px] border border-border bg-white/70 p-6 hover:bg-white lg:p-8`;
   return (
     <section className={`py-16 lg:py-[120px] ${PAD}`}>
+      {service && (
+        <Link
+          href={service.href}
+          className="group mb-4 flex flex-col gap-4 rounded-[24px] bg-[#e7f4c8] p-6 transition-colors duration-300 hover:bg-[#dcefb5] lg:mb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-10"
+        >
+          <span className="flex flex-col gap-2">
+            <span className="font-display text-[30px] leading-tight text-black lg:text-[44px]">{service.label}</span>
+            <span className="text-[16px] leading-[26px] text-black/70 lg:text-[18px] lg:leading-[29px]">{service.note}</span>
+          </span>
+          <span className="flex w-fit shrink-0 items-center gap-3 rounded-[80px] bg-black py-2 pl-6 pr-2 text-[15px] font-semibold text-white lg:text-[16px]">
+            See the service
+            <span className="flex size-[38px] items-center justify-center rounded-full bg-lime text-black">
+              <ArrowUpRight className="size-4" aria-hidden />
+            </span>
+          </span>
+        </Link>
+      )}
       <div className={`${REVEAL_GROUP} grid gap-4 md:grid-cols-2 lg:gap-6`}>
         <Link href={`/case-studies/${prev.slug}`} className={card}>
           <span className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#5f645e]">
@@ -272,12 +300,13 @@ export function CaseNav({ slug, related = [] }: { slug: string; related?: { labe
         </Link>
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[15px] font-semibold lg:text-[17px]">
-        <Link href="/case-studies" className="text-black underline underline-offset-4">
+        <Link href="/case-studies" className="inline-flex items-center gap-2 text-black transition-opacity duration-200 hover:opacity-60">
           Back to all case studies
         </Link>
         {related.map((r) => (
-          <Link key={r.href} href={r.href} className="text-black underline decoration-black/30 underline-offset-4 transition-colors hover:decoration-black">
+          <Link key={r.href} href={r.href} className="inline-flex items-center gap-2 text-black/70 transition-opacity duration-200 hover:opacity-60">
             {r.label}
+            <ArrowRight className="size-4" aria-hidden />
           </Link>
         ))}
       </div>

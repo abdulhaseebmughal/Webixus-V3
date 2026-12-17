@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { SERVICES as SERVICE_DATA, serviceHref } from "@/data/services";
+// Secondary for now: the older service areas (src/data/services.ts)
+// import { SERVICES as SERVICE_DATA, serviceHref } from "@/data/services";
+import { SERVICE_PAGES as SERVICE_DATA, servicePageHref } from "@/data/service-pages";
 import NewsletterForm from "@/components/NewsletterForm";
 import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 
@@ -12,8 +14,9 @@ const COMPANY: [string, number][] = [
   ["Privacy Policy", 419],
   ["Terms of Service", 446.2],
 ];
-const SERVICE_Y = [309.7, 336.9, 364.1, 391.3];
-const SERVICES: [string, number][] = SERVICE_DATA.map((s, i) => [s.title, SERVICE_Y[i]]);
+// One line per service, the same 27.2px apart as the other columns
+const SERVICE_Y = [309.7, 336.9, 364.1, 391.3, 418.5];
+const SERVICES: [string, number][] = SERVICE_DATA.map((s, i) => [s.name, SERVICE_Y[i]]);
 const SOCIAL: [string, number][] = [
   ["LinkedIn", 310.2],
   ["Twitter", 337.4],
@@ -42,8 +45,10 @@ const HREFS: Record<string, string> = {
   "Case Studies": "/portfolio",
   Services: "/services",
   FAQ: "#faq",
+  "Privacy Policy": "/privacy-policy",
+  "Terms of Service": "/terms-of-service",
   LinkedIn: "https://www.linkedin.com/company/webixus",
-  ...Object.fromEntries(SERVICE_DATA.map((s) => [s.title, serviceHref(s)])),
+  ...Object.fromEntries(SERVICE_DATA.map((s) => [s.name, servicePageHref(s)])),
 };
 
 // External links open in a new tab.

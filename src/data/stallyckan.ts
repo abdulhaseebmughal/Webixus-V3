@@ -58,4 +58,5 @@ export const JEANETTE_FACTS = [
   "The partnership agreement was signed and publicly announced on 14 July 2025. Webixus became the Official Digital Partner of Stallyckan i Mark: a long term technical partnership and not a one time project.",
   "Jeanette connected Webixus with Lisa Sjöström and the OHI network for horse assisted interventions.",
   "Jeanette shared her own video about working with Webixus. It is on this page and on the Client Voices page.",
+  "Stallyckan i Mark comes up first on ChatGPT and Google AI. That is the Found Everywhere service of Webixus at /services/ai-visibility. The card near the end of this page links to it.",
 ];

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import Image from "next/image";
 import { TEAM } from "@/data/about";
+import ChapterPill from "@/components/about/ChapterPill";
 
 /** The LinkedIn mark (the icon set in use has no brand icons) */
 function LinkedInIcon({ className = "" }: { className?: string }) {
@@ -17,16 +17,14 @@ function LinkedInIcon({ className = "" }: { className?: string }) {
  */
 export default function TeamSection() {
   return (
-    <section data-tour="team" className="relative w-full px-6 pb-20 pt-10 lg:px-[100px] lg:pb-[130px] lg:pt-[60px]">
+    <section data-tour="team" id="team" className="relative w-full scroll-mt-24 px-6 pb-20 pt-10 lg:px-[100px] lg:pb-[130px] lg:pt-[60px]">
       <div className="mx-auto max-w-[900px] text-center">
-        <Link href="/contact" data-reveal className="mx-auto inline-flex h-12 items-center rounded-[40px] bg-lime px-7 text-[18px] text-[#0a0a0a] btn-hover">
-          Our Team
-        </Link>
+        <ChapterPill id="team" />
         <h2 data-reveal data-reveal-delay="100" className="mt-6 font-display text-[clamp(36px,3.3vw,64px)] leading-[1.1] tracking-[-0.03em]">
           The People Behind WEBIXUS
         </h2>
         <p data-reveal data-reveal-delay="200" className="mx-auto mt-5 max-w-[640px] text-[18px] leading-[28px] text-black/70">
-          A small and focused crew that designs and builds and ships.
+          A small and focused crew that designs and builds and ships. Your first call is with our founder.
         </p>
       </div>
 

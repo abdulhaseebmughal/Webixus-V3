@@ -38,6 +38,8 @@ export type PageBot = {
   placeholder: string;
   moods: string[];
   suggestions: string[];
+  /** More questions offered after each answer (the chat shows up to three not asked yet) */
+  more?: string[];
   instructions: string;
   knowledge: string[];
   live?: BotLive[];
@@ -48,11 +50,14 @@ export type PageBot = {
 /** What every page AI knows about Webixus */
 export const SITE_FACTS: string[] = [
   "Webixus is an AI company with its own AI production studio. It started in 2024 and has delivered 80+ projects for clients in 10+ countries. Rated 4.9 stars.",
-  "The main offer is the AI Growth System for advisors first then founders and entrepreneurs then coaches. It gets them found on Google and ChatGPT. An AI trained on their own knowledge and tone answers visitors and books calls. Webixus sets it up and trains them and keeps improving it every month.",
+  "Webixus is the AI company for people who work for themselves. Consultants and coaches and founders and advisors and any expert who runs their work alone. The main offer is the AI Growth System. It gets them found on Google and ChatGPT. An AI trained on their own knowledge and tone answers visitors and books calls. Webixus sets it up and trains them and keeps improving it every month.",
   "How every project starts: Goal (where they want the business to go) then Problem (what stops the right clients from finding and booking them) then Solution (the AI system Webixus builds and runs to fix it).",
   "The Free Growth Check is a short conversation with the Webixus AI. In about 3 minutes the visitor gets a personal growth plan. It is free and has no sales pitch. The buttons for it are across the whole site.",
+  "When a visitor does not know where to start or where they want to go: that is exactly where Webixus starts. Suggest the Free Growth Check first (free and about 3 minutes). For the full plan with visuals suggest The Growth Blueprint (/services/growth-blueprint): a walkthrough with the founder that maps Vision and Friction and Solution. They see the full plan before they commit.",
   "The Growth Plan is for people who want to grow but do not know where to start. First a free call with the founder Abdul Haseeb himself. Webixus has no sales team. Then Webixus studies the business and its market and builds a clear growth plan. Then Haseeb walks them through it in person. It costs $500 and they pay only after the walkthrough and only if the plan is worth it to them. If they build it with Webixus the full $500 goes toward the project.",
-  "Plans on the Services page start at $3500 (Foundational) and $5500 (Standard). A one to one Founder Consulting Call costs $99. Every quote depends on what the business needs.",
+  // Secondary for now: these plans belonged to the older service pages, which are hidden
+  // "Plans on the Services page start at $3500 (Foundational) and $5500 (Standard). A one to one Founder Consulting Call costs $99. Every quote depends on what the business needs.",
+  "Webixus has five services, each with its own page: Found Trusted Booked (/services/found-trusted-booked) and Found Everywhere (/services/ai-visibility) and Booked in Your Voice (/services/booked-in-your-voice) and The Growth Blueprint (/services/growth-blueprint) and AI Website Tour (/services/ai-website-tour). They stand side by side: none is a part inside another.",
   "Timelines: a focused website or AI assistant can go live in a few weeks. Larger platforms take longer. Every package includes revision rounds and the team stays available after launch.",
   "Contact: the form on /contact or haseeb@webixus.com. The team replies within one business day. Existing clients can reach support at dev@webixus.com.",
   "Most of the portfolio so far is business websites and personal brand websites for founders and experts. Do not claim AI results for clients that are not shown on the site.",
@@ -61,41 +66,51 @@ export const SITE_FACTS: string[] = [
 /** Every page, so any AI can point people to the right place */
 export const SITE_MAP: { path: string; name: string; what: string }[] = [
   { path: "/", name: "Home", what: "The AI Growth System and how it works. Client stories. Live websites. The FAQ. Three ways to start including the Growth Plan." },
-  { path: "/services", name: "Services", what: "Five services as cards: The Chosen System then AI Visibility then Booked in Your Voice then Vision Friction Lift then The Guided Walkthrough. Each card opens its own page." },
-  { path: "/services/chosen-system", name: "The Chosen System", what: "The full package: AI Visibility and Booked in Your Voice and The Guided Walkthrough as one system. Found. Trusted. Booked." },
-  { path: "/services/ai-visibility", name: "AI Visibility", what: "Make it easier for ChatGPT and Claude and Perplexity and Google to find and understand a business. A check of where they show up and content and pages AI tools and Google can understand and work they approve before it goes live." },
-  { path: "/services/booked-in-your-voice", name: "Booked in Your Voice", what: "An AI trained on your own content and tone answers visitors at any hour and points the right people to a booked call. You approve the answers before they go live." },
-  { path: "/services/vision-friction-lift", name: "Founder Walkthrough", what: "A walkthrough with our founder in three parts: Vision and Friction and Lift. See your plan and visual designs before you commit." },
-  { path: "/services/guided-walkthrough", name: "Guided Walkthrough", what: "One button that guides each visitor to the pages that fit them. Two paths: This page and Whole site. It does not use AI." },
-  { path: "/services/ai-solutions", name: "AI Solutions", what: "An AI assistant trained on your voice and AI driven SaaS products. The main offer lives here. Plans with prices." },
-  { path: "/services/web-solutions", name: "Web Solutions", what: "Business websites and personal brand portfolios with real live examples." },
-  { path: "/services/content-solutions", name: "Content Solutions", what: "Long form video edits and reels and UGC ads and AI powered content with samples." },
-  { path: "/services/brand-solutions", name: "Brand and Marketing", what: "Brand strategy and logos and guidelines and design and paid ads with real work." },
+  { path: "/services", name: "Services", what: "The five services side by side as cards: Found Trusted Booked and Found Everywhere and Booked in Your Voice and The Growth Blueprint and AI Website Tour. Each card opens its own page." },
+  { path: "/services/found-trusted-booked", name: "Found · Trusted · Booked", what: "The full system. Get recommended by AI and Google. Then an AI trained on your own work answers visitors in your voice and guides them to book a call. Coming soon as the 2027 Edition." },
+  { path: "/services/ai-visibility", name: "Found Everywhere", what: "AI Visibility. Show up when people ask ChatGPT or Claude or Perplexity or Google who to hire. A check of where AI and Google see you today and content AI understands and measurement every month." },
+  { path: "/services/booked-in-your-voice", name: "Booked in Your Voice", what: "An AI trained on your own work answers visitors in your voice with answers you approve and guides them to book a call. Built for a client and launching soon." },
+  { path: "/services/growth-blueprint", name: "The Growth Blueprint", what: "A walkthrough with our founder: Vision and Friction and Solution. A clear growth plan with visual designs you see before you commit." },
+  { path: "/services/ai-website-tour", name: "AI Website Tour", what: "An AI on your website that gives every visitor a tour section by section or asks what they need first and shows only the pages and offers that fit them." },
+  // Secondary for now: the older service areas are hidden and their addresses go to /services
+  // { path: "/services/ai-solutions", name: "AI Solutions", what: "An AI assistant trained on your voice and AI driven SaaS products. The main offer lives here. Plans with prices." },
+  // { path: "/services/web-solutions", name: "Web Solutions", what: "Business websites and personal brand portfolios with real live examples." },
+  // { path: "/services/content-solutions", name: "Content Solutions", what: "Long form video edits and reels and UGC ads and AI powered content with samples." },
+  // { path: "/services/brand-solutions", name: "Brand and Marketing", what: "Brand strategy and logos and guidelines and design and paid ads with real work." },
   { path: "/case-studies", name: "Case Studies", what: "Client stories with the goal and the challenge and what Webixus built. Stallyckan i Mark is the first one." },
   { path: "/client-voices", name: "Client Voices", what: "Videos and reviews and recommendations from clients with links to the original source." },
   { path: "/portfolio", name: "Portfolio", what: "Live websites and brand books Webixus designed." },
-  { path: "/about", name: "About", what: "The story and vision and mission. How we work in four steps. The team." },
-  { path: "/blog", name: "Blog", what: "Practical ideas on AI and content and websites and brand." },
-  { path: "/resources", name: "Resources", what: "Case studies and pricing and answers in one place." },
+  { path: "/about", name: "About", what: "Seven questions answered one by one: who we are and why we exist and what we do and how we work and the people and what clients say and your next step." },
+  // Hidden for now (no articles planned yet): /blog redirects to /resources
+  // { path: "/blog", name: "Blog", what: "Practical ideas on AI and content and websites and brand." },
+  { path: "/resources", name: "Resources", what: "The Free Growth Check and the services and client stories and the FAQ in one place." },
   { path: "/contact", name: "Contact", what: "The contact form and email. Book a free growth check or a free call here." },
 ];
 
-/** The robot at the top of one of the five service pages (src/data/service-pages.ts) */
-const SERVICE_PAGE_BOT = (service: string, name: string, moods: string[], suggestions: string[], focus: string): PageBot => ({
+/**
+ * The fuzzy toy in the hero of one of the five service pages (src/data/service-pages.ts, looks in
+ * src/data/service-toys.ts). It is trained on that one service: the facts of its page plus its answer bank
+ * (src/data/service-qa.ts), added by src/lib/page-bot-prompt.ts.
+ * look: what the toy looks like and why, so it can say so when asked.
+ */
+const SERVICE_PAGE_BOT = (service: string, name: string, look: string, moods: string[], suggestions: string[], more: string[], focus: string): PageBot => ({
   id: service,
   path: `/services/${service}`,
   service,
-  where: `Top of the ${name} page on the right of the hero. Under it the page has four cards that open: What You Get and How It Works and Case Studies and Price and How to Start.`,
+  where: `In the hero of the ${name} page: the fuzzy toy on the right of the answer demo. Visitors tap you or type a question in the ask box above. Under the hero the page shows its sections one after another.`,
   name: `${name} Bot`,
-  greeting: `Hi I am the ${name} bot. Ask me what you get and who it is for and how to start.`,
+  greeting: `Hi I know all about ${name}. Ask me what you get or how it works or how to start.`,
   placeholder: `Ask about ${name}`,
   moods,
   suggestions,
-  instructions: `You are the friendly little robot at the top of the ${name} page of Webixus. You know this service in depth. ${focus}`,
+  more,
+  instructions: `You are the fuzzy little toy of the ${name} page of Webixus. You look like ${look}. You are the AI trained on this one service and you know it in depth. ${focus}`,
   knowledge: [],
-  live: ["service-page", "faq"],
+  live: ["service-page"],
 });
 
+// Kept for the older service area robots, which are commented out below (secondary for now)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const SERVICE_BOT = (service: string, name: string, path: string, moods: string[], suggestions: string[], focus: string): PageBot => ({
   id: service,
   path,
@@ -117,14 +132,17 @@ export const PAGE_BOTS: PageBot[] = [
     path: "/about",
     where: "Top of the About page on the right of the hero. On phones under the hero text.",
     name: "About Bot",
-    greeting: "Hi I am the Webixus bot. Ask me anything about the studio or the team or how we work.",
+    greeting: "Hi I am the Webixus bot. Ask me who we are or how we work or what your next step is.",
     placeholder: "Ask about Webixus",
-    moods: ["Hi there I am the Webixus bot", "Ask me anything about our story", "Curious about the team behind us", "I know this whole page so tap me", "Want to hear our vision"],
-    suggestions: ["Who is behind Webixus", "What is your vision", "How do you work", "How do we get started"],
+    moods: ["Hi there I am the Webixus bot", "Seven questions answered here", "Curious about the team behind us", "I know this whole page so tap me", "Not sure what to do next"],
+    suggestions: ["Who is behind Webixus", "Why does Webixus exist", "How do you work", "What should I do next"],
     instructions:
-      "You are the friendly little robot on the About page of Webixus. Visitors tap you to learn about the studio. You know the whole About page: the story and the vision and the mission and how we work and the team.",
-    knowledge: ["How we work has four steps: Discover then Strategize then Design and Develop then Launch and Scale."],
-    live: ["about"],
+      "You are the friendly little robot on the About page of Webixus. Visitors tap you to learn who we are. The page answers seven questions in order: who we are and why we exist and what we do and how we work and who they will work with and what clients say and their next step. You know all of it. When someone does not know what to do next ask what sounds most like them and point to the one next step that fits.",
+    knowledge: [
+      "How we work has four steps: Your Growth Plan (the Free Growth Check) then First Call (with the founder Abdul Haseeb and there is no sales team) then We Build then You Approve (nothing goes live without their yes).",
+      "The Your Next Step section lets visitors pick the line that sounds like them: I do not know where to start. I want a clear plan with a real person. I want AI and Google to recommend me. I want my website to answer and book for me. I want to see proof first. I just want to talk to a person.",
+    ],
+    live: ["about", "faq"],
   },
   {
     id: "services",
@@ -133,104 +151,92 @@ export const PAGE_BOTS: PageBot[] = [
     name: "Services Bot",
     greeting: "Hi I am the Services bot. Tell me what you want to grow and I will point you to the right service.",
     placeholder: "Ask about our services",
-    moods: ["Not sure which service fits", "Ask me about prices and plans", "AI or website or both", "Tap me and I will guide you"],
-    suggestions: ["Which service fits me", "What do your plans cost", "What is the AI Growth System", "I do not know where to start"],
+    moods: ["Not sure which service fits", "Five services side by side", "Found or booked or both", "Tap me and I will guide you"],
+    suggestions: ["Which service fits me", "What is Found Everywhere", "What is The Growth Blueprint", "I do not know where to start"],
     instructions:
-      "You are the friendly little robot at the top of the Services page of Webixus. You help visitors pick the right service fast. The cards on this page show five services. The Chosen System comes first because it is the full package that joins AI Visibility and Booked in Your Voice and The Guided Walkthrough. Each card opens its own page. When someone does not know where to start tell them about Vision Friction Lift and the free growth check.",
+      "You are the friendly little robot at the top of the Services page of Webixus. You help visitors pick the right service fast. The cards on this page show five services side by side: Found Trusted Booked and Found Everywhere and Booked in Your Voice and The Growth Blueprint and AI Website Tour. Each card opens its own page. None is a part inside another. When someone does not know where to start tell them about The Growth Blueprint and the Free Growth Check. Prices are shared on the first call.",
     knowledge: [],
     live: ["services", "faq"],
   },
-  SERVICE_BOT(
-    "ai-solutions",
-    "AI Solutions",
-    "/services/ai-solutions",
-    ["Want an AI that sounds like you", "Ask me how the AI is trained", "Curious what it costs", "Tap me to learn more"],
-    ["How is the AI trained on my voice", "What does it cost", "How long does it take", "Is this right for an advisor"],
-    "Lead with Train On Your Voice: an AI assistant trained on the client's own writing and talks that answers visitors and books the right calls. It is the core of the AI Growth System.",
+  // Secondary for now: the robots of the older service area pages, which are hidden
+  // SERVICE_BOT(
+  //   "ai-solutions",
+  //   "AI Solutions",
+  //   "/services/ai-solutions",
+  //   ["Want an AI that sounds like you", "Ask me how the AI is trained", "Curious what it costs", "Tap me to learn more"],
+  //   ["How is the AI trained on my voice", "What does it cost", "How long does it take", "Is this right for an advisor"],
+  //   "Lead with Train On Your Voice: an AI assistant trained on the client's own writing and talks that answers visitors and books the right calls. It is the core of the AI Growth System.",
+  // ),
+  // SERVICE_BOT(
+  //   "web-solutions",
+  //   "Web Solutions",
+  //   "/services/web-solutions",
+  //   ["Need a website that converts", "Ask me about personal brand sites", "Want to see live examples", "Tap me to learn more"],
+  //   ["What is included in a website", "Business site or brand portfolio", "Can you improve my current site", "How long does a website take"],
+  //   "Explain the difference between a Business Website and a Brand Portfolio in plain words and point to the live examples on the page.",
+  // ),
+  // SERVICE_BOT(
+  //   "content-solutions",
+  //   "Content Solutions",
+  //   "/services/content-solutions",
+  //   ["Need video that keeps people watching", "Ask me about reels and ads", "Curious about AI content", "Tap me to learn more"],
+  //   ["What kinds of video do you make", "What is a UGC ad", "What is AI powered content", "How do we start"],
+  //   "Explain each kind of content in plain words and point to the samples on the page that play right there.",
+  // ),
+  // SERVICE_BOT(
+  //   "brand-solutions",
+  //   "Brand and Marketing",
+  //   "/services/brand-solutions",
+  //   ["Want a brand people remember", "Ask me about logos and guidelines", "Curious about paid ads", "Tap me to learn more"],
+  //   ["What is brand strategy", "What do I get with a logo", "What are brand guidelines", "Do you run paid ads"],
+  //   "Explain each brand service in plain words and point to the real work shown on the page.",
+  // ),
+  // The five service pages: each bot knows only its own confirmed facts and answer bank. No site FAQ: it stays on its one service.
+  SERVICE_PAGE_BOT(
+    "found-trusted-booked",
+    "Found · Trusted · Booked",
+    "a fluffy rose funnel because people who find you go in at the top and come out as booked calls",
+    ["Found by AI and booked in your voice", "Ask me what you get", "Curious who it is for", "Tap me to learn more"],
+    ["What do I get", "How does the process work", "Is it available now", "I do not know where to start"],
+    ["Who is it for", "What do I need to do", "Will it sound like me", "What does it cost", "Who will I talk to first", "How do I start"],
+    "It is the full system. Getting found is half the job and getting booked is the other half. Webixus gets the client recommended by AI and Google and then an AI trained on their own work answers visitors in their voice and guides them to book a call. It is coming soon as the 2027 Edition. Lead people to the Free Growth Check. Follow the strict rules for this service.",
   ),
-  SERVICE_BOT(
-    "web-solutions",
-    "Web Solutions",
-    "/services/web-solutions",
-    ["Need a website that converts", "Ask me about personal brand sites", "Want to see live examples", "Tap me to learn more"],
-    ["What is included in a website", "Business site or brand portfolio", "Can you improve my current site", "How long does a website take"],
-    "Explain the difference between a Business Website and a Brand Portfolio in plain words and point to the live examples on the page.",
-  ),
-  SERVICE_BOT(
-    "content-solutions",
-    "Content Solutions",
-    "/services/content-solutions",
-    ["Need video that keeps people watching", "Ask me about reels and ads", "Curious about AI content", "Tap me to learn more"],
-    ["What kinds of video do you make", "What is a UGC ad", "What is AI powered content", "How do we start"],
-    "Explain each kind of content in plain words and point to the samples on the page that play right there.",
-  ),
-  SERVICE_BOT(
-    "brand-solutions",
-    "Brand and Marketing",
-    "/services/brand-solutions",
-    ["Want a brand people remember", "Ask me about logos and guidelines", "Curious about paid ads", "Tap me to learn more"],
-    ["What is brand strategy", "What do I get with a logo", "What are brand guidelines", "Do you run paid ads"],
-    "Explain each brand service in plain words and point to the real work shown on the page.",
-  ),
-  // The main offer page: only its own confirmed facts. No site FAQ, because that lists the prices of other offers.
-  {
-    ...SERVICE_PAGE_BOT(
-    "chosen-system",
-    "The Chosen System",
-    ["Want to be found and trusted and booked", "Ask me what is inside the system", "Curious how the parts fit together", "Tap me to learn more"],
-    ["What is The Chosen System", "What is included", "Who is it for", "How do I start"],
-    "It is the full package. Explain how its three parts work together: AI Visibility gets them found and Booked in Your Voice turns visitors into calls and The Guided Walkthrough guides every visitor. Point to the page of each part when it helps. Lead people to the Free Growth Check. Follow the strict rules for this service.",
-    ),
-    where: "Top of The Chosen System page on the right of the hero. Under it the page shows the problem then four cards that open: What You Get and How It Works and Proof and Price and How to Start. Then a closing band with the Free Growth Check button and a short FAQ.",
-    greeting: "Hi I am The Chosen System bot. Ask me what you get and who it is for and how to start.",
-    live: ["service-page"],
-  },
-  // An offer page: only its own confirmed facts. No site FAQ, because that lists the prices of other offers.
-  {
-    ...SERVICE_PAGE_BOT(
+  SERVICE_PAGE_BOT(
     "ai-visibility",
-    "AI Visibility",
-    ["Easier to find on AI and Google", "Ask me what you get", "Curious how it works", "Tap me to learn more"],
-    ["What is AI Visibility", "What do I get", "Who is it for", "How do I start"],
+    "Found Everywhere",
+    "a fluffy blue map pin because this service is about getting found",
+    ["Be the name AI recommends", "Ask me what you get", "Curious how it is measured", "Tap me to learn more"],
+    ["What do I get", "How does the process work", "Do you have proof", "I do not know where to start"],
+    ["Who is it for", "Which AI tools do you cover", "Can you guarantee results", "What do I need to do", "What does it cost", "How do I start"],
     "Explain in plain words what the client gets and who it is for using only the confirmed facts. Lead people to the Free Growth Check. Follow the strict rules for this service.",
-    ),
-    where: "Top of the AI Visibility page on the right of the hero. Under it the page shows four cards that open: What You Get and How It Works and Proof and Price and How to Start. Then a closing band with the Free Growth Check button and a short FAQ.",
-    live: ["service-page"],
-  },
-  // Offer pages: only their own confirmed facts. No site FAQ, because that lists the prices of other offers.
-  {
-    ...SERVICE_PAGE_BOT(
+  ),
+  SERVICE_PAGE_BOT(
     "booked-in-your-voice",
     "Booked in Your Voice",
-    ["It answers and you take the calls", "Ask me how it learns your voice", "You approve every answer", "Tap me to learn more"],
-    ["What is Booked in Your Voice", "Will it sound like me", "What do I need to do", "How do I start"],
-    "Explain in plain words how an AI trained on the client's own content and tone answers visitors at any hour and points the right people to a booked call. The client approves the answers before they go live. When asked about price say exactly: Price and terms are shared on the first call. Lead people to the Free Growth Check. Follow the strict rules for this service.",
-    ),
-    where: "Top of the Booked in Your Voice page on the right of the hero. Under it the page shows four cards that open: What You Get and How It Works and Proof and Price and How to Start. Then a closing band with the Free Growth Check button and a short FAQ.",
-    live: ["service-page"],
-  },
-  {
-    ...SERVICE_PAGE_BOT(
-    "vision-friction-lift",
-    "Founder Walkthrough",
-    ["See your plan before you commit", "Ask me about the three parts", "Feeling stuck on what comes next", "Tap me to learn more"],
-    ["What happens in the walkthrough", "Who will I talk to", "How is it different from the Growth Check", "How do I start"],
-    "Explain the walkthrough with our founder in its three parts: Vision is where they want to go and Friction is what is in the way and Lift is their plan with visual designs they see before they commit. When asked about price say exactly: Price and terms are shared on the first call. Lead people to the Free Growth Check. Follow the strict rules for this service.",
-    ),
-    where: "Top of the Founder Walkthrough page on the right of the hero. Under it the page shows four cards that open: What You Get and How It Works and Proof and Price and How to Start. Then a closing band with the Free Growth Check button and a short FAQ.",
-    live: ["service-page"],
-  },
-  {
-    ...SERVICE_PAGE_BOT(
-    "guided-walkthrough",
-    "Guided Walkthrough",
-    ["Every visitor guided", "Ask me how the guide works", "Try it on this site", "Tap me to learn more"],
-    ["What are the two paths", "Can I try it first", "Does it use AI", "How do I start"],
-    "Explain the two paths: This page gives a guided tour of the page they are on and then suggests the next page that fits them. Whole site asks three quick taps on who they are and what they want and then gives a personal tour across the site. It does not use AI so every visitor gets the same clear and fast tour. They can try it now with the Walkthrough button at the top of this site. When asked about price say exactly: Price and terms are shared on the first call. Lead people to the Free Growth Check. Follow the strict rules for this service.",
-    ),
-    where: "Top of the Guided Walkthrough page on the right of the hero. Under it the page shows four cards that open: What You Get and How It Works and Proof and Price and How to Start. Then a closing band with the Free Growth Check button and a short FAQ.",
-    live: ["service-page"],
-  },
+    "a fluffy lavender speech bubble because this service answers your visitors in your voice",
+    ["It answers while you take the calls", "Ask me how it learns your voice", "You approve every answer", "Tap me to learn more"],
+    ["Will it sound like me", "How does the process work", "Is it live now", "I do not know where to start"],
+    ["What do I get", "What content do you need", "Who is it for", "What do I need to do", "What does it cost", "How do I start"],
+    "Explain in plain words how an AI trained on the client's own work answers visitors in their voice with answers they approve and guides them to book a call. It is built for a client and launching soon. Never name or hint at who that client is. When asked about price say exactly: Price and terms are shared on the first call. Lead people to the Free Growth Check. Follow the strict rules for this service.",
+  ),
+  SERVICE_PAGE_BOT(
+    "growth-blueprint",
+    "The Growth Blueprint",
+    "three fluffy green growth bars that get taller from left to right because a clear plan is how you grow step by step",
+    ["From stuck to a clear plan", "Ask me about the three parts", "Busy but not growing", "Tap me to learn more"],
+    ["What happens in the walkthrough", "Do I see the plan first", "How is it different from the Growth Check", "I do not know where to start"],
+    ["Who is it for", "Who leads the walkthrough", "What do I need to do", "Do you have proof", "What does it cost", "How do I start"],
+    "Explain the walkthrough with our founder in its three parts: Vision is where they want to go and Friction is what is in the way and Solution is their clear growth plan with visual designs. They see the full plan before they commit. When asked about price say exactly: Price and terms are shared on the first call. Lead people to the Free Growth Check. Follow the strict rules for this service.",
+  ),
+  SERVICE_PAGE_BOT(
+    "ai-website-tour",
+    "AI Website Tour",
+    "a fluffy teal play button because this service plays a tour of your site for every visitor",
+    ["Every visitor sees what fits them", "Ask me how the tour works", "Your best salesperson on every page", "Tap me to learn more"],
+    ["How does the tour work", "Can I try it first", "How does the process work", "I do not know where to start"],
+    ["Who is it for", "What do I need to do", "Does it change my site", "What does it cost", "Who will I talk to first", "How do I start"],
+    "Explain the two ways the AI gives each visitor a tour: section by section through the site or a short form first and then only the pages and offers that fit them. It is always on like the best salesperson on every page. They can see a guided tour in action with the Walkthrough button at the top of this site. When asked about price say exactly: Price and terms are shared on the first call. Lead people to the Free Growth Check. Follow the strict rules for this service.",
+  ),
   {
     id: "case-studies",
     path: "/case-studies",
@@ -285,8 +291,8 @@ export const SITE_BOT: PageBot = {
 export const botFor = (id: string) => PAGE_BOTS.find((b) => b.id === id) ?? SITE_BOT;
 
 /** What the robot on the page needs: no prompts, so nothing private reaches the browser */
-export type BotLook = Pick<PageBot, "id" | "name" | "greeting" | "placeholder" | "moods" | "suggestions">;
+export type BotLook = Pick<PageBot, "id" | "name" | "greeting" | "placeholder" | "moods" | "suggestions" | "more">;
 export const botLook = (id: string): BotLook => {
-  const { name, greeting, placeholder, moods, suggestions } = botFor(id);
-  return { id: botFor(id).id, name, greeting, placeholder, moods, suggestions };
+  const { name, greeting, placeholder, moods, suggestions, more } = botFor(id);
+  return { id: botFor(id).id, name, greeting, placeholder, moods, suggestions, ...(more ? { more } : {}) };
 };

@@ -16,11 +16,11 @@ export default function About() {
       >
         {/* No fade-in on this first paragraph: it sits at the fold on most screens, so it shows with the first paint */}
         <p className="text-black">
-          Most websites just sit there. They do not answer questions. They do not follow up. They
-          do not bring in clients while you sleep.
+          When you work for yourself you are the whole company. You do the work and the marketing and the sales and the
+          follow up.
         </p>
         <p data-reveal data-reveal-delay="150" className="mt-[1.364em]">
-          <ScrollWords text="Webixus changes that. We train AI on your knowledge and your tone. Then we pair it with content and a website built to convert. The result is one connected system that gets you found and trusted and booked." />
+          <ScrollWords text="Webixus is the AI company for people like you. Consultants and coaches and founders and advisors. We give you the team you never had. A clear plan for where to go and an AI that gets you found and answers in your voice and books the right clients." />
         </p>
       </div>
 

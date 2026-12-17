@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import InnerHero from "@/components/InnerHero";
-import OfferSolutions from "@/components/OfferSolutions";
 import Footer from "@/components/Footer";
-import { OFFER_PAGES, getOfferPage } from "@/lib/offers";
-import Link from "next/link";
 import ServicePage from "@/components/ServicePage";
 import { SERVICE_PAGES, getServicePage } from "@/data/service-pages";
 import { SITE_URL } from "@/lib/site";
+// Secondary for now: the older service area pages (AI, Content, Web, Brand and Marketing). Their data stays in
+// src/lib/offers.tsx; their addresses redirect to /services (next.config.ts). Bring them back by restoring this.
+// import Link from "next/link";
+// import InnerHero from "@/components/InnerHero";
+// import OfferSolutions from "@/components/OfferSolutions";
+// import { OFFER_PAGES, getOfferPage } from "@/lib/offers";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Only the five services (src/data/service-pages.ts) */
 export function generateStaticParams() {
-  return [...SERVICE_PAGES, ...OFFER_PAGES].map((o) => ({ slug: o.slug }));
+  return SERVICE_PAGES.map((o) => ({ slug: o.slug }));
+  // return [...SERVICE_PAGES, ...OFFER_PAGES].map((o) => ({ slug: o.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -42,26 +46,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
   if (service) return { title: `${service.card.title} | Webixus`, description: `${service.card.subline} ${service.card.smallLine}` };
-  const offer = getOfferPage(slug);
-  if (!offer) return {};
-  return { title: `${offer.name} | Webixus`, description: offer.hero.text };
+  return {};
+  // const offer = getOfferPage(slug);
+  // if (!offer) return {};
+  // return { title: `${offer.name} | Webixus`, description: offer.hero.text };
 }
 
 export default async function OfferDetailPage({ params }: Props) {
   const { slug } = await params;
 
-  // The five services (src/data/service-pages.ts) share one template
+  // The five services share one template
   const service = getServicePage(slug);
-  if (service) {
-    return (
-      <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
-        <Navbar active="Services" />
-        <ServicePage service={service} />
-        <Footer email="haseeb@webixus.com" logo="full" />
-      </main>
-    );
-  }
+  if (!service) notFound();
+  return (
+    <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
+      <Navbar active="Services" />
+      <ServicePage service={service} />
+      <Footer email="haseeb@webixus.com" logo="full" />
+    </main>
+  );
 
+  /* Secondary for now: an older service area page (src/lib/offers.tsx)
   const offer = getOfferPage(slug);
   if (!offer) notFound();
 
@@ -96,4 +101,5 @@ export default async function OfferDetailPage({ params }: Props) {
       <Footer email="haseeb@webixus.com" logo="full" />
     </main>
   );
+  */
 }

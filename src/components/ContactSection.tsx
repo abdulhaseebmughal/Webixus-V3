@@ -4,7 +4,9 @@ import { useState } from "react";
 import Image from "next/image";
 import { ScrollText } from "@/components/ScrollWords";
 import Link from "next/link";
-import { SERVICES } from "@/data/services";
+// Secondary for now: the older service areas (src/data/services.ts)
+// import { SERVICES } from "@/data/services";
+import { SERVICE_PAGES } from "@/data/service-pages";
 import { sendInquiry } from "@/app/contact/actions";
 
 const PILL =
@@ -13,7 +15,8 @@ const LABEL = "block text-[16px] uppercase leading-[21px] text-black";
 const FIELD =
   "block h-[68px] w-full rounded-[118px] border-[1.18px] border-black/15 bg-transparent px-[28px] text-[18.85px] text-black outline-none placeholder:text-black/45 focus:border-black/40";
 
-const OPTIONS = [...SERVICES.map((s) => s.title), "Something else"];
+const OPTIONS = [...SERVICE_PAGES.map((s) => s.name), "Something else"];
+// const OPTIONS = [...SERVICES.map((s) => s.title), "Something else"];
 
 const CARDS = [
   {

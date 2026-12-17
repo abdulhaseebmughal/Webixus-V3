@@ -53,8 +53,8 @@ const DECISION_NAMES: [keyof OfferDecisions, string][] = [
 
 /**
  * An offer page (a service with an offer block). Only confirmed facts. Empty decisions are named as
- * "shared on the first call", so the AI never fills them in. The Chosen System lists its parts (each with its own
- * page); the other offer pages list plain items.
+ * "shared on the first call", so the AI never fills them in. Every service lists plain items. (A service whose items
+ * link to other services would be read as a system of parts: none does that now.)
  */
 function offerFacts(s: ServicePageData) {
   const offer = s.offer!;
@@ -79,15 +79,32 @@ function offerFacts(s: ServicePageData) {
     .slice(0, 4)
     .map((c) => `- ${c.name}: ${c.kind} (/case-studies/${c.slug})`)
     .join("\n");
-  const pastWork = noteOnly
-    ? `Past work: website and brand work for real clients, not AI results. The Proof card says exactly that and links to /case-studies${voices ? " and to client videos and reviews at /client-voices" : ""}.`
+  // A confirmed proof line of this service (src/data/service-pages.ts), the only result the AI may name
+  const proof = offer.proofLine
+    ? `Proof you may share: ${offer.proofLine}${offer.proofHref ? ` Read it at ${offer.proofHref}.` : ""} Never promise the same result for anyone else.\n`
+    : "";
+  const pastWork = offer.proofLine
+    ? `${proof}The Proof section shows this and links to /case-studies${voices ? " and to client videos and reviews at /client-voices" : ""}.`
+    : noteOnly
+    ? `Past work: website and brand work for real clients, not AI results. The Proof section says exactly that and links to /case-studies${voices ? " and to client videos and reviews at /client-voices" : ""}.`
     : `Past work (website and brand work for real clients, not AI results):\n${work}\nMore stories at /case-studies${voices ? " and client videos and reviews at /client-voices" : ""}.`;
   const intro = system
     ? `The service: ${s.name}. This is the main offer: the full system.`
     : `The service: ${s.name}.${parent ? ` It is also one of the parts of ${parent.name} at /services/${parent.slug}.` : ""}`;
-  const layout = system
-    ? "The page layout: four cards that open: What You Get and How It Works and Proof and Price and How to Start. The three parts below are listed inside the What You Get card. They are not separate cards."
-    : "The page layout: four cards that open: What You Get and How It Works and Proof and Price and How to Start. What the client gets is listed inside the What You Get card.";
+  // The page shows its sections one after another (src/components/ServicePage.tsx): nothing on it opens or closes
+  const v = s.venn;
+  const diagram = v
+    ? `\nThe diagram near the top: three circles called ${v.parts.map((p) => p.label.replace(/\n/g, " ")).join(" and ")}. Visitors hover a circle or an overlap or the middle to read what it means.
+${v.parts.map((p) => `- ${p.label.replace(/\n/g, " ")}: ${p.text}`).join("\n")}
+${v.pairs.map((p) => `- Where two meet (${p.label.replace(/\n/g, " ")}): ${p.text}`).join("\n")}
+- Where all three meet (${v.center.label.replace(/\n/g, " ")}): ${v.center.text}
+- The arrows around it are the loop of the work: ${v.steps.join(" then ")}.`
+    : "";
+  const e = s.engine;
+  const cards = e
+    ? `\nWhat You Get is shown as ${e.cards.length} cards with small moving pictures:\n${e.cards.map((c) => `- ${c.title}: ${c.text}`).join("\n")}`
+    : "";
+  const layout = `The page layout: the problem under the hero then the sections one after another: ${e ? "What You Get as cards then " : ""}${v ? "a diagram of three circles then " : ""}${e ? "" : "What You Get and "}How It Works and Proof. Then a closing band with the Free Growth Check button and a short FAQ. You are the AI at the top of the page and you know all of it.${cards}${diagram}`;
   const scope = system ? "one of the three parts above" : "one of the items the client gets above";
   return `About Webixus: an AI company and AI production studio. To reach the team email haseeb@webixus.com.
 
@@ -104,7 +121,7 @@ How it works (confirmed facts only):
 - First call is with the founder Abdul Haseeb with no sales team.
 ${effort.map((e) => `- The client's part: ${e}\n`).join("")}- ${TRUST_LINE}
 ${known.length ? `Confirmed terms:\n${known.join("\n")}\n` : ""}${bonuses.length ? `Bonuses:\n${bonuses.map((b) => `- ${b}`).join("\n")}\n` : ""}${pastWork}
-${d.aiCaseStudy.trim() ? `AI case study: ${d.aiCaseStudy}` : "There is no AI case study to share yet. Never name an AI client or an AI result."}
+${d.aiCaseStudy.trim() ? `AI case study: ${d.aiCaseStudy}` : offer.proofLine ? "Apart from the proof above there is no AI case study to share yet. Never name any other AI client or AI result." : "There is no AI case study to share yet. Never name an AI client or an AI result."}
 The next step: Start your Free Growth Check with the button on the page. It is a short conversation with the Webixus AI that gives a personal growth plan. It is free and has no sales pitch.
 
 Strict rules for this service
@@ -114,9 +131,9 @@ Strict rules for this service
 - Never say where the team is based or name a country or city for the team. If asked say the team works online with clients in different countries and the first call is with the founder.
 - Never say what material the AI is trained on beyond the client's own work and material.
 - Never describe a method or a tool or a process or a report that is not written above.
-- The page has only the four cards named above. Never mention any other card.
+- The page has only the sections named above. Never call them cards and never say they open.
 - If asked whether we do something that is not ${scope} say it is not part of ${s.name} and they can ask about it on the first call or email haseeb@webixus.com.
-${system ? "- When you name the three parts say they are inside the What You Get card. Never call them cards on this page.\n" : ""}${(offer.botRules ?? []).map((r) => `- ${r}\n`).join("")}- Never create urgency or say spots are limited.`;
+${system ? "- When you name the three parts say they are in the What You Get section.\n" : ""}${(offer.botRules ?? []).map((r) => `- ${r}\n`).join("")}- Never create urgency or say spots are limited.`;
 }
 
 /** The four cards on each service page (src/components/ServicePage.tsx): card id is "<slug>-<part>" */

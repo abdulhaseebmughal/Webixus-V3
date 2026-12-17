@@ -4,48 +4,51 @@ import { ScrollText } from "@/components/ScrollWords";
 const PILL =
   "flex h-16 w-[217px] items-center justify-center rounded-[40px] border border-[#161a18] bg-white text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]";
 
-const RESOURCES = [
+// Hidden for now (no articles planned yet): the Blog card. /blog redirects here (next.config.ts).
+// growth: the card opens the Free Growth Check (GrowthCheck listens for data-growth-check); /contact is the fallback.
+const RESOURCES: { title: string; text: string; href: string; cta: string; cls: string; growth?: boolean }[] = [
   {
-    title: "Blog & Insights",
-    text: "Practical articles on AI and content and web and brand to help your business grow.",
-    href: "/blog",
-    cta: "Read the blog",
+    title: "Free Growth Check",
+    text: "A short conversation with the Webixus AI. In about 3 minutes you get a personal growth plan.",
+    href: "/contact",
+    cta: "Start it free",
     cls: "bg-cream",
+    growth: true,
   },
   {
-    title: "Our Services",
-    text: "See our four solution areas and find the right place to start for your business.",
-    href: "/services#offers",
+    title: "Our Five Services",
+    text: "Five ways we help people who work for themselves get found and trusted and booked.",
+    href: "/services",
     cta: "View services",
     cls: "bg-white border border-black/10",
   },
   {
-    title: "Services Overview",
-    text: "Every Webixus service in one place from AI assistants and content to websites and brand.",
-    href: "/services",
-    cta: "Explore services",
-    cls: "bg-[#f0f1fe]",
-  },
-  {
-    title: "Brand Identity Guide",
-    text: "See how we build brand identities that communicate your value and help your business stand out.",
-    href: "/services/brand-identity",
-    cta: "Learn more",
+    title: "The Growth Blueprint",
+    text: "Not sure where to start? Map where you want to go and what is in the way with our founder.",
+    href: "/services/growth-blueprint",
+    cta: "See how it works",
     cls: "bg-[#f0f1fe]",
   },
   {
     title: "Case Studies",
-    text: "Real projects and distinctive digital experiences created around the unique goals of each client.",
-    href: "/portfolio",
-    cta: "View our work",
+    text: "Real client stories. What they wanted and what stood in the way and what we built.",
+    href: "/case-studies",
+    cta: "Read the stories",
     cls: "bg-cream",
   },
   {
+    title: "Client Voices",
+    text: "Videos and reviews from our clients in their own words.",
+    href: "/client-voices",
+    cta: "Hear from clients",
+    cls: "bg-white border border-black/10",
+  },
+  {
     title: "Frequently Asked Questions",
-    text: "Answers about costs timelines revisions and how we work all before you start a project.",
+    text: "Short and honest answers about how we work and how to start.",
     href: "#faq",
     cta: "Read the FAQs",
-    cls: "bg-white border border-black/10",
+    cls: "bg-[#f0f1fe]",
   },
 ];
 
@@ -59,17 +62,18 @@ const HOVER_TINTS = [
   ["#eaf6e0", "#d3ebbf"],
 ] as const;
 
-export default function ResourcesHub() {
+/** overlap: slide over the section above (the page hero). Off when the FAQ comes first on the Resources page */
+export default function ResourcesHub({ overlap = true }: { overlap?: boolean }) {
   return (
-    <section className="relative z-10 -mt-[66px] w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-24 pt-[60px] lg:px-[197px] lg:pb-[150px] lg:pt-[151px]">
+    <section className={`relative z-10 w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-24 pt-[60px] lg:px-[197px] lg:pb-[150px] lg:pt-[151px] ${overlap ? "-mt-[66px]" : ""}`}>
       <div className="flex flex-col gap-10 lg:flex-row lg:gap-0">
-        <Link href="/blog" data-reveal className={`${PILL} shrink-0 btn-hover`}>
+        <Link href="#faq" data-reveal className={`${PILL} shrink-0 btn-hover`}>
           Resources
         </Link>
         <ScrollText
           data-reveal
           data-reveal-delay="100"
-          className="text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:ml-auto lg:w-[1019px]" text="Everything you need to plan your next digital project from guides and pricing to real work and honest answers all in one place." />
+          className="text-[clamp(24px,2.3vw,44px)] lg:text-[44px] leading-[1.364] tracking-[-0.045em] text-black lg:ml-auto lg:w-[1019px]" text="Start where you are. Take the free growth check or read real client stories or find a short honest answer right here." />
       </div>
 
       <div className="mt-16 grid gap-[30px] md:grid-cols-2 lg:mt-[100px] lg:grid-cols-3">
@@ -77,6 +81,7 @@ export default function ResourcesHub() {
           <Link
             key={r.title}
             href={r.href}
+            data-growth-check={r.growth || undefined}
             data-reveal
             data-reveal-delay={(i % 3) * 120}
             className={`lift tint-card group relative flex min-h-[300px] flex-col rounded-[20px] p-[30px] ${r.cls}`}

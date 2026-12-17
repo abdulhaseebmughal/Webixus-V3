@@ -165,7 +165,7 @@ export default function RachelCase() {
 
       {/* 8. CTA and navigation */}
       <CaseStudyCTA headline="Ready to give your business a stronger digital presence?" text="If the story of Rachel felt familiar then you are exactly who we build for." />
-      <CaseNav slug="rachel-edionwele" related={[{ label: "Web Solutions", href: "/services/web-solutions" }, { label: "Client Voices", href: "/client-voices" }]} />
+      <CaseNav slug="rachel-edionwele" related={[{ label: "Our Services", href: "/services" }, { label: "Client Voices", href: "/client-voices" }]} />
     </>
   );
 }

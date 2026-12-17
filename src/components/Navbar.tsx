@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { SERVICES, serviceHref, subHref } from "@/data/services";
+// Secondary for now: the older service areas with their sub items (src/data/services.ts)
+// import { SERVICES, serviceHref, subHref } from "@/data/services";
+import { SERVICE_PAGES, servicePageHref } from "@/data/service-pages";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/components/i18n/LangProvider";
 import { openWalkthrough } from "@/lib/walkthrough";
+import ServiceToy from "@/components/ServiceToy";
+import type { CritterApi } from "@/components/ui/fuzzy-critter";
 
 // The green W mark, positioned inside the 100px tall logo box (px values derived from the Figma frame).
 // The rest of the name (EBIXUS) is set as text in Didot (font-didot), not drawn.
@@ -16,8 +20,9 @@ const LOGO_PARTS = [
   { src: "logo-90ae2", l: 4.06, t: 25.35, w: 17.32, h: 37.6 },
 ];
 
+// The Blog is hidden for now (no articles planned yet); /blog redirects to /resources (next.config.ts).
 const RESOURCE_LINKS = [
-  { label: "Blog", href: "/blog" },
+  { label: "All Resources", href: "/resources" },
   { label: "FAQs", href: "/resources#faq" },
 ];
 
@@ -33,7 +38,7 @@ const ACTIVE_FOR: Record<string, string[]> = {
   Services: ["Services"],
   Work: ["Work", "Portfolio"],
   About: ["About"],
-  Resources: ["Resources", "Blog"],
+  Resources: ["Resources"],
 };
 
 type MenuId = "services" | "work" | "resources";
@@ -44,6 +49,40 @@ const CTA_HREF = "/contact"; // no cal.com link exists in the project yet; keeps
 
 function ChevronIcon() {
   return <Image src="/assets/nav/chevron.svg" alt="" width={12} height={7} unoptimized />;
+}
+
+/**
+ * One service in the Services menu: its fuzzy toy on the left (src/data/service-toys.ts) in place of an icon, then its
+ * name and short line. The toy is only a picture inside the link; it hops when the service is hovered or focused.
+ */
+function ServiceMenuLink({ svc, onClick, mobile = false }: { svc: (typeof SERVICE_PAGES)[number]; onClick: () => void; mobile?: boolean }) {
+  const api = useRef<CritterApi | null>(null);
+  const hop = () => api.current?.hop(0.6);
+  const size = mobile ? 52 : 76;
+  return (
+    <Link
+      href={servicePageHref(svc)}
+      onClick={onClick}
+      onMouseEnter={hop}
+      onFocus={hop}
+      className={mobile ? "flex items-start gap-3 py-1" : "group flex items-start gap-4 transition-opacity duration-150 hover:opacity-60"}
+    >
+      <span className="relative block shrink-0" style={{ width: size, height: Math.round(size * 1.3), marginTop: mobile ? -20 : -30 }}>
+        <ServiceToy slug={svc.slug} size={size} strands={mobile ? 2600 : 3400} decorative api={api} className="left-0 top-0" />
+      </span>
+      {mobile ? (
+        <span className="min-w-0">
+          <span className="block font-display text-[22px] leading-[1.2]">{svc.name}</span>
+          <span className="block text-[14px] leading-5 opacity-60">{svc.card.subline}</span>
+        </span>
+      ) : (
+        <span className="min-w-0">
+          <span className="block font-display text-[26px] leading-[1.15]">{svc.name}</span>
+          <span className="mt-2 block text-[15px] leading-[22px] opacity-70">{svc.card.subline}</span>
+        </span>
+      )}
+    </Link>
+  );
 }
 
 export default function Navbar({ active = "Home" }: { active?: string }) {
@@ -217,12 +256,20 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
         </div>
       </nav>
 
-      {/* Services panel: four columns */}
+      {/* Services panel: the five services side by side, each with its short line */}
       {menu === "services" && (
         <div
           id="menu-services"
           className="nav-fade absolute inset-x-0 top-full hidden border-b border-black/20 bg-cream px-[100px] py-10 lg:block"
         >
+          <ul className="grid grid-cols-5 gap-10">
+            {SERVICE_PAGES.map((svc) => (
+              <li key={svc.slug}>
+                <ServiceMenuLink svc={svc} onClick={closeAll} />
+              </li>
+            ))}
+          </ul>
+          {/* Secondary for now: the older service areas, four columns with their sub items
           <div className="grid grid-cols-4 gap-10">
             {SERVICES.map((svc) => (
               <div key={svc.slug}>
@@ -242,6 +289,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
               </div>
             ))}
           </div>
+          */}
         </div>
       )}
 
@@ -329,6 +377,16 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
                 </button>
               </div>
               {mobileSection === "services" && (
+                <ul id="m-services" className="pb-4">
+                  {SERVICE_PAGES.map((svc) => (
+                    <li key={svc.slug} className="mb-3">
+                      <ServiceMenuLink svc={svc} onClick={closeAll} mobile />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {/* Secondary for now: the older service areas with their sub items
+              {mobileSection === "services" && (
                 <div id="m-services" className="pb-4">
                   {SERVICES.map((svc) => (
                     <div key={svc.slug} className="mb-4">
@@ -349,6 +407,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
                   ))}
                 </div>
               )}
+              */}
             </li>
             <li className="border-b border-black/10">
               <div className="flex items-center justify-between">

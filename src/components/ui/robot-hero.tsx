@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, useEffect } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
+import type { ToyHat } from "@/data/toys";
 
 /**
  * The Webixus robot. It follows the pointer and blinks, shows heart eyes when tapped and calls
@@ -90,7 +91,7 @@ const antennaBaseMat = new THREE.MeshStandardMaterial({ color: "#999999", roughn
 const antennaStickMat = new THREE.MeshStandardMaterial({ color: "#d0d0d0", roughness: 0.4, metalness: 0.2 });
 const antennaTipMat = new THREE.MeshStandardMaterial({ color: "#bcea3e", roughness: 0.2, toneMapped: false });
 
-function RobotEar({ position, scale = 1, isLeft = false }: { position: [number, number, number]; scale?: number; isLeft?: boolean }) {
+function RobotEar({ position, scale = 1, isLeft = false, antenna = true }: { position: [number, number, number]; scale?: number; isLeft?: boolean; antenna?: boolean }) {
   const dir = isLeft ? -1 : 1;
   return (
     <group position={position} scale={scale}>
@@ -103,6 +104,7 @@ function RobotEar({ position, scale = 1, isLeft = false }: { position: [number, 
       <mesh position={[dir * 0.012, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow material={earCenterMat}>
         <cylinderGeometry args={[0.03, 0.03, 0.005, 32]} />
       </mesh>
+      {antenna && (
       <group position={[dir * 0.015, 0.035, 0]} rotation={[-0.4, 0, 0]}>
         <mesh position={[0, 0.01, 0]} castShadow receiveShadow material={antennaBaseMat}>
           <cylinderGeometry args={[0.006, 0.008, 0.02, 16]} />
@@ -112,6 +114,155 @@ function RobotEar({ position, scale = 1, isLeft = false }: { position: [number, 
         </mesh>
         <mesh position={[0, 0.11, 0]} castShadow receiveShadow material={antennaTipMat}>
           <sphereGeometry args={[0.006, 16, 16]} />
+        </mesh>
+      </group>
+      )}
+    </group>
+  );
+}
+
+/**
+ * What the robot wears on its head, so every page has its own toy (src/data/toys.ts). Drawn in the head's space: the
+ * glass head is a ball of radius 0.3 around the origin, its top at y 0.3. Small calm motions only.
+ */
+function Hat({ hat, accent }: { hat: ToyHat; accent: string }) {
+  const spin = useRef<THREE.Group>(null);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: accent, roughness: 0.45 }), [accent]);
+  const dark = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2b2b2b", roughness: 0.5 }), []);
+  const stick = useMemo(() => new THREE.MeshStandardMaterial({ color: "#d0d0d0", roughness: 0.4, metalness: 0.2 }), []);
+  const gold = useMemo(() => new THREE.MeshStandardMaterial({ color: accent, roughness: 0.3, metalness: 0.55 }), [accent]);
+  const mic = useMemo(
+    () => new THREE.CatmullRomCurve3([new THREE.Vector3(-0.33, -0.01, 0.02), new THREE.Vector3(-0.31, -0.13, 0.16), new THREE.Vector3(-0.16, -0.17, 0.27)]),
+    [],
+  );
+  useEffect(() => () => void [mat, dark, stick, gold].forEach((m) => m.dispose()), [mat, dark, stick, gold]);
+
+  useFrame((state) => {
+    const g = spin.current;
+    if (!g) return;
+    const t = state.clock.elapsedTime;
+    if (hat === "propeller") g.rotation.y = t * 6;
+    else if (hat === "dish") g.rotation.y = Math.sin(t * 0.8) * 0.9;
+    else if (hat === "flag") g.rotation.y = Math.sin(t * 2.2) * 0.35;
+    else if (hat === "sprout") g.rotation.z = Math.sin(t * 1.4) * 0.12;
+    else if (hat === "bunny") g.rotation.z = Math.sin(t * 1.1) * 0.05;
+  });
+
+  if (hat === "antennae") return null;
+
+  if (hat === "cat")
+    return (
+      <group>
+        {[-1, 1].map((d) => (
+          <mesh key={d} position={[d * 0.15, 0.28, 0]} rotation={[0, 0, -d * 0.42]} material={mat} castShadow>
+            <coneGeometry args={[0.075, 0.15, 32]} />
+          </mesh>
+        ))}
+      </group>
+    );
+
+  if (hat === "bunny")
+    return (
+      <group ref={spin} position={[0, 0.26, 0]}>
+        {[-1, 1].map((d) => (
+          <mesh key={d} position={[d * 0.09, 0.16, -0.02]} rotation={[0.08, 0, -d * 0.16]} material={mat} castShadow>
+            <capsuleGeometry args={[0.04, 0.2, 8, 24]} />
+          </mesh>
+        ))}
+      </group>
+    );
+
+  if (hat === "propeller")
+    return (
+      <group position={[0, 0.29, 0]}>
+        <mesh position={[0, 0.03, 0]} material={stick}>
+          <cylinderGeometry args={[0.008, 0.01, 0.07, 12]} />
+        </mesh>
+        <group ref={spin} position={[0, 0.07, 0]}>
+          <mesh material={mat}>
+            <sphereGeometry args={[0.02, 16, 16]} />
+          </mesh>
+          {[0, Math.PI].map((r) => (
+            <mesh key={r} rotation={[0.25, r, 0]} position={[Math.cos(r) * 0.09, 0, 0]} material={mat} castShadow>
+              <boxGeometry args={[0.16, 0.006, 0.045]} />
+            </mesh>
+          ))}
+        </group>
+      </group>
+    );
+
+  if (hat === "sprout")
+    return (
+      <group ref={spin} position={[0, 0.29, 0]}>
+        <mesh position={[0, 0.05, 0]} material={mat}>
+          <cylinderGeometry args={[0.008, 0.01, 0.1, 12]} />
+        </mesh>
+        {[-1, 1].map((d) => (
+          <mesh key={d} position={[d * 0.055, 0.1, 0]} rotation={[0, 0, d * 0.55]} scale={[1, 0.4, 0.7]} material={mat} castShadow>
+            <sphereGeometry args={[0.06, 24, 16]} />
+          </mesh>
+        ))}
+      </group>
+    );
+
+  if (hat === "crown")
+    return (
+      <group position={[0, 0.24, 0]}>
+        <mesh material={gold} castShadow>
+          <cylinderGeometry args={[0.15, 0.17, 0.07, 40, 1, true]} />
+        </mesh>
+        {[0, 1, 2, 3, 4].map((i) => {
+          const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
+          return (
+            <mesh key={i} position={[Math.cos(a) * 0.15, 0.07, Math.sin(a) * 0.15]} material={gold} castShadow>
+              <coneGeometry args={[0.03, 0.08, 16]} />
+            </mesh>
+          );
+        })}
+      </group>
+    );
+
+  if (hat === "headset")
+    return (
+      <group>
+        <mesh material={mat} castShadow>
+          <torusGeometry args={[0.32, 0.016, 16, 48, Math.PI]} />
+        </mesh>
+        <mesh material={mat}>
+          <tubeGeometry args={[mic, 24, 0.008, 8, false]} />
+        </mesh>
+        <mesh position={[-0.16, -0.17, 0.27]} material={mat}>
+          <sphereGeometry args={[0.026, 16, 16]} />
+        </mesh>
+      </group>
+    );
+
+  if (hat === "flag")
+    return (
+      <group position={[0.17, 0.22, 0]} rotation={[0, 0, -0.35]}>
+        <mesh position={[0, 0.1, 0]} material={stick}>
+          <cylinderGeometry args={[0.008, 0.008, 0.22, 10]} />
+        </mesh>
+        <group ref={spin} position={[0, 0.17, 0]}>
+          <mesh position={[0.07, 0, 0]} material={mat} castShadow>
+            <boxGeometry args={[0.14, 0.09, 0.008]} />
+          </mesh>
+        </group>
+      </group>
+    );
+
+  // dish: a little radar dish on a short stem that looks around
+  return (
+    <group position={[0, 0.29, 0]}>
+      <mesh position={[0, 0.03, 0]} material={stick}>
+        <cylinderGeometry args={[0.01, 0.012, 0.06, 12]} />
+      </mesh>
+      <group ref={spin} position={[0, 0.07, 0]}>
+        <mesh rotation={[-0.9, 0, 0]} material={mat} castShadow>
+          <sphereGeometry args={[0.11, 32, 12, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38]} />
+        </mesh>
+        <mesh position={[0, 0.03, 0.03]} material={gold}>
+          <sphereGeometry args={[0.014, 12, 12]} />
         </mesh>
       </group>
     </group>
@@ -255,7 +406,11 @@ function RobotPrototype({
   metalness,
   groupScale,
   onActivate,
+  hat = "antennae",
+  accent = "#bcea3e",
 }: {
+  hat?: ToyHat;
+  accent?: string;
   color: string;
   pantallaColor: string;
   pantallaBrillo: number;
@@ -395,8 +550,9 @@ function RobotPrototype({
           <RobotEye position={[0.07, 0, 0]} rotation={[0, 0.2, 0]} scale={1.1} blinkDuration={0.45} blinkCycle={blinkCycle} isLovedRef={isLovedRef} />
         </group>
 
-        <RobotEar position={[-0.29, 0, 0]} isLeft scale={1.3} />
-        <RobotEar position={[0.29, 0, 0]} scale={1.3} />
+        <RobotEar position={[-0.29, 0, 0]} isLeft scale={1.3} antenna={hat === "antennae"} />
+        <RobotEar position={[0.29, 0, 0]} scale={1.3} antenna={hat === "antennae"} />
+        <Hat hat={hat} accent={accent} />
       </group>
     </group>
   );
@@ -419,6 +575,9 @@ export interface RobotHeroProps {
   pantallaBrillo?: number;
   blinkCycle?: number;
   metalness?: number;
+  /** What it wears on its head and that piece's colour (src/data/toys.ts) */
+  hat?: ToyHat;
+  accent?: string;
   className?: string;
 }
 
@@ -430,6 +589,8 @@ export function RobotHero({
   pantallaBrillo = 1.2,
   blinkCycle = 3.0,
   metalness = 0.0,
+  hat = "antennae",
+  accent = "#bcea3e",
   className = "",
 }: RobotHeroProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -483,6 +644,8 @@ export function RobotHero({
             blinkCycle={blinkCycle}
             metalness={metalness}
             onActivate={onActivate}
+            hat={hat}
+            accent={accent}
           />
         </ResponsiveGroup>
       </Canvas>

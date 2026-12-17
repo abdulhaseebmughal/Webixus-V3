@@ -58,7 +58,12 @@ function LogoRow({ logos, shift, top, direction }: { logos: [string, number][]; 
   );
 }
 
-export default function Faq() {
+/**
+ * The one FAQ of the site. items: the questions of this page (a service page passes its own); the site FAQ by default.
+ * first: the FAQ is the first section under the page hero (Resources), so it slides over the hero with a rounded top
+ * like the other first sections.
+ */
+export default function Faq({ items = QUESTIONS, first = false }: { items?: [question: string, answer: string][]; first?: boolean }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
@@ -81,14 +86,23 @@ export default function Faq() {
     if (circleRef.current) circleRef.current.style.transform = "";
   };
 
+  // Desktop: the layout fits 9 closed questions above the logo band. Each one more pushes the band,
+  // the circle and the section down by one row (60px row + 10px gap) so nothing overlaps.
+  const shift = Math.max(0, items.length - 9) * 70;
+
   return (
-    <section data-tour="faq" id="faq" className="relative w-full scroll-mt-[100px] overflow-hidden px-6 py-16 lg:h-[1538px] lg:p-0">
+    <section
+      data-tour="faq"
+      id="faq"
+      className={`relative w-full scroll-mt-[100px] overflow-hidden px-6 py-16 lg:h-[calc(1538px+var(--faq-shift))] lg:p-0 ${first ? "z-10 -mt-[66px] rounded-t-[50px] bg-cream" : ""}`}
+      style={{ ["--faq-shift" as string]: `${shift}px` }}
+    >
       <Link href="/contact" data-reveal className="flex h-16 w-[174px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[201px] lg:top-[150px] btn-hover">
         Our Faqs
       </Link>
 
       <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.18] tracking-[-0.036em] lg:absolute lg:left-[200px] lg:top-[244px] lg:mt-0 lg:w-[579px]">
-        Everything You Need to Know Before We Build.
+        Everything You Need to Know Before You Start.
       </h2>
 
       {/* The Webixus mark as a 3D model: slow turn, leans to the cursor, drag to spin */}
@@ -96,18 +110,24 @@ export default function Faq() {
         <Mark3D className="h-full w-full" />
       </div>
 
-      <ul className="relative z-10 mt-10 lg:absolute lg:left-[567px] lg:top-[415px] lg:mt-0 lg:w-[1152px]">
-        {QUESTIONS.map(([q, a], i) => {
+      {/* Each question is its own soft white row on the cream: spacing separates them, no divider lines */}
+      <ul className="relative z-10 mt-10 flex flex-col gap-2.5 lg:absolute lg:left-[567px] lg:top-[400px] lg:mt-0 lg:w-[1152px]">
+        {items.map(([q, a], i) => {
           const isOpen = openIndex === i;
           const id = `faq-answer-${i}`;
           return (
-            <li key={q} data-reveal data-reveal-delay={i * 60} className="border-t border-[#e2e2e2]">
+            <li
+              key={q}
+              data-reveal
+              data-reveal-delay={i * 60}
+              className={`rounded-[18px] transition-colors duration-300 ${isOpen ? "bg-white" : "bg-white/70 hover:bg-white"}`}
+            >
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={id}
                 onClick={() => setOpenIndex(isOpen ? null : i)}
-                className="relative flex min-h-[63.3px] w-full items-center py-3 pl-[19.5px] pr-[60px] text-left text-[clamp(16px,1.15vw,22px)] lg:text-[22px] text-[#222] transition-colors duration-200 hover:text-black"
+                className="relative flex min-h-[60px] w-full items-center py-3 pl-6 pr-[60px] text-left text-[clamp(16px,1.15vw,22px)] lg:text-[22px] text-[#222] transition-colors duration-200 hover:text-black"
               >
                 {q}
                 <Image
@@ -126,7 +146,7 @@ export default function Faq() {
               >
                 <div className="overflow-hidden">
                   <p
-                    className={`pb-5 pl-[19.5px] pr-[60px] text-[16px] leading-[26px] text-[#555] transition-opacity duration-300 ${
+                    className={`pb-6 pl-6 pr-[60px] text-[16px] leading-[26px] text-[#555] transition-opacity duration-300 lg:text-[18px] lg:leading-[29px] ${
                       isOpen ? "opacity-100" : "opacity-0"
                     }`}
                   >
@@ -140,7 +160,7 @@ export default function Faq() {
       </ul>
 
       {/* Technology logos, scrolling slowly and faded on both sides */}
-      <div className="pointer-events-none absolute left-0 top-[1087px] hidden h-[214px] w-full lg:block">
+      <div className="pointer-events-none absolute left-0 top-[calc(1087px+var(--faq-shift))] hidden h-[214px] w-full lg:block">
         <LogoRow logos={LOGOS_ROW_1} shift={ROW_1_SHIFT} top={0} direction="left" />
         <LogoRow logos={LOGOS_ROW_2} shift={ROW_2_SHIFT} top={115} direction="right" />
         <div className="absolute left-0 top-0 h-full w-[510px] bg-gradient-to-r from-cream to-transparent" />
@@ -153,12 +173,12 @@ export default function Faq() {
         aria-hidden
         onMouseMove={followCursor}
         onMouseLeave={resetCircle}
-        className="absolute left-0 top-[958px] hidden h-[430px] w-full lg:block"
+        className="absolute left-0 top-[calc(958px+var(--faq-shift))] hidden h-[430px] w-full lg:block"
       />
 
       <div
         ref={circleRef}
-        className="relative mx-auto mt-16 flex size-[300px] items-center justify-center rounded-full bg-white/10 backdrop-blur-[5px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:pointer-events-none lg:absolute lg:left-[745px] lg:top-[958px] lg:mt-0 lg:size-[430px]"
+        className="relative mx-auto mt-16 flex size-[300px] items-center justify-center rounded-full bg-white/10 backdrop-blur-[5px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:pointer-events-none lg:absolute lg:left-[745px] lg:top-[calc(958px+var(--faq-shift))] lg:mt-0 lg:size-[430px]"
       >
         <span aria-hidden className="spin-slow pointer-events-none absolute inset-0 rounded-full border-[1.34px] border-[#c9d1d1]" />
         <p className="relative w-[86%] text-center font-display text-[clamp(28px,2.3vw,44px)] lg:text-[44px] capitalize leading-[1.18] text-black">

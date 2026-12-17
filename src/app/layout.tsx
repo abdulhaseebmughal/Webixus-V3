@@ -27,7 +27,7 @@ const didot = Bodoni_Moda({ subsets: ["latin"], variable: "--font-didot", weight
 export const metadata: Metadata = {
   title: "Webixus | AI Company and AI Production Studio",
   description:
-    "Webixus is an AI company and AI production studio. We build AI assistants trained on your voice and content and websites that turn attention into clients.",
+    "Webixus is the AI company for people who work for themselves. We map where you want to go and build the AI that gets you found on Google and ChatGPT and books the right clients.",
 };
 
 export default function RootLayout({

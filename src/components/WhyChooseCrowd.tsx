@@ -3,12 +3,13 @@ import ScrollWords from "@/components/ScrollWords";
 import Link from "next/link";
 import CrowdCanvas from "@/components/ui/crowd-canvas";
 import { ShaderMetal } from "@/components/ui/shader-metal";
+import ChapterPill from "@/components/about/ChapterPill";
 
 const CARDS = [
   {
     stat: "80+",
     label: "Projects Delivered",
-    text: "From AI assistants to websites to brand videos. Real projects for real businesses and every one delivered on time.",
+    text: "From AI assistants to websites to brand videos. Real projects for experts and small businesses and every one delivered on time.",
     bg: "bg-cream",
     lgLeft: "lg:left-[200px]",
     labelY: 174,
@@ -26,7 +27,7 @@ const CARDS = [
   {
     stat: "2024",
     label: "Building Since",
-    text: "Founded in 2024 with AI at the core. Strategy and AI and content and web all under one roof.",
+    text: "Founded in 2024 with AI at the core. Built for people who work for themselves.",
     bg: "bg-[#f0f1fe]",
     lgLeft: "lg:left-[1232px]",
     labelY: 149,
@@ -41,11 +42,15 @@ const CARDS = [
  * extra: height added at the bottom, with the crowd lifted by the same amount, for pages where the next
  * section overlaps this one, so the whole crowd stays visible above it.
  */
-/** joined: sits right under another dark section (Home), so only its bottom corners are rounded */
-export default function WhyChooseCrowd({ extra = 0, joined = false }: { extra?: number; joined?: boolean }) {
+/**
+ * joined: sits right under another dark section (Home), so only its bottom corners are rounded.
+ * about: chapter 02 of the About page (Why we exist): its chapter pill and anchor, and the link goes on to chapter 03.
+ */
+export default function WhyChooseCrowd({ extra = 0, joined = false, about = false }: { extra?: number; joined?: boolean; about?: boolean }) {
   return (
     <section data-tour="why"
-      className={`relative w-full overflow-hidden ${joined ? "rounded-b-[50px]" : "rounded-[50px]"} bg-black px-6 py-16 text-white lg:h-[calc(1230px+var(--extra))] lg:p-0`}
+      id={about ? "why" : undefined}
+      className={`relative w-full scroll-mt-24 overflow-hidden ${joined ? "rounded-b-[50px]" : "rounded-[50px]"} bg-black px-6 py-16 text-white lg:h-[calc(1230px+var(--extra))] lg:p-0`}
       style={{ ["--extra" as string]: `${extra}px` }}
     >
       {/* Background: liquid metal ribbons twisting through studio light. They start at the top of the
@@ -64,9 +69,15 @@ export default function WhyChooseCrowd({ extra = 0, joined = false }: { extra?: 
       </div>
 
       <div className="relative lg:static">
-        <Link href="/about" data-reveal className="flex h-16 w-[247px] items-center justify-center rounded-[40px] bg-lime text-[20px] capitalize leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
-          Why Choose Webixus
-        </Link>
+        {about ? (
+          <div className="lg:absolute lg:left-[203px] lg:top-[150px]">
+            <ChapterPill id="why" />
+          </div>
+        ) : (
+          <Link href="/about" data-reveal className="flex h-16 w-[247px] items-center justify-center rounded-[40px] bg-lime text-[20px] capitalize leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
+            Why Choose Webixus
+          </Link>
+        )}
 
         <p
           data-reveal
@@ -75,20 +86,20 @@ export default function WhyChooseCrowd({ extra = 0, joined = false }: { extra?: 
           style={{ ["--sw-from" as string]: "#6b6b6b", ["--sw-to" as string]: "#ffffff" }}
           className="mt-8 text-[clamp(26px,2.3vw,44px)] lg:text-[44px] leading-[1.364] [text-shadow:0_2px_22px_rgba(0,0,0,0.85)] lg:absolute lg:left-[200px] lg:top-[244px] lg:mt-0 lg:w-[1519px]">
           <span className="font-semibold">
-            Most studios hand you one piece and walk away. Webixus builds the whole system.
+            Big companies have whole teams. You have Webixus.
           </span>{" "}
           <span>
-            <ScrollWords text="AI that answers in your voice. Content that keeps you visible. A website that turns visitors into calls. Every part works together and keeps working long after launch." />
+            <ScrollWords text="That is why Webixus exists. The world is moving to AI that finds the right clients and answers them and books them. We build that whole system for people who work for themselves. Our best work is with people who want to show what they can do and prove it." />
           </span>
         </p>
 
         <a
-          href="/about"
+          href={about ? "#what" : "/about"}
           data-reveal="fade"
           data-reveal-delay="200"
           className="mt-8 block text-right text-[24px] capitalize leading-[12px] text-lime opacity-90 transition-opacity duration-200 hover:opacity-70 lg:absolute lg:right-[200px] lg:top-[598px] lg:mt-0 lg:whitespace-nowrap"
         >
-          Explore how we work
+          {about ? "See what we do" : "Explore how we work"}
         </a>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:mt-0 lg:block">

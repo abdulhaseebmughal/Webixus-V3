@@ -749,6 +749,287 @@ html {
   }
 }
 
+/* How It Works on the home page (HowSteps.tsx): the path to the goal drifts; the travelling dots rest with reduced motion */
+.how-march {
+  animation: how-march 1.6s linear infinite;
+}
+@keyframes how-march {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-march {
+    animation: none;
+  }
+  .how-dot {
+    display: none;
+  }
+}
+
+/* Who it is for (ForExperts.tsx): the small pictures play once the panel scrolls into view */
+.js [data-reveal] .expert-in {
+  opacity: 0;
+}
+.js [data-reveal].is-visible .expert-in,
+.js.reveal-fallback [data-reveal] .expert-in {
+  animation: expert-in 0.7s ease forwards;
+}
+@keyframes expert-in {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] .expert-in {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* System demo on the home page (SystemDemo.tsx): a step's cards fade in, the month bars rise, the live dot breathes */
+.demo-in {
+  animation: demo-in 0.6s ease both;
+}
+@keyframes demo-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.demo-grow {
+  transform-origin: bottom;
+  animation: demo-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes demo-grow {
+  from {
+    transform: scaleY(0.15);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.demo-live {
+  animation: demo-live 2s ease-in-out infinite;
+}
+@keyframes demo-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-in,
+  .demo-grow,
+  .demo-live {
+    animation: none;
+  }
+}
+
+/* Nordic hero (NordicHero.tsx): two soft cubes turn slowly, the next question fades into the ask box,
+   and the caret blinks once a question is typed */
+.nordic-cube {
+  animation: nordic-cube 42s linear infinite;
+}
+.nordic-cube-rev {
+  animation-direction: reverse;
+  animation-duration: 50s;
+}
+@keyframes nordic-cube {
+  from {
+    transform: rotateX(-24deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-24deg) rotateY(360deg);
+  }
+}
+.nordic-ask {
+  animation: nordic-ask 0.5s ease both;
+}
+@keyframes nordic-ask {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.nordic-caret {
+  animation: nordic-caret 1.06s steps(1, end) infinite;
+}
+@keyframes nordic-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nordic-cube,
+  .nordic-ask,
+  .nordic-caret {
+    animation: none;
+  }
+}
+
+/* Nordic How It Works (NordicSections.tsx): a dashed line that drifts, with a small lime dot travelling along it */
+.nordic-flow-line {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 50%, transparent 50%);
+  background-size: 10px 1px;
+  animation: nordic-flow-march 1.2s linear infinite;
+}
+.nordic-flow-line::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #bcea3e;
+  animation: nordic-flow-dot 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes nordic-flow-march {
+  to {
+    background-position: 10px 0;
+  }
+}
+@keyframes nordic-flow-dot {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 7px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nordic-flow-line,
+  .nordic-flow-line::after {
+    animation: none;
+  }
+}
+
+/* Light card system (ServiceEngine.tsx): dashed lines that drift, a dot that travels out to each answer card,
+   and the name on that card that brightens when the dot arrives. Paused unless the card is on screen */
+.engine-march {
+  animation: engine-march 1.1s linear infinite;
+}
+.engine-pulse {
+  stroke-dasharray: 0.01 100;
+  opacity: 0;
+  animation: engine-pulse 4.4s linear infinite;
+}
+.engine-hit {
+  opacity: 0.6;
+  animation: engine-hit 4.4s ease infinite;
+}
+@keyframes engine-march {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+@keyframes engine-pulse {
+  0%,
+  62% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  66% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96% {
+    stroke-dashoffset: -96;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+@keyframes engine-hit {
+  0%,
+  90% {
+    opacity: 0.6;
+  }
+  97% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .engine-march,
+  .engine-pulse,
+  .engine-hit {
+    animation: none;
+  }
+}
+
+/* Service diagram (ServiceVenn.tsx): the dotted circles and the arrows drift slowly, as if the work keeps turning */
+.venn-dash {
+  animation: venn-dash 9s linear infinite;
+}
+.venn-dash-rev {
+  animation: venn-dash 11s linear infinite reverse;
+}
+.venn-march {
+  animation: venn-march 2.4s linear infinite;
+}
+@keyframes venn-dash {
+  to {
+    stroke-dashoffset: -42;
+  }
+}
+@keyframes venn-march {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+/* On phones the diagram is narrow: its words grow so they stay readable (sizes are in diagram units) */
+@media (max-width: 767px) {
+  .venn-label {
+    font-size: 15px;
+  }
+  .venn-center {
+    font-size: 13px;
+  }
+  .venn-pair {
+    font-size: 8.5px;
+  }
+  .venn-step {
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .venn-dash,
+  .venn-dash-rev,
+  .venn-march {
+    animation: none;
+  }
+}
+
+/* Second home hero (HeroTwo.tsx): the slow row of client names. Two equal copies, so moving by half loops cleanly */
+.hero-two-marquee {
+  animation: hero-two-marquee 70s linear infinite;
+}
+@keyframes hero-two-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-two-marquee {
+    animation: none;
+  }
+}
+
 /* Logo marquee rows (distance is set per row with --shift) */
 .marquee-left {
   animation: marquee-left 40s linear infinite;
@@ -871,6 +1152,26 @@ html {
   }
   to {
     opacity: 1;
+  }
+}
+
+/* About "Your next step": the answer card rises in softly each time a line is picked */
+.about-step-in {
+  animation: about-step-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes about-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-step-in {
+    animation: none;
   }
 }
 
@@ -1330,13 +1631,12 @@ label {
   0%, 30%, 62%, 100% { box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(188, 234, 62, 0); }
   44% { box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(188, 234, 62, 0.35); }
 }
+/* Hover only brightens the pill: it never moves */
 .gs-pill {
-  transition: transform 0.4s var(--ease-out), border-color 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
+  transition: box-shadow 0.35s ease, background-color 0.35s ease;
 }
 @media (hover: hover) {
   .gs-pill:hover {
-    transform: translateY(-3px);
-    border-color: #bcea3e;
     background-color: #ffffff;
     box-shadow: 0 16px 34px -16px rgba(30, 40, 20, 0.35);
   }
@@ -1349,57 +1649,15 @@ label {
   82% { box-shadow: 0 0 0 3px rgba(139, 196, 61, 0.35); }
 }
 
-/* The line between two joined dark sections: a soft green light runs along it; on hover it fills from the middle */
-.flow-divider {
-  position: relative;
-  padding-block: 14px;
-  cursor: default;
-}
-.flow-line {
-  position: relative;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.14);
-}
-.flow-line::before {
-  content: "";
-  position: absolute;
-  inset: -1px 0;
-  background-image: linear-gradient(90deg, transparent, #bcea3e 50%, transparent);
-  background-repeat: no-repeat;
-  background-size: 28% 100%;
-  filter: drop-shadow(0 0 6px rgba(188, 234, 62, 0.75));
-  animation: flow-run 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-.flow-line::after {
-  content: "";
-  position: absolute;
-  inset: -0.5px 0;
-  background: #bcea3e;
-  box-shadow: 0 0 14px rgba(188, 234, 62, 0.6);
-  transform: scaleX(0);
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (hover: hover) {
-  .flow-divider:hover .flow-line::after {
-    transform: scaleX(1);
-  }
-}
-@keyframes flow-run {
-  from { background-position: -45% 0; }
-  to { background-position: 145% 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .gs-flow,
   .gs-node,
-  .gs-booked,
-  .flow-line::before {
+  .gs-booked {
     animation: none;
   }
   .gs-flow {
     opacity: 0;
   }
-  .flow-line::after,
   .gs-pill {
     transition: none;
   }
@@ -1539,3 +1797,16 @@ label {
     transform: none;
   }
 }
+
+/* About mascot thought bubble: a clean soft card, so it never looks like the outlined About Our Studio button */
+.crit-bubble-cloud { background: #ffffff; border-radius: 18px; box-shadow: 0 1px 2px rgba(20, 25, 20, 0.05), 0 14px 34px -16px rgba(20, 25, 20, 0.3); }
+.crit-bubble-cloud .crit-cloud { display: none; }
+.crit-bubble-cloud::before,
+.crit-bubble-cloud::after { background: #ffffff; border: 0; box-shadow: 0 4px 12px -4px rgba(20, 25, 20, 0.25); }
+
+/* How It Works step tags: the soft circles slide out from behind the pill on hover of the block */
+.how-tag-dot { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+article:hover .how-tag-dot { transform: translateX(6px); }
+article:hover .how-tag-dot + .how-tag-dot { transform: translateX(12px); }
+article:hover .how-tag-dot + .how-tag-dot + .how-tag-dot { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) { .how-tag-dot { transition: none; } }

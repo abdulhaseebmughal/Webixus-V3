@@ -1,13 +1,16 @@
 import Image from "next/image";
-import Link from "next/link";
 import { PhotoDeck, type DeckPhoto } from "@/components/ui/photo-deck";
+import ChapterPill from "@/components/about/ChapterPill";
 
-/** How We Work: four steps, each said in one clear line, as a deck of photos (public/assets/About Work) */
+/**
+ * How We Work: the real four steps every client goes through, each said in one clear line, as a deck of photos
+ * (public/assets/About Work). The same steps as the service pages: Free Growth Check, first call, build, your yes.
+ */
 const STEPS: DeckPhoto[] = [
-  { src: "/assets/About Work/Discover.png", title: "Discover", place: "We listen first. Your goals and your clients and what holds you back." },
-  { src: "/assets/About Work/Strategy.png", title: "Strategize", place: "We choose the one system that brings you the most of the right clients." },
-  { src: "/assets/About Work/Design.png", title: "Design & Develop", place: "We build your AI and website and content in your voice and brand." },
-  { src: "/assets/About Work/Laucnch.png", title: "Launch & Scale", place: "We launch it and measure it and improve it every month." },
+  { src: "/assets/About Work/Strategy.png", title: "Your Growth Plan", place: "Start with the Free Growth Check. In about 3 minutes you see where you want to go and what is in the way." },
+  { src: "/assets/About Work/Discover.png", title: "First Call", place: "You talk to our founder Abdul Haseeb. There is no sales team. Together you choose what fits you." },
+  { src: "/assets/About Work/Design.png", title: "We Build", place: "We build the AI that gets you found and answers in your voice and books the right clients." },
+  { src: "/assets/About Work/Laucnch.png", title: "You Approve", place: "Nothing goes live without your yes. Then it works for you while you take the calls." },
 ];
 
 type Insets = readonly [string, string, string, string]; // top right bottom left (Figma values)
@@ -126,13 +129,13 @@ const TINTS = [
 export default function CoreValue() {
   return (
     <section data-tour="process" id="how-we-work" className="relative w-full scroll-mt-[100px] px-6 py-16 md:px-10 lg:px-[200px] lg:py-[150px]">
-      {/* The lime pill (it turns black on hover), the heading under it, then the steps as a photo deck */}
-      <Link href="/about" data-reveal className="mx-auto flex h-16 w-[214px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] btn-hover">
-        How We Work
-      </Link>
+      {/* The chapter pill, the heading under it, then the steps as a photo deck */}
+      <div className="flex justify-center">
+        <ChapterPill id="how-we-work" />
+      </div>
 
       <h2 data-reveal data-reveal-delay="100" className="mx-auto mt-8 max-w-[900px] text-balance text-center font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:mt-[30px]">
-        Built Around Your Business Rather Than a One Size Fits All Package
+        From Your First Question to Booked Calls in Four Steps
       </h2>
 
       {/* Photos on the left, the step and its line on the right. The reveal sits on this wrapper so it never

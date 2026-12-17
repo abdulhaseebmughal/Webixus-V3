@@ -27,7 +27,7 @@ export type ProjectCaseData = {
   /** The client video and, when there is no written quote, a plain line about it */
   video?: { src?: string; note?: string };
   client: { name: string; role: string; photo?: string; profile?: string };
-  /** The service page this project belongs to (Web Solutions when not given) */
+  /** The service page this project belongs to (the services page when not given) */
   service?: { label: string; href: string };
 };
 
@@ -35,7 +35,8 @@ const IMG = "/Offers%20images/web%20solution";
 const PORTFOLIO = "/assets/portfolio";
 const NEW = "/projects";
 const AI = "/Offers%20images/AI%20solution";
-const AI_SERVICE = { label: "AI Solutions", href: "/services/ai-solutions" };
+// The older AI Solutions page is hidden for now (secondary): these projects point to the services page
+const AI_SERVICE = { label: "Our Services", href: "/services" };
 
 export const PROJECT_CASES: Record<string, ProjectCaseData> = {
   "tabiri-augustus": {

@@ -113,22 +113,25 @@ function ReviewCard({ r, copy }: { r: Review; copy: number }) {
 
 export default function ClientStories() {
   return (
-    <section data-tour="stories" className="relative w-full overflow-hidden py-16 lg:pb-[118px] lg:pt-[388px]">
-      <div className="px-6 lg:px-0">
-        <Link href="/client-voices" data-reveal className="flex h-16 w-[200px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] lg:absolute lg:left-[203px] lg:top-[150px] btn-hover">
-          Client Stories
-        </Link>
-
-        <h2 data-reveal data-reveal-delay="100" className="mt-8 whitespace-normal font-display text-[clamp(34px,2.9vw,56px)] lg:text-[55.68px] capitalize leading-[1.107] tracking-[-0.036em] lg:absolute lg:left-[902px] lg:top-[150px] lg:mt-0 lg:w-[749px] lg:whitespace-nowrap">
-          What Our Clients Say
-        </h2>
-        <p data-reveal data-reveal-delay="200" className="mt-4 text-[20px] leading-[30px] lg:absolute lg:left-[902px] lg:top-[232px] lg:mt-0 lg:w-[818px] lg:text-[28px] lg:leading-[36px] lg:tracking-[-0.006em]">
+    <section data-tour="stories" className="relative w-full overflow-hidden pt-20 md:pt-24 lg:pb-[118px] lg:pt-[150px]">
+      {/* Header: the pill and the heading on the left, the line under the heading on the right, bottoms aligned. No empty column */}
+      <div className="px-6 md:px-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,760px)] lg:items-end lg:gap-[100px] lg:px-[200px]">
+        <div>
+          <Link href="/client-voices" data-reveal className="flex h-16 w-[200px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] btn-hover">
+            Client Stories
+          </Link>
+          <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:mt-10 lg:text-[55.68px]">
+            What Our Clients Say
+          </h2>
+        </div>
+        <p data-reveal data-reveal-delay="200" className="mt-4 text-[18px] leading-[28px] text-[#2b2b2b] md:text-[20px] md:leading-[30px] lg:mt-0 lg:text-[24px] lg:leading-[36px]">
           Real feedback from founders and experts we have worked with. How the project went and what
           changed for them.
         </p>
       </div>
 
       {/* One review after another in a steady, endless row (the second copy makes the loop seamless) */}
+      <div className="mt-6 lg:mt-[60px]">
       <ReviewMarquee>
         {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy === 1 ? true : undefined} className="review-copy flex shrink-0 gap-12 pr-12 lg:gap-[72px] lg:pr-[72px]">
@@ -138,6 +141,7 @@ export default function ClientStories() {
           </div>
         ))}
       </ReviewMarquee>
+      </div>
     </section>
   );
 }

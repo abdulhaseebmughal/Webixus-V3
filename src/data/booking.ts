@@ -1,5 +1,5 @@
 /**
- * D10: the booking link for the main offer page (/services/chosen-system).
+ * D10: the booking link for the main offer page (/services/found-trusted-booked).
  * Empty: every main button opens the Free Growth Check dialog.
  * Filled (a full https link): every main button goes to this link instead.
  *

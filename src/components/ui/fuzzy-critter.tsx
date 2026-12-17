@@ -9,7 +9,8 @@ import type * as THREE from "three";
  * makes its neighbours glance over. Three.js is only fetched once the creature is near the viewport.
  */
 
-export type CritterShape = "cloud" | "flower" | "cube" | "triangle" | "bean" | "puff" | "ball" | "egg" | "heart";
+/** funnel, pin, bubble, bars and play are the five service toys' own shapes (src/data/service-toys.ts) */
+export type CritterShape = "cloud" | "flower" | "cube" | "triangle" | "bean" | "puff" | "ball" | "egg" | "heart" | "funnel" | "pin" | "bubble" | "bars" | "play";
 export type CritterEyes = "pills" | "short" | "dashes" | "big";
 
 type Lib = {
@@ -56,7 +57,7 @@ const EYES: Record<CritterEyes, [number, number, number, number]> = {
   dashes: [0.038, 0.13, 1.2, 0.15],
   big: [0.068, 0.11, 0, 0.115],
 };
-const EYE_LINE: Record<CritterShape, number> = { cloud: 0.05, flower: 0.05, cube: 0.05, triangle: -0.16, bean: 0.02, puff: -0.03, ball: 0.03, egg: 0.04, heart: 0.07 };
+const EYE_LINE: Record<CritterShape, number> = { cloud: 0.05, flower: 0.05, cube: 0.05, triangle: -0.16, bean: 0.02, puff: -0.03, ball: 0.03, egg: 0.04, heart: 0.07, funnel: 0.22, pin: 0.16, bubble: 0.1, bars: -0.07, play: 0 };
 
 const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -143,9 +144,70 @@ function bodyGeometry(L: Lib, shape: CritterShape): THREE.BufferGeometry {
     s.absarc(-half + rad, 0, rad, Math.PI / 2, (Math.PI * 3) / 2, false);
     return puffUp(L, s);
   }
-  const pts = [[0, 0.6], [-0.66, -0.46], [0.66, -0.46]], cut = 0.16, s = new L.T.Shape();
+  // Growth bars (The Growth Blueprint): three bars on one line, each taller than the last. Thin bevel and real gaps
+  // so they stay three bars under the fur; the face sits on the middle bar
+  if (shape === "bars") {
+    const w = 0.32, gap = 0.36, bottom = -0.6, tops = [-0.12, 0.22, 0.6];
+    const bars = tops.map((top, i) => {
+      const x0 = -1.5 * w - gap + i * (w + gap), x1 = x0 + w;
+      return roundedPolygon(L, [[x0, bottom], [x1, bottom], [x1, top], [x0, top]], 0.1);
+    });
+    const g = new L.T.ExtrudeGeometry(bars, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.05, bevelSegments: 5, curveSegments: 12 });
+    g.center();
+    return smooth(L, g);
+  }
+  // A funnel (Found · Trusted · Booked): people who find you go in at the wide top, booked calls come out below
+  if (shape === "funnel")
+    return puffUp(L, roundedPolygon(L, [[-0.12, -0.62], [0.12, -0.62], [0.12, -0.16], [0.62, 0.42], [0.62, 0.62], [-0.62, 0.62], [-0.62, 0.42], [-0.12, -0.16]], 0.08));
+  // A map pin (Found Everywhere): a round head with a soft point at the bottom
+  if (shape === "pin") {
+    const cy = 0.12, R = 0.46, tip = -0.72, beta = Math.acos(R / (cy - tip)), a0 = -Math.PI / 2 + beta;
+    const ux = Math.cos(a0) * R, uy = cy + Math.sin(a0) * R; // right tangent point
+    const len = Math.hypot(ux, uy - tip), c = 0.09;
+    const ax = (ux / len) * c, ay = tip + ((uy - tip) / len) * c;
+    const s = new L.T.Shape();
+    s.moveTo(ax, ay);
+    s.lineTo(ux, uy);
+    s.absarc(0, cy, R, a0, Math.PI - a0, false);
+    s.lineTo(-ax, ay);
+    s.quadraticCurveTo(0, tip, ax, ay);
+    return puffUp(L, s);
+  }
+  // A speech bubble (Booked in Your Voice): a soft rounded box with a little tail at the bottom left
+  if (shape === "bubble") {
+    const a = 0.62, b = 0.44, cy = 0.1, e = 2 / 3, steps = 180;
+    const P = (t: number): [number, number] => [a * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** e, cy + b * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** e];
+    const t1 = Math.PI + 0.95, t2 = Math.PI + 1.35, s = new L.T.Shape();
+    let tail = false;
+    for (let k = 0; k <= steps; k++) {
+      const t = (k / steps) * Math.PI * 2;
+      if (t > t1 && t < t2) continue;
+      if (t >= t2 && !tail) {
+        const p1 = P(t1), p2 = P(t2);
+        s.lineTo(p1[0], p1[1]);
+        s.quadraticCurveTo(-0.42, -0.68, p2[0], p2[1]);
+        tail = true;
+      }
+      const [x, y] = P(t);
+      if (k) s.lineTo(x, y);
+      else s.moveTo(x, y);
+    }
+    return puffUp(L, s);
+  }
+  // A play button pointing right (AI Website Tour), moved so its face sits in the middle
+  if (shape === "play") {
+    const g = puffUp(L, roundedPolygon(L, [[-0.46, 0.6], [-0.46, -0.6], [0.62, 0]], 0.22));
+    g.translate(0.15, 0, 0);
+    return g;
+  }
+  return puffUp(L, roundedPolygon(L, [[0, 0.6], [-0.66, -0.46], [0.66, -0.46]], 0.16));
+}
+
+/** A polygon (counter clockwise) with each corner rounded off `cut` along its edges */
+function roundedPolygon(L: Lib, pts: number[][], cut: number) {
+  const s = new L.T.Shape(), n = pts.length;
   pts.forEach((p, k) => {
-    const prev = pts[(k + 2) % 3], next = pts[(k + 1) % 3];
+    const prev = pts[(k + n - 1) % n], next = pts[(k + 1) % n];
     const lp = Math.hypot(prev[0] - p[0], prev[1] - p[1]), ln = Math.hypot(next[0] - p[0], next[1] - p[1]);
     const a = [p[0] + ((prev[0] - p[0]) * cut) / lp, p[1] + ((prev[1] - p[1]) * cut) / lp];
     const b = [p[0] + ((next[0] - p[0]) * cut) / ln, p[1] + ((next[1] - p[1]) * cut) / ln];
@@ -154,7 +216,7 @@ function bodyGeometry(L: Lib, shape: CritterShape): THREE.BufferGeometry {
     s.quadraticCurveTo(p[0], p[1], b[0], b[1]);
   });
   s.closePath();
-  return puffUp(L, s);
+  return s;
 }
 
 function strandCard() {
@@ -204,9 +266,14 @@ export type FuzzyCritterProps = {
   suppressClickRef?: React.MutableRefObject<boolean>;
   /** Called after the creature hops from a click or keypress */
   onActivate?: () => void;
+  /**
+   * Only a picture: no button of its own, so it can sit inside a link (the Services menu). It still looks after the
+   * cursor, blinks and hops now and then; a parent can make it hop through `api`.
+   */
+  decorative?: boolean;
 };
 
-export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff", fur: furLen = 1, gaze = 1, strands: strandsProp, size = 180, scale = 1, className = "", label = "Fuzzy mascot. Press to make it hop.", style: boxStyle, seed = 0, api, onBodyPointerDown, suppressClickRef, onActivate }: FuzzyCritterProps) {
+export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff", fur: furLen = 1, gaze = 1, strands: strandsProp, size = 180, scale = 1, className = "", label = "Fuzzy mascot. Press to make it hop.", style: boxStyle, seed = 0, api, onBodyPointerDown, suppressClickRef, onActivate, decorative = false }: FuzzyCritterProps) {
   const boxRef = React.useRef<HTMLDivElement>(null);
   const stageRef = React.useRef<HTMLDivElement>(null);
   const hopRef = React.useRef<() => void>(() => {});
@@ -269,7 +336,9 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
       const geo = bodyGeometry(L, shape);
       geo.computeBoundingBox();
       const front = geo.boundingBox ? geo.boundingBox.max.z : 0.3;
-      const yaw = -0.22 + hash(seed * 3.3 + 1) * 0.3;
+      // Growth bars turn less, so the three bars never slide in front of each other
+      const turn = shape === "bars" ? 0.35 : 1;
+      const yaw = (-0.22 + hash(seed * 3.3 + 1) * 0.3) * turn;
       const core = new T.Mesh(geo, new T.MeshBasicMaterial({ color: new T.Color(rootCol) }));
       const [er, el, tilt, gap] = EYES[eyes];
       const eyeY = EYE_LINE[shape];
@@ -471,7 +540,7 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
         });
         const turnK = Math.min(gaze, 1.8);
         inner.rotation.x = 0.16 - gy * 0.12 * turnK;
-        inner.rotation.y = yaw + spin + gx * 0.22 * turnK;
+        inner.rotation.y = yaw + spin + gx * 0.22 * turnK * turn;
         if (grounded) spinV += (-spin * 60 - spinV * 9) * dt;
         else spinV *= 1 - 0.3 * dt;
         spin += spinV * dt;
@@ -597,9 +666,10 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
   }, [shape, rootCol, tipCol, eyes, eyeColor, furLen, gaze, strandsProp, size, scale, seed, H, unitPx, floorPx, bodyR, api]);
 
   return (
-    <div ref={boxRef} className={`pointer-events-none absolute z-20 ${className}`} style={{ width: size, height: H, ...boxStyle }}>
+    <div ref={boxRef} aria-hidden={decorative || undefined} className={`pointer-events-none absolute z-20 ${className}`} style={{ width: size, height: H, ...boxStyle }}>
       <div ref={stageRef} className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
-      {!still && ready ? (
+      {/* With reduced motion it does not hop, but a creature that opens something stays pressable */}
+      {ready && !decorative && (!still || onActivate) ? (
         <button
           type="button"
           aria-label={label}

@@ -1,4 +1,6 @@
-import { OFFER_PAGES } from "@/lib/offers";
+// The five services. The older service areas (OFFER_PAGES in src/lib/offers.tsx) are secondary and hidden.
+// import { OFFER_PAGES } from "@/lib/offers";
+import { SERVICE_PAGES } from "@/data/service-pages";
 import { COMPANY } from "@/data/critter-knowledge";
 import { plain } from "@/lib/plain";
 import { ROLES, type GrowthReport, type GrowthTurn } from "@/lib/growth-check";
@@ -58,14 +60,14 @@ const SCRIPT_SV = [
 ] as const;
 
 function systemPrompt(role: string, answers: number, swedish: boolean) {
-  const services = OFFER_PAGES.map((p) => `- ${p.name}: ${p.hero.text}`).join("\n");
+  const services = SERVICE_PAGES.map((p) => `- ${p.name} (/services/${p.slug}): ${p.offer?.heroText ?? p.card.subline}`).join("\n");
   const finish = answers >= MAX_ANSWERS;
   const stage = answers < 2 ? "vision" : answers < MAX_ANSWERS ? "friction" : "lift";
   return `You run the Free Growth Check on the Webixus website. Webixus is an AI company and AI production studio.
 The visitor is a ${role}. You are a calm senior growth advisor having a short conversation with them.
 
-The main offer: the AI Growth System for advisors, founders and coaches. We get them found on Google and in ChatGPT and other AI answers. An AI trained on their own knowledge and tone answers visitors at any hour, qualifies them and books calls. Webixus sets it up, trains them and keeps it running every month.
-Other services:
+Webixus is the AI company for people who work for themselves: consultants, coaches, founders, advisors and any expert who runs their work alone. The main offer: the AI Growth System. We get them found on Google and in ChatGPT and other AI answers. An AI trained on their own knowledge and tone answers visitors at any hour, qualifies them and books calls. Webixus sets it up, trains them and keeps it running every month.
+Our five services:
 ${services}
 ${COMPANY.map((c) => `- ${c}`).join("\n")}
 

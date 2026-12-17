@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Resources | Webixus",
   description:
-    "Guides pricing case studies and answers to help you plan your next digital project with Webixus.",
+    "Honest answers and real client stories and a free personal growth plan to help you take your next step with Webixus.",
 };
 
 export default function ResourcesPage() {
@@ -16,11 +16,12 @@ export default function ResourcesPage() {
     <main className="site-canvas mx-auto w-full max-w-[1920px] overflow-x-clip bg-cream">
       <Navbar active="Resources" />
       <InnerHero
-        title="Guides and Answers for Your Next Project."
-        text="Real case studies and clear pricing and honest answers. Everything you need to plan your next step with confidence."
+        title="Honest Answers Before You Start."
+        text="Real client stories and short honest answers and a free personal growth plan. Everything you need to take your next step with confidence."
       />
-      <ResourcesHub />
-      <Faq />
+      {/* The FAQ first (the menu's FAQs link lands here), then the other resources */}
+      <Faq first />
+      <ResourcesHub overlap={false} />
       <Footer email="haseeb@webixus.com" logo="full" />
     </main>
   );

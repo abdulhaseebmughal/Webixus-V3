@@ -7,6 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return SERVICE_PAGES.filter((s) => s.offer).map((s) => ({
     url: `${SITE_URL}/services/${s.slug}`,
     changeFrequency: "monthly",
-    priority: s.slug === "chosen-system" ? 1 : 0.8,
+    priority: s.slug === "found-trusted-booked" ? 1 : 0.8,
   }));
 }

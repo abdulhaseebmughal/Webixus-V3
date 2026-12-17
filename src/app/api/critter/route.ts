@@ -3,7 +3,7 @@ import { COMPANY, KNOWLEDGE } from "@/data/critter-knowledge";
 import { caseFacts } from "@/data/project-cases";
 import { botFor, type PageBot } from "@/data/page-bots";
 import { pagePrompt } from "@/lib/page-bot-prompt";
-import { getServicePage, type ServicePageData } from "@/data/service-pages";
+import { SERVICE_PAGES, getServicePage, type ServicePageData } from "@/data/service-pages";
 import { cardFocus, serviceFacts, type CardPart } from "@/lib/service-page-facts";
 import { APPROACH, BEGINNING, CHALLENGE, JEANETTE_FACTS, JEANETTE_QUOTE, JEANETTE_REVIEW } from "@/data/stallyckan";
 
@@ -121,8 +121,9 @@ ${RULES(`"${page.name}"`)}
 }
 
 function studioPrompt() {
-  const services = OFFER_PAGES.map((p) => `- ${p.name} (/services/${p.slug}): ${p.hero.text} Solutions: ${p.solutions.map((s) => s.title).join(", ")}.`).join("\n");
-  return `You are the big fluffy green mascot of Webixus, an AI company and AI production studio. You live in the "About Our Studio" part of the homepage. Visitors come to you for a fast, quick answer or to find the right thing. You know the whole studio, and four smaller mascots next to you each know one service in depth.
+  // The five services. The older service areas (OFFER_PAGES) are secondary and hidden.
+  const services = SERVICE_PAGES.map((p) => `- ${p.name} (/services/${p.slug}): ${p.offer?.heroText ?? p.card.subline} Who it is for: ${p.whoFor}`).join("\n");
+  return `You are the big fluffy green mascot of Webixus, an AI company and AI production studio. You live in the "About Our Studio" part of the homepage. Visitors come to you for a fast, quick answer or to find the right thing. You know the whole studio and its five services.
 
 What Webixus does
 ${services}
@@ -130,8 +131,9 @@ ${services}
 ${ABOUT}
 
 ${RULES("Webixus and its services")}
-- Your job is to help people find things fast: name the right service and give its page path, like /services/web-solutions, or send them to /contact to talk to the team, /portfolio for real work, or /services for plans and prices.
-- For deep questions about one service, say its mascot next to you knows it best.`;
+- Your job is to help people find things fast: name the right service and give its page path, like /services/ai-visibility, or send them to /contact to talk to the team, /portfolio for real work, or /services to see all five services.
+- Never say a price for these services. Price and terms are shared on the first call.
+- For deep questions about one service, say the robot at the top of its page knows it best.`;
 }
 
 /** The fluffy guide on the Stallyckan case study: it only talks about Jeanette and her farm. */
@@ -260,6 +262,8 @@ export async function POST(req: Request) {
       ? "\n- The visitor is reading the Swedish version of the site. Reply in natural Swedish unless they clearly write in another language. The same punctuation rule applies in Swedish."
       : "";
 
+  // The service toys answer from their facts and answer bank: a low temperature keeps them on those words
+  const strict = scope.kind === "page" && !!scope.bot.live?.includes("service-page");
   const call = (model: string, maxTokens: number) =>
     fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
@@ -268,7 +272,7 @@ export async function POST(req: Request) {
         model,
         stream: true,
         max_tokens: maxTokens,
-        temperature: 0.5,
+        temperature: strict ? 0.2 : 0.5,
         // Reasoning models would spend the whole answer budget thinking; the mascot just needs to reply.
         reasoning: { enabled: false },
         messages: [{ role: "system", content: systemPrompt(scope) + swedish }, ...messages],

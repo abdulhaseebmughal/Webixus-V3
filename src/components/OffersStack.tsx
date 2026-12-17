@@ -28,7 +28,7 @@ type Theme = {
 
 /** Card look per service. Every line of text and the links come from src/data/service-pages.ts. */
 const LOOK: Record<string, { theme: Theme }> = {
-  "chosen-system": {
+  "found-trusted-booked": {
     theme: {
       card: "bg-black text-white",
       muted: "text-white/70",
@@ -53,7 +53,7 @@ const LOOK: Record<string, { theme: Theme }> = {
       cta: "bg-black text-white",
     },
   },
-  "vision-friction-lift": {
+  "growth-blueprint": {
     theme: {
       card: "bg-[#f0f1fe] text-[#111616]",
       muted: "text-[#111616]/70",
@@ -61,7 +61,7 @@ const LOOK: Record<string, { theme: Theme }> = {
       cta: "bg-black text-white",
     },
   },
-  "guided-walkthrough": {
+  "ai-website-tour": {
     theme: {
       card: "bg-[#f8eaed] text-[#111616]",
       muted: "text-[#111616]/70",
@@ -301,17 +301,9 @@ export default function OffersStack() {
         })}
       </div>
 
-      {/* Controls: previous / next and a chip per offer. All of them bring that offer to the front. */}
+      {/* Controls: a chip per offer. Each brings that offer to the front (no arrow buttons) */}
       <div className="relative z-20 mt-10 flex flex-col items-center gap-5 lg:mt-14">
         <div className="flex flex-wrap items-center justify-center gap-2 lg:gap-3">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label="Previous offer"
-            className="btn-hover flex size-11 items-center justify-center rounded-full border border-black/80 text-[18px] lg:size-12"
-          >
-            ←
-          </button>
           {OFFERS.map((offer, i) => (
             <button
               key={offer.id}
@@ -325,14 +317,6 @@ export default function OffersStack() {
               {offer.label}
             </button>
           ))}
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label="Next offer"
-            className="btn-hover flex size-11 items-center justify-center rounded-full border border-black/80 text-[18px] lg:size-12"
-          >
-            →
-          </button>
         </div>
         <p className="text-center text-[14px] text-[#6f7781] lg:text-[16px]">
           Drag swipe or click a card to bring it forward

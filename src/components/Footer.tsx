@@ -44,7 +44,8 @@ const HREFS: Record<string, string> = {
   About: "/about",
   "Case Studies": "/portfolio",
   Services: "/services",
-  FAQ: "#faq",
+  // The full FAQ lives on Resources (not every page has one)
+  FAQ: "/resources#faq",
   "Privacy Policy": "/privacy-policy",
   "Terms of Service": "/terms-of-service",
   LinkedIn: "https://www.linkedin.com/company/webixus",

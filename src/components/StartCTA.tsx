@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { sendInquiry } from "@/app/contact/actions";
 import { SERVICE_PAGES } from "@/data/service-pages";
 
 /**
- * The last section of the home page: one container. On the left a short pitch and the promises that matter; on the
+ * The last section of the home page: one container. On the left the button to the contact page, the heading and the
+ * promises that matter (kept short: no extra paragraph); on the
  * right a small form on a soft lime graph paper panel. The form sends through the same server action as the contact
  * page (src/app/contact/actions.ts): straight to the inbox, with a hidden field for bots and the visitor's own email
  * app as the fallback while mail is not set up. The Free Growth Check stays one click away for anyone not ready to write.
@@ -58,13 +60,12 @@ export default function StartCTA() {
       <div data-reveal="fade" className="grid overflow-hidden rounded-[28px] bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:rounded-[36px]">
         {/* The pitch */}
         <div className="flex flex-col justify-center px-7 py-12 sm:px-10 lg:px-[64px] lg:py-[72px]">
-          <span className="inline-flex h-12 w-fit items-center rounded-[40px] bg-lime px-6 text-[17px] text-[#0a0a0a] lg:h-14 lg:px-7 lg:text-[18px]">Ways to Start</span>
-          <h2 className="mt-7 text-balance font-display text-[clamp(38px,3.6vw,64px)] leading-[1.04] tracking-[-0.03em] text-[#0a0a0a] lg:mt-9 lg:text-[64px]">
+          <Link href="/contact" className="btn-hover inline-flex h-16 w-fit items-center justify-center rounded-[40px] bg-lime px-8 text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]">
+            Ways to Start
+          </Link>
+          <h2 className="mt-8 text-balance font-display text-[clamp(34px,2.9vw,56px)] leading-[1.107] tracking-[-0.036em] text-[#0a0a0a] lg:mt-10 lg:text-[55.68px]">
             Ready to grow with AI on your side?
           </h2>
-          <p className="mt-5 max-w-[520px] text-[18px] leading-[28px] text-black/70 lg:mt-6 lg:text-[21px] lg:leading-[32px]">
-            Tell us what you do and where you want to go. We read every message and answer with a clear next step.
-          </p>
           <ul className="mt-8 flex flex-col gap-3 lg:mt-10">
             {PROMISES.map((p) => (
               <li key={p} className="flex items-center gap-3 text-[16px] text-[#1f2328] lg:text-[18px]">

@@ -5,7 +5,6 @@ import InnerHero from "@/components/InnerHero";
 import OffersStack from "@/components/OffersStack";
 // import ServiceCards from "@/components/ServiceCards";
 import WhyChooseCrowd from "@/components/WhyChooseCrowd";
-import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 
@@ -53,7 +52,8 @@ export default function ServicesPage() {
       </section>
 
       <WhyChooseCrowd />
-      <Faq />
+      {/* No FAQ on the services pages (the full list is on Resources). A cream gap so the two black blocks do not touch */}
+      <div aria-hidden className="h-12 lg:h-[100px]" />
       <Footer email="haseeb@webixus.com" logo="full" />
     </main>
   );

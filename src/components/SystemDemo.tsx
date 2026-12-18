@@ -5,11 +5,12 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarCheck, Check, Flag, Map, Mail, MessageSquareText, Search, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 
 /**
- * The AI Growth System shown at work, so it is understood at a glance (home page). A row of chips (Get Found, Answer,
- * Book, We Run It) moves on by itself until someone picks one. In the middle a live table of today's visitors: where
- * they found you, what they asked, if they fit, and what happened. The chip in use lights its column, and the two
- * cards beside the table show that step up close. The names and questions are an illustration, not real people.
- * Calm motion, only while it is on screen. Visible copy follows the site rule: no commas, dashes or exclamation marks.
+ * The AI Growth System shown at work, so it is understood at a glance (home page). The steps (Plan, Get Found, Answer,
+ * Book, We Run It) move on by themselves: one line under the heading says the step, the table lights its column, and
+ * the two cards beside the table show that step up close. There is no row of step names (removed to keep the section
+ * short); it pauses while the pointer or focus is on it. In the middle a live table of today's visitors: where they
+ * found you, what they asked, if they fit, and what happened. The names and questions are an illustration, not real
+ * people. Calm motion, only while it is on screen. Visible copy follows the site rule: no commas, dashes or exclamation marks.
  */
 
 type TabId = "plan" | "found" | "answer" | "book" | "run";
@@ -274,16 +275,17 @@ function Table({ col }: { col: number }) {
 export default function SystemDemo() {
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
-  const picked = useRef(false);
+  // True while the pointer or keyboard focus is on it, so a step can be read without it moving on
+  const paused = useRef(false);
 
-  // Moves on by itself while on screen, until someone picks a chip
+  // Moves on by itself while on screen
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let id = 0;
     const io = new IntersectionObserver(([entry]) => {
       window.clearInterval(id);
-      if (entry.isIntersecting && !picked.current) id = window.setInterval(() => !picked.current && setI((n) => (n + 1) % TABS.length), AUTO_MS);
+      if (entry.isIntersecting) id = window.setInterval(() => !paused.current && setI((n) => (n + 1) % TABS.length), AUTO_MS);
     }, { threshold: 0.3 });
     io.observe(el);
     return () => {
@@ -295,30 +297,16 @@ export default function SystemDemo() {
   const tab = TABS[i];
 
   return (
-    <div ref={ref} className="mt-8 lg:mt-10">
-      {/* The steps */}
-      <div role="tablist" aria-label="How the system works" className="flex flex-wrap justify-center gap-x-3 gap-y-2 sm:gap-x-8 lg:gap-x-12">
-        {TABS.map((t, n) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={n === i}
-            onClick={() => {
-              picked.current = true;
-              setI(n);
-            }}
-            // Plain text steps with a small dot, not pill buttons
-            className={`inline-flex items-center gap-1.5 py-1 text-[13px] transition-colors duration-300 sm:gap-2 sm:text-[16px] lg:text-[18px] ${
-              n === i ? "font-semibold text-black" : "text-black/45 hover:text-black"
-            }`}
-          >
-            <span aria-hidden className={`size-2 rounded-full transition-colors duration-300 ${n === i ? "bg-lime" : "bg-black/15"}`} />
-            {t.chip}
-          </button>
-        ))}
-      </div>
-      <p key={tab.id} className="demo-in mx-auto mt-4 max-w-[680px] text-center text-[16px] leading-[25px] text-[#5b5f63] lg:text-[18px] lg:leading-[28px]">
+    <div
+      ref={ref}
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+      onFocus={() => (paused.current = true)}
+      onBlur={() => (paused.current = false)}
+      className="mt-6 lg:mt-7"
+    >
+      {/* The step in use, right under the heading. Room for two lines so the table below never jumps */}
+      <p key={tab.id} aria-live="polite" className="demo-in mx-auto min-h-[84px] max-w-[760px] text-balance text-center text-[18px] leading-[28px] text-[#2b2b2b] md:min-h-[60px] md:text-[20px] md:leading-[30px] lg:min-h-[72px] lg:text-[24px] lg:leading-[36px]">
         {tab.line}
         {tab.id === "plan" && (
           <>

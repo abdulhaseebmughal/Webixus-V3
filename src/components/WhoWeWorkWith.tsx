@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Check, FileText, Map as MapIcon, Search, type LucideIcon } from "lucide-react";
+import CardRail from "@/components/CardRail";
+import { ArrowUpRight, Briefcase, Check, GraduationCap, Map as MapIcon, Search, ShoppingBag, type LucideIcon } from "lucide-react";
 
 /**
  * Home: who Webixus is for, shown with real people instead of a list of job titles. Everyone here works for themselves
- * or runs their own small business. Each card is tied to what we actually did for them: the service they used, or a
- * website when it was a website. Every line is a confirmed fact from their case study, their own review, or the proof
- * already on the service page (src/data/client-voices.ts, src/data/service-pages.ts proofLine, src/data/stallyckan.ts).
+ * or runs their own small business. Each card is tied to what we actually did for them: the service they used, or what
+ * the website does for them (an outcome, not the technology). Every line is a confirmed fact from their case study,
+ * their own review, or the proof already on the service page (src/data/client-voices.ts, src/data/project-cases.ts,
+ * src/data/service-pages.ts proofLine, src/data/stallyckan.ts).
+ *
+ * The six cards are one sliding row (CardRail): three show at once on desktop, with arrows under the row.
+ * The whole card opens their story (a hand cursor anywhere on it). At rest the lower half is white inside a border in
+ * the card's own colour; on hover it turns the soft beige and the arrow turns black.
  *
  * The cards use the box look of the service pages (ServiceEngine): a cloud card, a soft graph paper picture with a
  * small drawing of the work, a stepped pixel edge, then an icon chip with the service, the line and the person.
@@ -26,13 +32,14 @@ type Tone = (typeof TONES)[keyof typeof TONES];
 const CARD = "#ebe8e2";
 
 type Kind = "visibility" | "blueprint" | "website";
-const KINDS: Record<Kind, { service: string; href?: string; icon: LucideIcon }> = {
+type Label = { service: string; href?: string; icon: LucideIcon };
+const KINDS: Record<Exclude<Kind, "website">, Label> = {
   visibility: { service: "Found Everywhere", href: "/services/ai-visibility", icon: Search },
   blueprint: { service: "The Growth Blueprint", href: "/services/growth-blueprint", icon: MapIcon },
-  website: { service: "Website", icon: FileText },
 };
 
-type Person = { kind: Kind; tone: Tone; role: string; name: string; business: string; line: string; story: string; image?: string };
+/** label: for a website, what it is for that person (the outcome), never just the word website */
+type Person = { kind: Kind; tone: Tone; role: string; name: string; business: string; line: string; story: string; image?: string; label?: Label };
 
 const IMG = "/Offers%20images/web%20solution";
 
@@ -65,6 +72,7 @@ const PEOPLE: Person[] = [
     business: "SWAGG Consulting",
     line: "Paid for the blueprint without being asked.",
     story: "/client-voices",
+    image: "/clinet%20voice/artem.jpg",
   },
   {
     kind: "website",
@@ -72,9 +80,10 @@ const PEOPLE: Person[] = [
     role: "Consultant",
     name: "Nneka Akwitti",
     business: "Beth Consulting",
-    line: "A new website delivered within the agreed timeline.",
+    line: "Turns first interest into a booked consultation.",
     story: "/case-studies/nneka-akwitti",
     image: `${IMG}/neka.jpg`,
+    label: { service: "Consulting System", icon: Briefcase },
   },
   {
     kind: "website",
@@ -82,9 +91,10 @@ const PEOPLE: Person[] = [
     role: "Strategist",
     name: "Tabiri Augustus",
     business: "AI learning strategist",
-    line: "Full documentation before a single line of code.",
+    line: "A clear path from his method to a booked free session.",
     story: "/case-studies/tabiri-augustus",
     image: `${IMG}/tabiri.jpg`,
+    label: { service: "AI Tutor Platform", icon: GraduationCap },
   },
   {
     kind: "website",
@@ -92,9 +102,10 @@ const PEOPLE: Person[] = [
     role: "Founder",
     name: "Rachel Edionwele",
     business: "Wholesome Bliss Bakery",
-    line: "Says the experience exceeded her expectations.",
+    line: "Customers now order in one tap on WhatsApp.",
     story: "/case-studies/rachel-edionwele",
     image: `${IMG}/rach.jpg`,
+    label: { service: "Business Website", icon: ShoppingBag },
   },
 ];
 
@@ -216,11 +227,23 @@ function SiteArt({ p, tone }: { p: Person; tone: Tone }) {
 }
 
 function Card({ p }: { p: Person }) {
-  const k = KINDS[p.kind];
+  const k = p.label ?? KINDS[p.kind as Exclude<Kind, "website">];
   const Icon = k.icon;
   const tone = p.tone;
+  const chip = (
+    <>
+      <span aria-hidden className="flex size-9 items-center justify-center rounded-[10px]" style={{ background: tone.bg, color: tone.deep }}>
+        <Icon className="size-[18px]" strokeWidth={1.6} />
+      </span>
+      {k.service}
+    </>
+  );
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[20px] transition-colors duration-200 hover:!bg-white" style={{ background: CARD }}>
+    // The whole card opens the story: the story link stretches over the card (its ::after), the service link sits above it
+    <article
+      className="group relative flex h-full flex-col overflow-hidden rounded-[20px] border-2 bg-white transition-colors duration-200 hover:bg-[var(--card)]"
+      style={{ borderColor: tone.bg, ["--card" as string]: CARD }}
+    >
       <div
         aria-hidden
         className="relative aspect-[572/420] overflow-hidden [container-type:inline-size]"
@@ -243,34 +266,27 @@ function Card({ p }: { p: Person }) {
           {p.kind === "blueprint" && <PlanArt p={p} tone={tone} />}
           {p.kind === "website" && <SiteArt p={p} tone={tone} />}
         </div>
+        {/* The stepped edge takes the colour of the words below: white at rest, beige on hover */}
         <div className="pointer-events-none absolute bottom-0 left-0 z-20">
           {PIXELS.map((row, r) => (
             <div key={r} className="flex h-[4.2cqw]">
               {row.map((on, c) => (
-                <span key={c} className={`size-[4.2cqw] shrink-0 transition-colors duration-200 ${on ? "group-hover:!bg-white" : ""}`} style={on ? { background: CARD } : undefined} />
+                <span key={c} className={`size-[4.2cqw] shrink-0 transition-colors duration-200 ${on ? "bg-white group-hover:bg-[var(--card)]" : ""}`} />
               ))}
             </div>
           ))}
         </div>
       </div>
 
-      <div className="relative flex flex-1 flex-col px-7 pb-7 pt-6 lg:px-8">
+      <div className="flex flex-1 flex-col px-7 pb-7 pt-6 lg:px-8">
         {/* The service behind the result: a link to its page when it is one of the five */}
         {k.href ? (
-          <Link href={k.href} className="inline-flex items-center gap-2.5 self-start text-[15px] font-semibold text-[#1f2328] transition-opacity duration-200 hover:opacity-60">
-            <span aria-hidden className="flex size-9 items-center justify-center rounded-[10px]" style={{ background: tone.bg, color: tone.deep }}>
-              <Icon className="size-[18px]" strokeWidth={1.6} />
-            </span>
-            {k.service}
+          <Link href={k.href} className="relative z-10 inline-flex items-center gap-2.5 self-start text-[15px] font-semibold text-[#1f2328] transition-opacity duration-200 hover:opacity-60">
+            {chip}
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-2.5 self-start text-[15px] font-semibold text-[#1f2328]">
-            <span aria-hidden className="flex size-9 items-center justify-center rounded-[10px]" style={{ background: tone.bg, color: tone.deep }}>
-              <Icon className="size-[18px]" strokeWidth={1.6} />
-            </span>
-            {k.service}
-          </span>
+          <span className="inline-flex items-center gap-2.5 self-start text-[15px] font-semibold text-[#1f2328]">{chip}</span>
         )}
         <h3 className="mt-4 text-[21px] leading-[28px] tracking-[-0.01em] text-[#1f2328] lg:text-[22px]">{p.line}</h3>
         <div className="mt-auto flex items-end justify-between gap-4 pt-6">
@@ -281,7 +297,7 @@ function Card({ p }: { p: Person }) {
           <Link
             href={p.story}
             aria-label={`Read the story of ${p.name}`}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-black transition-colors duration-300 hover:bg-black hover:text-white"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white text-black transition-colors duration-300 after:absolute after:inset-0 after:z-[5] after:rounded-[18px] after:content-[''] group-hover:border-black group-hover:bg-black group-hover:text-white"
           >
             <ArrowUpRight className="size-4" aria-hidden />
           </Link>
@@ -294,35 +310,36 @@ function Card({ p }: { p: Person }) {
 export default function WhoWeWorkWith() {
   return (
     <section data-tour="who" className="relative w-full bg-[#fefefe] px-6 pb-20 pt-6 md:px-10 lg:px-[200px] lg:pb-[140px] lg:pt-0">
-      <div className="lg:flex lg:items-end lg:justify-between lg:gap-20">
+      {/* Header as on the other home sections: the button and the heading on the left, the line on the right, bottoms aligned */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,760px)] lg:items-end lg:gap-[100px]">
         <div>
-          <span data-reveal className="inline-flex h-12 items-center rounded-[40px] bg-lime px-6 text-[17px] text-[#0a0a0a] lg:h-14 lg:px-7 lg:text-[18px]">
+          <Link href="/case-studies" data-reveal className="btn-hover inline-flex h-16 items-center justify-center rounded-[40px] bg-lime px-8 text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]">
             Who We Work With
-          </span>
-          <h2 data-reveal data-reveal-delay="100" className="mt-7 max-w-[860px] text-balance font-display text-[clamp(36px,3.4vw,64px)] leading-[1.06] tracking-[-0.03em] text-[#0a0a0a] lg:mt-9 lg:text-[64px]">
+          </Link>
+          <h2 data-reveal data-reveal-delay="100" className="mt-8 max-w-[860px] text-balance font-display text-[clamp(34px,2.9vw,56px)] leading-[1.107] tracking-[-0.036em] text-[#0a0a0a] lg:mt-10 lg:text-[55.68px]">
             Built for People Who Run Their Work Alone.
           </h2>
         </div>
-        <p data-reveal data-reveal-delay="200" className="mt-5 max-w-[520px] text-[18px] leading-[28px] text-black/70 lg:mt-0 lg:text-[20px] lg:leading-[31px]">
+        <p data-reveal data-reveal-delay="200" className="mt-4 text-[18px] leading-[28px] text-[#2b2b2b] md:text-[20px] md:leading-[30px] lg:mt-0 lg:text-[24px] lg:leading-[36px]">
           It does not matter what you do. If you work for yourself and want the right clients to find you and book you we have done this before. Here are a few of them.
         </p>
       </div>
 
-      {/* Phones: one swipe row so six cards do not make a long stack. From md up: a grid. */}
-      <ul data-reveal="fade" className="-mx-6 mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:mt-16 lg:grid-cols-3 lg:gap-8">
+      {/* One sliding row so six cards do not make a long block: one card on phones, two from md, three from lg, with arrows */}
+      <CardRail
+        aside={
+          <Link href="/client-voices" className="inline-flex items-center gap-2 text-[17px] font-semibold text-[#0a0a0a] transition-opacity duration-200 hover:opacity-60">
+            Read what all of them say
+            <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
+        }
+      >
         {PEOPLE.map((p) => (
-          <li key={p.name} className="w-[84%] shrink-0 snap-center md:w-auto">
+          <li key={p.name} className="w-[84%] shrink-0 snap-start md:w-[calc((100%-24px)/2)] lg:w-[calc((100%-64px)/3)]">
             <Card p={p} />
           </li>
         ))}
-      </ul>
-
-      <div className="mt-10 flex justify-center lg:mt-14">
-        <Link href="/client-voices" className="inline-flex items-center gap-2 text-[17px] font-semibold text-[#0a0a0a] transition-opacity duration-200 hover:opacity-60">
-          Read what all of them say
-          <ArrowUpRight className="size-4" aria-hidden />
-        </Link>
-      </div>
+      </CardRail>
     </section>
   );
 }

@@ -40,7 +40,7 @@ export default function GrowthSystem() {
             <h2
               data-reveal
               data-reveal-delay="100"
-              className="mx-auto mt-6 max-w-[900px] text-balance font-display text-[clamp(36px,3.2vw,60px)] leading-[1.06] tracking-[-0.03em] lg:mt-7 lg:text-[60px]"
+              className={`mx-auto mt-8 max-w-[900px] text-balance lg:mt-10 ${H2}`}
             >
               One System From Your Plan to Your Booked Calls.
             </h2>
@@ -77,17 +77,13 @@ export default function GrowthSystem() {
           {/* Goal then Problem then Solution: three colour blocks that stack while the page scrolls */}
           <HowSteps />
 
-          {/* The next step: no box around it, just the line and the two buttons */}
+          {/* The next step: no box around it, just one line and the two buttons */}
           <div
             data-reveal="fade"
             className="mt-14 flex flex-col items-center text-center lg:mt-[90px]"
           >
             <p className="font-display text-[32px] leading-[1.1] lg:text-[44px]">
               Start with a free growth check.
-            </p>
-            <p className="mt-3 max-w-[640px] text-[17px] leading-[26px] text-black/70 lg:mt-4 lg:text-[20px] lg:leading-[30px]">
-              A short chat with our AI. You get a personal plan in about 3
-              minutes. Free and no sales pitch.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:mt-10">
               <Link

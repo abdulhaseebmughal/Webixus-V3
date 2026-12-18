@@ -62,8 +62,17 @@ function LogoRow({ logos, shift, top, direction }: { logos: [string, number][]; 
  * The one FAQ of the site. items: the questions of this page (a service page passes its own); the site FAQ by default.
  * first: the FAQ is the first section under the page hero (Resources), so it slides over the hero with a rounded top
  * like the other first sections.
+ * more: a link under the questions to all of them (Home shows only five).
  */
-export default function Faq({ items = QUESTIONS, first = false }: { items?: [question: string, answer: string][]; first?: boolean }) {
+export default function Faq({
+  items = QUESTIONS,
+  first = false,
+  more,
+}: {
+  items?: [question: string, answer: string][];
+  first?: boolean;
+  more?: { href: string; label: string };
+}) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
@@ -86,9 +95,11 @@ export default function Faq({ items = QUESTIONS, first = false }: { items?: [que
     if (circleRef.current) circleRef.current.style.transform = "";
   };
 
-  // Desktop: the layout fits 9 closed questions above the logo band. Each one more pushes the band,
-  // the circle and the section down by one row (60px row + 10px gap) so nothing overlaps.
-  const shift = Math.max(0, items.length - 9) * 70;
+  // Desktop: the questions start at 400px and each closed row takes 70px (60px row + 10px gap). The circle under them
+  // starts at 958px. Below the last question there must stay room to open one answer (and the link to all questions),
+  // about 190px, so the list never runs into the circle. Five questions fit; each one more pushes the circle, the logo
+  // band and the section down by what is missing.
+  const shift = Math.max(0, 400 + items.length * 70 - 10 + 190 - 958);
 
   return (
     <section
@@ -111,53 +122,63 @@ export default function Faq({ items = QUESTIONS, first = false }: { items?: [que
       </div>
 
       {/* Each question is its own soft white row on the cream: spacing separates them, no divider lines */}
-      <ul className="relative z-10 mt-10 flex flex-col gap-2.5 lg:absolute lg:left-[567px] lg:top-[400px] lg:mt-0 lg:w-[1152px]">
-        {items.map(([q, a], i) => {
-          const isOpen = openIndex === i;
-          const id = `faq-answer-${i}`;
-          return (
-            <li
-              key={q}
-              data-reveal
-              data-reveal-delay={i * 60}
-              className={`rounded-[18px] transition-colors duration-300 ${isOpen ? "bg-white" : "bg-white/70 hover:bg-white"}`}
-            >
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={id}
-                onClick={() => setOpenIndex(isOpen ? null : i)}
-                className="relative flex min-h-[60px] w-full items-center py-3 pl-6 pr-[60px] text-left text-[clamp(16px,1.15vw,22px)] lg:text-[22px] text-[#222] transition-colors duration-200 hover:text-black"
+      <div className="relative z-10 mt-10 lg:absolute lg:left-[567px] lg:top-[400px] lg:mt-0 lg:w-[1152px]">
+        <ul className="flex flex-col gap-2.5">
+          {items.map(([q, a], i) => {
+            const isOpen = openIndex === i;
+            const id = `faq-answer-${i}`;
+            return (
+              <li
+                key={q}
+                data-reveal
+                data-reveal-delay={i * 60}
+                className={`rounded-[18px] transition-colors duration-300 ${isOpen ? "bg-white" : "bg-white/70 hover:bg-white"}`}
               >
-                {q}
-                <Image
-                  src="/assets/faq/chevron.svg"
-                  alt=""
-                  width={13.15}
-                  height={7.31}
-                  unoptimized
-                  className={`absolute right-[25.4px] top-1/2 -mt-[3.65px] transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-              <div
-                id={id}
-                role="region"
-                className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-              >
-                <div className="overflow-hidden">
-                  <p
-                    className={`pb-6 pl-6 pr-[60px] text-[16px] leading-[26px] text-[#555] transition-opacity duration-300 lg:text-[18px] lg:leading-[29px] ${
-                      isOpen ? "opacity-100" : "opacity-0"
-                    }`}
-                  >
-                    {a}
-                  </p>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={id}
+                  onClick={() => setOpenIndex(isOpen ? null : i)}
+                  className="relative flex min-h-[60px] w-full items-center py-3 pl-6 pr-[60px] text-left text-[clamp(16px,1.15vw,22px)] lg:text-[22px] text-[#222] transition-colors duration-200 hover:text-black"
+                >
+                  {q}
+                  <Image
+                    src="/assets/faq/chevron.svg"
+                    alt=""
+                    width={13.15}
+                    height={7.31}
+                    unoptimized
+                    className={`absolute right-[25.4px] top-1/2 -mt-[3.65px] transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+                <div
+                  id={id}
+                  role="region"
+                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                >
+                  <div className="overflow-hidden">
+                    <p
+                      className={`pb-6 pl-6 pr-[60px] text-[16px] leading-[26px] text-[#555] transition-opacity duration-300 lg:text-[18px] lg:leading-[29px] ${
+                        isOpen ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      {a}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+        {more && (
+          <Link href={more.href} className="mt-6 inline-flex items-center gap-2 pl-6 text-[16px] font-semibold text-[#0a0a0a] transition-opacity duration-200 hover:opacity-60 lg:text-[17px]">
+            {more.label}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </Link>
+        )}
+      </div>
 
       {/* Technology logos, scrolling slowly and faded on both sides */}
       <div className="pointer-events-none absolute left-0 top-[calc(1087px+var(--faq-shift))] hidden h-[214px] w-full lg:block">

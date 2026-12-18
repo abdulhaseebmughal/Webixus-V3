@@ -1857,3 +1857,19 @@ article:hover .how-tag-dot { transform: translateX(6px); }
 article:hover .how-tag-dot + .how-tag-dot { transform: translateX(12px); }
 article:hover .how-tag-dot + .how-tag-dot + .how-tag-dot { transform: translateX(18px); }
 @media (prefers-reduced-motion: reduce) { .how-tag-dot { transition: none; } }
+
+/* Proven Results (home): the middle column of projects drifts up a little while the gallery scrolls past, so the
+   two outer columns seem to slide around it. Browsers without scroll timelines simply show the plain grid. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .proj-drift {
+      animation: proj-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes proj-drift {
+  from { transform: translateY(70px); }
+  to { transform: translateY(-70px); }
+}

@@ -1,8 +1,8 @@
 /**
- * The questions and answers of the site FAQ (home, services, about, work, contact and resources).
+ * The questions and answers of the site FAQ (home shows five, Resources shows all; also work and contact).
  * The page AIs (src/data/page-bots.ts) learn from them too, so every answer is a confirmed fact:
  * no price, no timeline, no guarantee and no number that is not decided. Those are shared on the first call.
- * A service page shows its own five questions instead (offer.faq in src/data/service-pages.ts).
+ * The service pages show no FAQ (their own questions stay in offer.faq in src/data/service-pages.ts, not shown).
  * Every question and answer has its Swedish in src/lib/i18n/sv.ts.
  */
 export const FAQ: [question: string, answer: string][] = [
@@ -47,3 +47,15 @@ export const FAQ: [question: string, answer: string][] = [
     "Start your Free Growth Check. In about 3 minutes you get a personal growth plan. Then your first call is with our founder Abdul Haseeb. There is no sales team. Prefer to write? Use the Contact page or email haseeb@webixus.com and we reply within one business day.",
   ],
 ];
+
+/** Home shows only five of them (the rest are one click away on Resources), picked by question so the order can change */
+const HOME_PICK = [
+  "What does Webixus do?",
+  "I do not know where to start. Can you help?",
+  "What is the Free Growth Check?",
+  "What does it cost and how long does it take?",
+  "Can you guarantee results?",
+];
+export const HOME_FAQ = HOME_PICK.map((q) => FAQ.find(([question]) => question === q)).filter(
+  (item): item is [string, string] => Boolean(item),
+);

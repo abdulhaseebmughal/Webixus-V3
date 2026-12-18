@@ -11,6 +11,7 @@ import HomeServices from "@/components/HomeServices";
 import ClientStories from "@/components/ClientStories";
 import WhyChooseCrowd from "@/components/WhyChooseCrowd";
 import Faq from "@/components/Faq";
+import { HOME_FAQ } from "@/data/faq";
 import ProjectsGallery from "@/components/ProjectsGallery";
 // The earlier closing section (AI Growth System and the Growth Plan in two blocks) is kept in BuiltToMake.tsx
 // import BuiltToMake from "@/components/BuiltToMake";
@@ -33,7 +34,8 @@ export default function Home() {
       {/* Services and Why read as one dark block: plain black between them, no line */}
       <div aria-hidden className="relative z-[1] -my-px h-[30px] bg-black" />
       <WhyChooseCrowd joined />
-      <Faq />
+      {/* Five questions here; all of them on Resources */}
+      <Faq items={HOME_FAQ} more={{ href: "/resources#faq", label: "See all questions" }} />
       {/* <BuiltToMake /> */}
       <StartCTA />
       <Footer />

@@ -3,7 +3,6 @@ import Link from "next/link";
 import InnerHero from "@/components/InnerHero";
 import OfferSolutions from "@/components/OfferSolutions";
 import ServiceCtaButton from "@/components/ServiceCtaButton";
-import Faq from "@/components/Faq";
 import { TINT_ORDER, type Solution } from "@/lib/offers";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { primaryTarget } from "@/data/booking";
@@ -507,8 +506,7 @@ export default function ServicePage({ service }: { service: ServicePageData }) {
         <section data-tour="offers" id="solutions" className="relative bg-[#f3f1ed] px-6 pb-20 md:px-10 lg:px-[200px] lg:pb-[150px]">
           <OfferSections s={service} offer={offer} />
         </section>
-        {/* The same FAQ as the rest of the site, with this service's own questions */}
-        <Faq items={offer.faq} />
+        {/* No FAQ on the service pages (and so no logo circle): the page ends on the offer, then the footer */}
       </>
     );
   }
@@ -568,8 +566,7 @@ export default function ServicePage({ service }: { service: ServicePageData }) {
           </div>
         )}
       </section>
-      {/* The same FAQ as the rest of the site, with this service's own questions */}
-      {offer && <Faq items={offer.faq} />}
+      {/* No FAQ on the service pages (and so no logo circle): the page ends on the offer, then the footer */}
     </>
   );
 }

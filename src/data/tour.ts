@@ -48,7 +48,6 @@ export const TOUR: TourPage[] = [
     ["hero", "Our services", "Welcome to our services. There are five and they stand side by side so you can pick the one that fits you."],
     ["offers", "Five services", "Each card is one service with its own page. Open the one that fits you to see what you get and how it works and how to start.", "Open a card to see its page."],
     ["why", "Why one team", "We do not hand you one piece and leave. We build the whole system and stay with you after launch."],
-    ["faq", "Before you decide", "Before you decide take a look at these answers about how we work and how to start.", "Open any question to read the answer."],
   ]),
   page("/services/found-trusted-booked", "Found Trusted Booked", [
     ["hero", "Found Trusted Booked", "This is the full system. We get you recommended by AI and Google. Then an AI trained on your own work answers your visitors in your voice and guides them to book a call."],
@@ -137,7 +136,6 @@ export const SAY: Record<string, string> = {
   "services:hero": "Welcome to our services. There are five, and they stand side by side... so you can pick the one that fits you.",
   "services:offers": "Each card is one service, with its own page. Open the one that feels right, and you'll see what you get, how it works, and how to start.",
   "services:why": "And here's what makes us different. We don't hand you one piece and walk off. We build the whole thing, and we stick around after launch.",
-  "services:faq": "Still deciding? No rush. Have a look at these answers about how we work, and how to start.",
   // Secondary for now: the older service area pages are hidden
   // "services/ai-solutions:hero": "Welcome to AI Solutions. Everything here is built around your own knowledge... so it works the way you already do.",
   // "services/ai-solutions:offers": "Most experts start right here, with Train On Your Voice. Imagine an assistant that has read everything you've written, answers your visitors in your words... and books the right calls for you.",

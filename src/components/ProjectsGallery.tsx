@@ -38,31 +38,37 @@ function Tile({ p, priority }: { p: P; priority?: boolean }) {
 }
 
 /**
- * Home "Proven Results": a sticky-scroll gallery. On desktop the outer columns scroll past while the middle
- * column stays pinned under the navbar, so the projects seem to slide around it. On smaller screens it is a
- * plain grid. No scroll library: it is CSS position: sticky.
+ * Home "Proven Results": six projects in three columns of two. On desktop the middle column drifts up a little while
+ * the gallery scrolls past (.proj-drift in globals.css, a CSS scroll timeline), so the projects seem to slide around
+ * it. On smaller screens it is a plain grid. The earlier version (eight projects with a pinned middle column) is in
+ * git history.
  */
 export default function ProjectsGallery() {
   // Picked by name so the list can change without shifting the layout. Every picture is 4:3, and every tile is 4:3,
-  // so nothing is cropped. Eight projects: three, two (pinned), three.
+  // so nothing is cropped. Six projects: two in each column (kept short; all of them are on the portfolio page).
   const by = (name: string) => PROJECTS.find((p) => p.name === name)!;
-  const left = ["Stallyckan i Mark", "Nneka Akwitti", "Olorundare Joy"].map(by);
+  const left = ["Stallyckan i Mark", "Nneka Akwitti"].map(by);
   const mid = ["Tabiri Augustus", "Magdaline Mwihaki"].map(by);
-  const right = ["Rachel Edionwele", "Cosmos Imoru", "Catherine Igwe"].map(by);
+  const right = ["Rachel Edionwele", "Cosmos Imoru"].map(by);
   const all = [...left, ...mid, ...right].filter(Boolean);
 
   return (
     <section data-tour="projects" className="relative w-full rounded-t-[100px] bg-white px-6 py-16 shadow-[0px_1px_75px_rgba(0,0,0,0.05)] lg:px-[100px] lg:pb-[140px] lg:pt-[160px]">
-      <Link href="/portfolio" data-reveal className="btn-hover flex h-16 w-[225px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]">
-        Proven Results
-      </Link>
-      <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:mt-10 lg:text-[55.68px]">
-        Work That Speaks for Itself
-      </h2>
-      <p data-reveal data-reveal-delay="200" className="mt-4 max-w-[819px] text-[20px] leading-[30px] tracking-[-0.006em] lg:text-[28px] lg:leading-[36px]">
-        A few of the live projects we built for founders and experts. Each one started with a
-        business goal and ended with something people can find and trust and act on.
-      </p>
+      {/* Header as on the other home sections: the button and the heading on the left, the line on the right, bottoms aligned */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,760px)] lg:items-end lg:gap-[100px]">
+        <div>
+          <Link href="/portfolio" data-reveal className="btn-hover flex h-16 w-[225px] items-center justify-center rounded-[40px] bg-lime text-[20px] leading-5 text-[#0a0a0a] shadow-[inset_0px_0px_2px_1px_rgba(255,255,255,0.68)]">
+            Proven Results
+          </Link>
+          <h2 data-reveal data-reveal-delay="100" className="mt-8 font-display text-[clamp(34px,2.9vw,56px)] capitalize leading-[1.107] tracking-[-0.036em] lg:mt-10 lg:text-[55.68px]">
+            Work That Speaks for Itself
+          </h2>
+        </div>
+        <p data-reveal data-reveal-delay="200" className="mt-4 text-[18px] leading-[28px] text-[#2b2b2b] md:text-[20px] md:leading-[30px] lg:mt-0 lg:text-[24px] lg:leading-[36px]">
+          A few of the live projects we built for founders and experts. Each one started with a
+          business goal and ended with something people can find and trust and act on.
+        </p>
+      </div>
 
       {/* Phones and tablets: a simple grid */}
       <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:hidden">
@@ -71,14 +77,14 @@ export default function ProjectsGallery() {
         ))}
       </div>
 
-      {/* Desktop: sticky middle column, centred in the viewport while the outer columns scroll past. The 860px is its own height (two 4:3 tiles); the page zoom is divided out so it is centred in the real viewport. */}
+      {/* Desktop: three columns of two; the middle one drifts while the page scrolls */}
       <div className="mt-[80px] hidden grid-cols-3 items-start gap-2 lg:grid">
         <div className="grid gap-2">
           {left.map((p) => (
             <Tile key={p.name} p={p} />
           ))}
         </div>
-        <div className="sticky top-[max(120px,calc((100vh/var(--canvas-zoom,1)-860px)/2))] grid gap-2">
+        <div className="proj-drift grid gap-2">
           {mid.map((p) => (
             <Tile key={p.name} p={p} />
           ))}

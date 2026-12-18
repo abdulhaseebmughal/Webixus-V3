@@ -63,7 +63,7 @@ const HOME_ORDER = [...SERVICE_PAGES].sort((a, b) => Number(b.slug === "growth-b
 
 export default function HomeServices() {
   return (
-    <section data-tour="solutions" className="relative w-full rounded-t-[50px] bg-black px-6 py-16 md:px-10 lg:px-[100px] lg:py-[90px]">
+    <section data-tour="solutions" className="relative w-full rounded-t-[50px] bg-black px-6 pb-10 pt-16 md:px-10 lg:px-[100px] lg:pb-[70px] lg:pt-[90px]">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <h2 data-reveal className="font-display text-[clamp(34px,2.9vw,56px)] leading-[1.08] tracking-[-0.03em] text-white lg:text-[56px]">
           Five ways we help you grow.

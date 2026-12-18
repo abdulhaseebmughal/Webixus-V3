@@ -1689,6 +1689,10 @@ export const SV: Record<string, string> = {
   "Ask our AI anything": "Fråga vår AI vad som helst",
   "Get your free personal growth plan in about 3 minutes. Or ask our AI anything about this service right now.": "Få din gratis personliga tillväxtplan på ungefär 3 minuter. Eller fråga vår AI vad som helst om tjänsten just nu.",
   /* About page */
+  "Call with Abdul": "Samtal med Abdul",
+  "Case studies": "Kundcase",
+  "Previous step": "Föregående steg",
+  "Official Digital Partner of Stallyckan i Mark since July 2025. A long term partnership and not a one time project.": "Officiell digital partner till Stallyckan i Mark sedan juli 2025. Ett långsiktigt partnerskap och inte ett engångsprojekt.",
   "Gets you found": "Gör att du hittas",
   "Answers in your voice": "Svarar med din röst",
   "Books the right clients": "Bokar rätt kunder",

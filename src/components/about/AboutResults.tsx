@@ -1,15 +1,17 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { VOICES } from "@/data/client-voices";
-import { FEATURED_CASE } from "@/data/about";
+import ReviewMarquee from "@/components/ReviewMarquee";
+import { ReviewCard, type Review } from "@/components/ClientStories";
 import Eyebrow, { H2 } from "@/components/about/Eyebrow";
-import QuoteSlider, { type Slide } from "@/components/about/QuoteSlider";
 
 /**
- * About: has it worked for someone like me. One client quote at a time, large, with the client photo beside it
- * (QuoteSlider). A plain white section, so it never looks like the lime band that follows.
+ * About: has it worked for someone like me. The same moving row of review cards as Client Stories on the home page,
+ * with its own four clients (two of them not on the home page) and shorter words.
  *
  * Every quote is taken word for word from its approved entry in src/data/client-voices.ts: whole sentences, in their
- * order, never edited. The large part is the first sentence(s) and the small part the sentences right after them.
- * Only clients already shown on the site, never a client who asked not to be named.
+ * order, never edited. Only clients already shown on the site, never a client who asked not to be named.
+ * A video button only for the videos the home page already shows.
  */
 
 /** Whole sentences from..to (inclusive) of a client's quote, exactly as published */
@@ -19,66 +21,81 @@ function sentences(id: string, from: number, to: number) {
   return all.slice(from, to + 1).join(" ");
 }
 
-const QUOTES = [
+/** The client's own video from Client Voices, found by its entry id */
+const videoOf = (id: string) => VOICES.find((v) => v.id === id && v.mediaType === "video" && v.approvedForPublication)?.mediaUrl;
+
+const IMG = "/Offers%20images/web%20solution";
+
+const REVIEWS: Review[] = [
   {
-    id: "stallyckan-written-review",
-    big: [0, 0],
-    rest: [1, 1],
+    quote: sentences("stallyckan-written-review", 0, 1),
     name: "Jeanette Kobilsek",
-    role: "Founder of Stallyckan i Mark",
-    photo: "/Offers%20images/web%20solution/jenne.jpg",
-    initials: "JK",
-    note: FEATURED_CASE.line,
+    role: "Founder · Stallyckan i Mark",
+    avatar: `${IMG}/jenne.jpg`,
+    video: videoOf("stallyckan-video-review"),
+    theme: { card: "bg-black", text: "text-white", name: "text-white font-semibold", role: "text-white/60", icon: "quote-light.svg", bg: "card1-bg.jpg" },
   },
   {
-    id: "artem-recommendation",
-    big: [2, 2],
-    rest: [3, 3],
+    quote: sentences("artem-recommendation", 2, 3),
     name: "Artem Solomakin",
-    role: "Operational Controller of SWAGG Consulting",
-    photo: "/clinet%20voice/artem.jpg",
-    initials: "AS",
+    role: "Operational Controller · SWAGG Consulting",
+    avatar: "/clinet%20voice/artem.jpg",
+    theme: { card: "bg-cream", text: "text-[#111616]", name: "text-[#111616] font-semibold", role: "text-[#576739]", icon: "quote-dark-a.svg" },
   },
   {
-    id: "lisa-recommendation",
-    big: [0, 0],
-    rest: [1, 1],
+    quote: sentences("lisa-recommendation", 0, 3),
     name: "Lisa Sjöström",
     role: "Coach and author",
-    photo: "/clinet%20voice/lisa.jpg",
-    initials: "LS",
+    avatar: "/clinet%20voice/lisa.jpg",
+    theme: { card: "bg-[#f0f1fe]", text: "text-[#111616]", name: "text-[#111616] font-semibold", role: "text-[#576739]", icon: "quote-dark-b.svg" },
   },
   {
-    id: "tabiri-review",
-    big: [0, 0],
-    rest: [1, 2],
+    quote: sentences("tabiri-review", 0, 2),
     name: "Tabiri Augustus",
-    role: "AI Learning Strategist",
-    photo: "/Offers%20images/web%20solution/tabiri.jpg",
-    initials: "TA",
+    role: "AI Learning Strategist · UENR Ghana",
+    avatar: `${IMG}/tabiri.jpg`,
+    video: videoOf("tabiri-video"),
+    rating: "5.0",
+    theme: { card: "bg-[#f1f8de]", text: "text-[#080d0d]", name: "text-[#080d0d] font-semibold", role: "text-[#6f7781]", icon: "quote-dark-a.svg" },
   },
-] as const;
+].filter((r) => r.quote);
 
 export default function AboutResults() {
-  const slides: Slide[] = QUOTES.map((q) => ({
-    id: q.id,
-    big: sentences(q.id, q.big[0], q.big[1]),
-    rest: sentences(q.id, q.rest[0], q.rest[1]),
-    name: q.name,
-    role: q.role,
-    photo: "photo" in q ? q.photo : undefined,
-    initials: q.initials,
-    note: "note" in q ? q.note : undefined,
-  })).filter((s) => s.big);
-
   return (
-    <section data-tour="proof" id="results" className="w-full scroll-mt-24 bg-white px-6 py-16 lg:px-[200px] lg:py-[120px]">
-      <Eyebrow>Results</Eyebrow>
-      <h2 data-reveal data-reveal-delay="100" className={`mt-5 ${H2}`}>
-        Results and What Clients Say
-      </h2>
-      <div data-reveal data-reveal-delay="200" className="mt-12 lg:mt-16">
-        <QuoteSlider slides={slides} />
+    <section data-tour="proof" id="results" className="relative w-full scroll-mt-24 overflow-hidden bg-white py-16 lg:pb-[118px] lg:pt-[120px]">
+      {/* Header: eyebrow and heading on the left, the partnership line and the one link on the right, bottoms aligned */}
+      <div className="px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)] lg:items-end lg:gap-[100px] lg:px-[200px]">
+        <div>
+          <Eyebrow>Results</Eyebrow>
+          <h2 data-reveal data-reveal-delay="100" className={`mt-5 ${H2}`}>
+            Results and What Clients Say
+          </h2>
+        </div>
+        <div data-reveal data-reveal-delay="200" className="mt-5 lg:mt-0">
+          <p className="max-w-[60ch] text-[18px] leading-[30px] text-black/70">
+            Official Digital Partner of Stallyckan i Mark since July 2025. A long term partnership and not a one time project.
+          </p>
+          <Link
+            href="/case-studies"
+            className="mt-4 inline-flex items-center gap-1.5 text-[17px] font-semibold text-black underline decoration-black/25 underline-offset-4 transition-colors hover:decoration-black"
+          >
+            Read the case studies
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+      </div>
+
+      {/* One review after another in a steady, endless row (the second copy makes the loop seamless) */}
+      <div className="mt-8 lg:mt-[60px]">
+        <ReviewMarquee>
+          {[0, 1].map((copy) => (
+            <div key={copy} aria-hidden={copy === 1 ? true : undefined} className="review-copy flex shrink-0 gap-12 pr-12 lg:gap-[72px] lg:pr-[72px]">
+              {REVIEWS.map((r) => (
+                <ReviewCard key={r.name} r={r} copy={copy} />
+              ))}
+            </div>
+          ))}
+        </ReviewMarquee>
       </div>
     </section>
   );

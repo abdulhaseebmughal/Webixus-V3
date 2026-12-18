@@ -7,7 +7,8 @@ import { VOICES } from "@/data/client-voices";
 /** The client's own video from Client Voices, found by its entry id */
 const videoOf = (id: string) => VOICES.find((v) => v.id === id && v.mediaType === "video")?.mediaUrl;
 
-type Review = {
+/** One review card, shared with the About results (AboutResults.tsx) */
+export type Review = {
   quote: string;
   name: string;
   role: string;
@@ -79,7 +80,7 @@ const REVIEWS: Review[] = [
   },
 ];
 
-function ReviewCard({ r, copy }: { r: Review; copy: number }) {
+export function ReviewCard({ r, copy }: { r: Review; copy: number }) {
   return (
     <figure
       className={`review-card relative flex w-[82vw] max-w-[440px] shrink-0 flex-col overflow-hidden rounded-[20px] p-7 sm:w-[440px] sm:p-10 lg:w-[864px] lg:max-w-none lg:rounded-[25.78px] lg:p-[54px] ${r.theme.card}`}

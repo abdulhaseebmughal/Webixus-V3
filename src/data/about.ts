@@ -94,7 +94,7 @@ export const TEAM = [
   {
     name: "Abdul Haseeb Mughal",
     role: "Founder and CEO",
-    photo: "/our%20team/haseeb.jpg",
+    photo: "/our%20team/haseeb-team.webp",
     linkedin: "https://www.linkedin.com/in/abdul-haseeb-webixus/",
     text: "Leads the vision and direction of WEBIXUS and keeps every project on track from first idea to launch.",
     tags: ["Vision", "Strategy", "AI"],

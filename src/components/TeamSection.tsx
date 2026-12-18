@@ -25,7 +25,7 @@ export default function TeamSection() {
       <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:mt-14 lg:grid-cols-4 lg:gap-x-10">
         {TEAM.map((m, i) => (
           <li key={m.name} data-reveal data-reveal-delay={i * 100} className="flex flex-col items-center text-center">
-            <div className="relative size-[128px] overflow-hidden rounded-full md:size-[170px] lg:size-[200px]">
+            <div className="relative size-[128px] overflow-hidden rounded-full bg-[#e2ded9] md:size-[170px] lg:size-[200px]">
               <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 200px, (min-width: 768px) 170px, 128px" className="object-cover object-[50%_20%]" />
             </div>
             <a

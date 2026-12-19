@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { INBOX, esc, transportFor } from "@/lib/mail";
 
 /**
- * Cartesia's post-call webhook for Talk to AI (src/components/VoiceAgent.tsx). After every call Cartesia sends a
+ * Cartesia's post-call webhook for Talk to Webi (src/components/VoiceAgent.tsx). After every call Cartesia sends a
  * call_ended event with the transcript and a short summary, and the call is emailed to the Webixus inbox.
  *
  * Set up in Cartesia: the webhook URL is https://webixus.com/api/voice/events, attached to the agent under Post-call.
@@ -67,7 +67,7 @@ async function mailCall(call: CallEnded) {
 
   const summary = s(call.analysis?.summary, 1500);
   const first = s(said[0].text, 70);
-  const subject = `Talk to AI call: ${first}${s(said[0].text).length > 70 ? "..." : ""}`;
+  const subject = `Webi call: ${first}${s(said[0].text).length > 70 ? "..." : ""}`;
   const facts = [
     `When: ${call.start_time ? new Date(call.start_time).toUTCString() : "Unknown"}`,
     `Length: ${length(call.start_time, call.end_time)}`,

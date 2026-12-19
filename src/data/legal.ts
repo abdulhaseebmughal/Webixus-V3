@@ -41,7 +41,7 @@ export const PRIVACY: LegalDoc = {
           "Free Growth Check. Your email and phone number and role and language and the answers you give and the growth plan our AI writes for you. We use it to send you your plan and to follow up about it.",
           "Website tour. The answers you give the tour and the pages it shows you and your language. We use it to guide you and to improve the tour. It is not linked to your name unless you also contact us.",
           "AI assistants on our pages. The questions you type are sent to our AI provider so it can write a reply. We do not keep these chats in our database. Please do not share sensitive information in a chat.",
-          "Talk to AI. Your voice and what is said in the call. Our voice provider Cartesia turns it into text and runs the call and keeps the audio and the text so we can review calls and improve the answers. We also get an email with a short summary and the text of each call. Please do not share sensitive information in a call.",
+          "Talk to Webi. Your voice and what is said in the call with Webi our AI voice guide. Our voice provider Cartesia turns it into text and runs the call and keeps the audio and the text so we can review calls and improve the answers. We also get an email with a short summary and the text of each call. Please do not share sensitive information in a call.",
           "Newsletter. The form opens your own email app. We receive the email you choose to send and use your address only to send you the newsletter until you ask us to stop.",
           "Emails and calls. What you tell us when you write to us or speak with us.",
           "Technical data. Your IP address is held in server memory for at most ten minutes to stop abuse and spam. Our hosting provider keeps standard server logs for security.",
@@ -66,7 +66,7 @@ export const PRIVACY: LegalDoc = {
       heading: "How we use AI",
       body: [
         "Our AI assistants and the Free Growth Check use large language models through OpenRouter. OpenRouter passes your messages to the model provider that writes the reply.",
-        "Talk to AI is a voice call with our AI agent. It starts only after you tap it and allow the microphone and you can end it at any time. Your voice goes to Cartesia which turns it into text and runs the conversation and speaks the replies. Cartesia keeps the audio and the text of the call so we can review calls and improve the answers.",
+        "Talk to Webi is a voice call with Webi our AI voice guide. It starts only after you tap it and allow the microphone and you can end it at any time. While you talk Webi can open pages of this website and point to parts of them. It does not see your screen or anything you type. Your voice goes to Cartesia which turns it into text and runs the conversation and speaks the replies. Cartesia keeps the audio and the text of the call so we can review calls and improve the answers.",
         "The growth plan is a suggestion written by AI. AI never makes a decision about you that has legal or similarly significant effects. Our team reads every request before we act on it.",
         "AI answers can be wrong. Please check anything important with us.",
       ],

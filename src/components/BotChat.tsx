@@ -211,7 +211,7 @@ export default function BotChat({ bot, onClose: done, first, from, avatar }: { b
   return createPortal(
     <div
       data-leaving={leaving}
-      className={`fixed inset-0 z-[100] flex items-center justify-center ${big ? "p-3 sm:p-6" : "bot-overlay bg-[#0b140f]/45 p-4"}`}
+      className={`fixed inset-0 z-[100] flex ${big ? "items-center justify-center p-3 sm:p-6" : "bot-overlay items-end justify-center bg-[#0b140f]/45 p-3 sm:justify-end sm:p-6"}`}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       {/* The big chat has its own backdrop, so the panel stays sharp while it grows and shrinks */}

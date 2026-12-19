@@ -7,7 +7,7 @@ import GrowthCheck from "@/components/GrowthCheck";
 import Walkthrough from "@/components/Walkthrough";
 import VoiceAgent from "@/components/VoiceAgent";
 
-/** Talk to AI appears only once the Cartesia voice agent is set up (src/app/api/voice/route.ts) */
+/** Talk to Webi (the voice guide) appears only once the Cartesia voice agent is set up (src/app/api/voice/route.ts) */
 const VOICE_ON = Boolean(process.env.CARTESIA_API_KEY && process.env.CARTESIA_AGENT_ID);
 
 // Gilroy and CS Mireka are licensed fonts that are not available here.

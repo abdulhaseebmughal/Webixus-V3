@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 
 /**
  * Mail from the website to the Webixus inbox, shared by the contact form and the Free Growth Check
- * (src/app/contact/actions.ts) and the Talk to AI call summaries (src/app/api/voice/events/route.ts). Server only.
+ * (src/app/contact/actions.ts) and the Talk to Webi call summaries (src/app/api/voice/events/route.ts). Server only.
  *
  * Mail goes out through SMTP from the account in SMTP_USER and SMTP_PASS. SMTP_HOST and SMTP_PORT say where: the
  * webixus.com mailbox lives on Hostinger (smtp.hostinger.com, STARTTLS on 587). Without SMTP_HOST a Gmail address uses

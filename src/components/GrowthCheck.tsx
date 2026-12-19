@@ -164,7 +164,7 @@ function Dialog({ onClose, initialRole = null }: { onClose: () => void; initialR
 
   return (
     <div
-      className="crit-backdrop fixed inset-0 z-[110] flex items-end justify-center bg-black/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-6"
+      className="crit-backdrop fixed inset-0 z-[110] flex items-end justify-center bg-black/55 p-0 backdrop-blur-[3px] sm:justify-end sm:p-6"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div

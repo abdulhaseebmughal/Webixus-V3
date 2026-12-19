@@ -306,17 +306,17 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
 
       {/* Right side: two quiet text controls and one clear button, so the header keeps its calm */}
       <div className="flex items-center justify-self-end gap-3 sm:gap-6">
-        {/* Talk to AI: a live voice call with our AI (src/components/VoiceAgent.tsx). Shown only once it is set up */}
+        {/* Talk to Webi: a live voice call with our AI voice guide (src/components/VoiceAgent.tsx). Shown only once it is set up */}
         <span className="voice-only">
           <button
             type="button"
-            onClick={openVoice}
-            aria-label="Talk to AI"
-            title="Talk to AI"
+            onClick={() => openVoice()}
+            aria-label="Talk to Webi"
+            title="Talk to Webi"
             className="hidden items-center justify-center gap-2 text-[16px] tracking-[0.16px] transition-opacity duration-150 hover:opacity-60 lg:flex"
           >
             <MicIcon />
-            <span className="hidden whitespace-nowrap xl:inline">Talk to AI</span>
+            <span className="hidden whitespace-nowrap xl:inline">Talk to Webi</span>
           </button>
         </span>
         {/* Auto Walkthrough: a short guided tour for visitors with little time */}
@@ -523,7 +523,7 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
               className="mt-3 flex h-[46px] w-full items-center justify-center gap-2 rounded-[80px] border border-black/20 text-[16px] font-semibold tracking-[0.16px]"
             >
               <MicIcon />
-              Talk to our AI
+              Talk to Webi our AI guide
             </button>
           </span>
         </nav>

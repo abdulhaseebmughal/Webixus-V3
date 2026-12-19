@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Pause, Play, Volume2, VolumeX, X } from "@/components/icons";
+import { ArrowLeft, ArrowRight, Mic, Pause, Play, Volume2, VolumeX, X } from "@/components/icons";
 import { useLang } from "@/components/i18n/LangProvider";
 import { ASK, buildPlan, GOAL_PAGE, NEXT, pageOf, QUIZ, ROLE_LINE, siteIntro, spoken, stopById, stopSeconds, STRATEGY, tourFor, type Goal, type TourStop } from "@/data/tour";
 import { openGrowthCheck } from "@/lib/growth-check";
+import { openVoice, VOICE_EVENT } from "@/lib/voice";
 import { WALK_EVENT } from "@/lib/walkthrough";
 
 /**
@@ -20,6 +21,12 @@ import { WALK_EVENT } from "@/lib/walkthrough";
  *   src/data/tour.ts. It leads with what fits them. It works the same every time and needs no AI call.
  * Every stop card says what comes next, and the voice says so when the tour moves to another page.
  * Answers are saved through /api/walkthrough. The run lives in sessionStorage so it carries on across pages.
+ *
+ * Webi, the voice guide (src/components/VoiceAgent.tsx), works with it: at the start, at each question and at every
+ * stop the visitor can switch to talking instead. The walkthrough then closes and Webi picks up where they were. The two
+ * never run at once: opening Webi closes the walkthrough and opening the walkthrough ends the call.
+ *
+ * Every screen docks at the bottom right (a sheet at the bottom on phones), so the page stays in view.
  */
 
 type Answer = { q: string; a: string; key?: string };
@@ -161,6 +168,19 @@ export default function Walkthrough() {
     setPhase({ kind: "closed" });
     setRun(null);
   }, []);
+
+  // Webi takes over: the walkthrough steps aside so the two never talk at once
+  useEffect(() => {
+    window.addEventListener(VOICE_EVENT, close);
+    return () => window.removeEventListener(VOICE_EVENT, close);
+  }, [close]);
+
+  // While it is open the Talk to Webi launcher steps aside (globals.css), so the bottom right has one card at a time
+  const isOpen = phase.kind !== "closed";
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-walk", isOpen);
+    return () => document.documentElement.removeAttribute("data-walk");
+  }, [isOpen]);
 
   // Escape closes it, like any dialog
   useEffect(() => {
@@ -419,15 +439,22 @@ export default function Walkthrough() {
 
   if (phase.kind === "closed") return null;
 
-  // While choosing and answering the card sits in the middle of the screen and the page behind is dimmed.
-  // During the tour there is no dim and clicks pass through around the card, so the section stays easy to see:
-  // the card docks at the bottom (bottom right on larger screens) and the scroll keeps each section above it
-  const dim = phase.kind !== "tour";
+  // Every screen docks at the bottom right (a sheet at the bottom on phones) with no dim behind it, so the page stays
+  // in view and clicks pass through around the card. During the tour the scroll keeps each section above it
   const shell =
-    `wt-in pointer-events-auto relative flex max-h-[calc(100dvh-24px)] w-full ${dim ? "max-w-[680px]" : "max-w-[680px] sm:max-w-[460px]"} overflow-hidden overflow-y-auto rounded-[6px] border border-black/10 bg-white text-[#0a0a0a] shadow-[0_24px_70px_rgba(0,0,0,0.18)]`;
+    "wt-in pointer-events-auto relative max-h-[calc(100dvh-24px)] w-full max-w-[680px] overflow-y-auto rounded-[20px] border border-black/10 bg-white text-[#0a0a0a] shadow-[0_28px_70px_-20px_rgba(0,0,0,0.3)] sm:max-h-[calc(100dvh-48px)] sm:max-w-[440px]";
   const primary = "inline-flex h-11 items-center gap-2 rounded-full bg-[#0a0a0a] px-6 text-[15px] text-white transition-opacity duration-150 hover:opacity-80";
   const secondary = "inline-flex h-11 items-center rounded-full border border-black/20 px-5 text-[15px] transition-colors duration-150 hover:border-black";
   const quiet = "inline-flex h-11 items-center px-2 text-[15px] text-black/70 transition-colors duration-150 hover:text-black";
+  // Switch to talking: Webi picks up from here. Shown only when voice is set up (globals.css .voice-only)
+  const talkInstead = (
+    <span className="voice-only">
+      <button type="button" onClick={() => openVoice({ entry: "tour_start" })} className="mt-5 flex items-center gap-2 text-[14px] text-black/70 transition-colors duration-150 hover:text-black">
+        <Mic className="size-4" strokeWidth={1.5} />
+        Rather say it out loud? Talk to Webi
+      </button>
+    </span>
+  );
   const chip = "rounded-full border border-black/15 px-4 py-2 text-[15px] transition-colors duration-150 hover:border-black";
   const control = "flex size-9 items-center justify-center rounded-full border border-black/15 transition-colors duration-150 hover:border-black disabled:opacity-30 disabled:hover:border-black/15";
   const title = "font-display text-[30px] leading-[1.12] tracking-[-0.01em]";
@@ -442,10 +469,9 @@ export default function Walkthrough() {
   );
 
   return (
-    <div className={`fixed inset-0 z-[105] flex p-3 ${dim ? "wt-fade items-center justify-center bg-black/30" : "pointer-events-none items-end justify-center sm:justify-end sm:p-6"}`}>
-      {dim && <div aria-hidden className="absolute inset-0" onClick={close} />}
-      <div role="dialog" aria-modal={dim} aria-label="Auto Walkthrough" className={shell}>
-      <div className="min-w-0 flex-1">
+    <div className="pointer-events-none fixed inset-0 z-[105] flex items-end justify-center p-3 sm:justify-end sm:p-6">
+      <div role="dialog" aria-modal="false" aria-label="Auto Walkthrough" className={shell}>
+      <div className="min-w-0">
         {phase.kind === "choose" && (
           <div className="pb-6">
             {head("Auto Walkthrough")}
@@ -476,6 +502,17 @@ export default function Walkthrough() {
                   </span>
                   <ArrowRight className="size-5 shrink-0" strokeWidth={1.5} />
                 </button>
+                <span className="voice-only">
+                  <button type="button" onClick={() => openVoice({ entry: "tour_start" })} className="flex w-full items-center justify-between gap-4 border-t border-black/10 py-4 text-left transition-opacity duration-150 hover:opacity-60">
+                    <span>
+                      <span className="block text-[17px]">Talk it through with Webi</span>
+                      <span className="mt-0.5 block text-[14px] text-black/70">Just talk. Our AI guide shows you the parts that fit you.</span>
+                    </span>
+                    <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-lime">
+                      <Mic className="size-4" strokeWidth={1.6} />
+                    </span>
+                  </button>
+                </span>
               </div>
               <button type="button" onClick={toggleVoice} className="mt-4 inline-flex items-center gap-2 text-[14px] text-black/75 transition-colors duration-150 hover:text-black" aria-pressed={voice}>
                 {voice ? <Volume2 className="size-4" strokeWidth={1.5} /> : <VolumeX className="size-4" strokeWidth={1.5} />}
@@ -505,6 +542,7 @@ export default function Walkthrough() {
                   </button>
                 ))}
               </div>
+              {talkInstead}
               {phase.step > 0 && (
                 <button type="button" onClick={() => setPhase({ kind: "quiz", step: phase.step - 1 })} className="mt-5 inline-flex items-center gap-1.5 text-[14px] text-black/65 transition-colors hover:text-black">
                   <ArrowLeft className="size-4" strokeWidth={1.5} /> Back
@@ -530,13 +568,13 @@ export default function Walkthrough() {
                 ))}
               </ol>
               <p className="mt-6 text-[12px] uppercase tracking-[0.14em] text-black/65">Your route</p>
-              <ol className="mt-2 gap-x-6 border-t border-black/10 pt-3 text-[15px] leading-[26px] sm:columns-2">
+              <ol className="mt-2 border-t border-black/10 pt-3 text-[15px] leading-[26px]">
                 {run.queue.map((id, i) => {
                   const s = stopById(id);
                   const p = s ? pageOf(s) : undefined;
                   const first = !!s && stopById(run.queue[i - 1] ?? "")?.path !== s.path;
                   return (
-                    <li key={id} className="flex break-inside-avoid gap-3">
+                    <li key={id} className="flex gap-3">
                       <span className="w-4 shrink-0 tabular-nums text-black/55">{`${i + 1}`}</span>
                       <span>
                         {t(s?.title ?? "")}
@@ -589,6 +627,12 @@ export default function Walkthrough() {
               <div className="mt-3 flex items-center justify-between">
                 <span className="text-[14px] tabular-nums text-black/70" aria-live="off">{`${fmt(remaining)} left`}</span>
                 <div className="flex items-center gap-1.5">
+                  <span className="voice-only">
+                    <button type="button" onClick={() => openVoice({ entry: "tour_stop", topic: stop.id })} aria-label="Ask Webi" className="flex h-9 items-center gap-1.5 rounded-full bg-lime px-2.5 text-[14px] font-semibold transition-opacity duration-150 hover:opacity-80 sm:px-3.5">
+                      <Mic className="size-4" strokeWidth={1.6} />
+                      <span className="hidden sm:inline">Ask Webi</span>
+                    </button>
+                  </span>
                   <button type="button" onClick={toggleVoice} aria-label={voice ? "Mute voice" : "Turn voice on"} className={control}>
                     {voice ? <Volume2 className="size-4" strokeWidth={1.5} /> : <VolumeX className="size-4" strokeWidth={1.5} />}
                   </button>
@@ -637,7 +681,8 @@ export default function Walkthrough() {
                       </button>
                     ))}
                   </div>
-                  <button type="button" onClick={close} className="mt-4 text-[14px] text-black/65 underline underline-offset-4 transition-colors hover:text-black">
+                  {talkInstead}
+                  <button type="button" onClick={close} className="mt-4 block text-[14px] text-black/65 underline underline-offset-4 transition-colors hover:text-black">
                     Skip
                   </button>
                 </>
@@ -709,56 +754,7 @@ export default function Walkthrough() {
           </div>
         )}
       </div>
-
-      {/* Quiet line art on the right, like a map of where the visitor is going. Left out on phones and during the
-          tour, so the docked tour card stays small and the page stays in view */}
-      {dim && <ContourArt className="hidden w-[210px] shrink-0 sm:block" />}
       </div>
-    </div>
-  );
-}
-
-/**
- * Hand drawn looking contour lines, made in code so the card needs no image. Dotted rings around a point near the
- * lower right, each a little uneven, in a soft ink on a pale paper tone.
- */
-const RINGS = (() => {
-  const cx = 128;
-  const cy = 250;
-  const out: string[] = [];
-  for (let k = 1; k <= 9; k++) {
-    const n = 48;
-    const pts: [number, number][] = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const r = k * 17 * (1 + 0.13 * Math.sin(3 * a + k * 0.9) + 0.07 * Math.sin(5 * a - k * 0.6) + 0.04 * Math.cos(2 * a + k));
-      pts.push([cx + r * Math.cos(a) * 1.08, cy + r * Math.sin(a) * 0.86]);
-    }
-    // Catmull Rom through the points, as smooth cubic curves
-    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 0; i < n; i++) {
-      const p0 = pts[(i - 1 + n) % n];
-      const p1 = pts[i];
-      const p2 = pts[(i + 1) % n];
-      const p3 = pts[(i + 2) % n];
-      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-      d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-    }
-    out.push(d + "Z");
-  }
-  return out;
-})();
-
-function ContourArt({ className = "" }: { className?: string }) {
-  return (
-    <div aria-hidden className={`relative overflow-hidden bg-[#eef0ec] ${className}`}>
-      <svg viewBox="0 0 170 320" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full" fill="none" strokeLinecap="round">
-        {RINGS.map((d, i) => (
-          <path key={i} d={d} stroke="#1f3a2c" strokeOpacity={0.75 - i * 0.06} strokeWidth={i < 3 ? 1.6 : 1.3} strokeDasharray={i % 2 ? "0.1 4.2" : undefined} />
-        ))}
-        <circle cx="128" cy="250" r="1.8" fill="#1f3a2c" />
-      </svg>
     </div>
   );
 }

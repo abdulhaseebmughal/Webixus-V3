@@ -113,7 +113,7 @@ export default function CritterChat({
   const waiting = busy && last.role === "assistant" && !last.content;
 
   return createPortal(
-    <div className="crit-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-black/35 p-3 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="crit-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-black/35 p-3 sm:justify-end sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         role="dialog"
         aria-modal="true"

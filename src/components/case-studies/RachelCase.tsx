@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Star } from "@/components/icons";
 import CountUp from "@/components/CountUp";
 import { CaseNav, LABEL, LinkedInMark, PAD } from "@/components/case-studies/CaseParts";
 import { CaseStudyCTA, CaseStudyHero, FeatureGrid, ProjectSnapshot, QUOTE_TONE } from "@/components/case-studies/CaseSections";
@@ -81,7 +81,7 @@ export default function RachelCase() {
       <FeatureGrid id="built" label="What we built" title={<>A complete online presence <span className="italic text-[#4b4f4a]">built to convert while she bakes.</span></>} items={RACHEL.delivered} />
 
       {/* 7. Client experience: her LinkedIn recommendation beside her video, and her own words below (one section) */}
-      <section id="experience" className={`scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
+      <section id="experience" data-tour="voice" className={`scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
         <div className="max-w-[1000px]">
           <p data-reveal className={LABEL}>Client experience</p>
           <h2 data-reveal data-reveal-delay="100" className="mt-4 font-display text-[34px] leading-[1.1] tracking-[-0.02em] text-black md:text-[42px] lg:mt-6 lg:text-[56px]">

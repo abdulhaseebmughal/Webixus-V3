@@ -45,6 +45,11 @@ export type OfferDecisions = {
 };
 
 /** An offer page: the hero line, the problem under the hero, the closing band and a short FAQ */
+export type ProofSpec =
+  | { case: string; line: string; badge?: string }
+  | { voice: string; line: string }
+  | { tour: true; line: string };
+
 export type OfferPage = {
   /** Browser title and the alt text of the share image */
   seo: { title: string; ogAlt: string };
@@ -66,6 +71,12 @@ export type OfferPage = {
   proofCase?: string;
   /** A client voice shown as a card in the Proof section (its id in src/data/client-voices.ts) */
   proofVoice?: string;
+  /**
+   * The proof cards on the right of the Proof section (src/components/ProofCards.tsx), in order. A case study with its
+   * confirmed result, or one whole sentence of an approved client voice word for word (a voice card whose sentence is
+   * not in that voice's quote is left out), or the card that starts the tour of this site.
+   */
+  proofCards?: ProofSpec[];
   /** Extra rules for the AI on this page only */
   botRules?: string[];
 };
@@ -304,6 +315,15 @@ export const SERVICE_PAGES: ServicePageData[] = [
         ["Who will I talk to first?", "You talk to our founder Abdul Haseeb. There is no sales team."],
         ["What does it cost?", "Price and terms are shared on the first call."],
       ],
+      proof: "note",
+      proofLine: "Getting found is proven. Stallyckan i Mark comes up first on ChatGPT and Google AI.",
+      proofHref: "/case-studies/stallyckan",
+      proofCase: "stallyckan",
+      proofCards: [
+        { case: "stallyckan", line: "Comes up first on ChatGPT and Google AI.", badge: "First on AI" },
+        { case: "rachel-edionwele", line: "Customers now order in one tap on WhatsApp." },
+        { voice: "lisa-recommendation", line: "And he knows exactly how a business gets recommended by AI." },
+      ],
     },
   },
   // 2. AI Visibility
@@ -419,6 +439,11 @@ export const SERVICE_PAGES: ServicePageData[] = [
       proofLine: "Stallyckan i Mark comes up first on ChatGPT and Google AI.",
       proofHref: "/case-studies/stallyckan",
       proofCase: "stallyckan",
+      proofCards: [
+        { case: "stallyckan", line: "Comes up first on ChatGPT and Google AI.", badge: "First on AI" },
+        { voice: "lisa-recommendation", line: "And he knows exactly how a business gets recommended by AI." },
+        { voice: "stallyckan-written-review", line: "He is good at explaining things and making them simple for me since I do not know much about the web." },
+      ],
       botRules: [
         "The free first step is the Free Growth Check: a short conversation with the Webixus AI that gives a personal growth plan. It does not test or measure visibility. The visibility check is part of this service and is not free. Never offer a free visibility check.",
         "Proof you may share: Stallyckan i Mark comes up first on ChatGPT and Google AI. Their story is at /case-studies/stallyckan. Never promise the same result for anyone else.",
@@ -552,6 +577,12 @@ export const SERVICE_PAGES: ServicePageData[] = [
         ["What does it cost?", "Price and terms are shared on the first call."],
       ],
       proof: "note",
+      proofLine: "Built for a client and launching soon. Here is how clients describe working with us.",
+      proofCards: [
+        { voice: "tabiri-review", line: "Full project documentation before a single line of code." },
+        { voice: "artem-recommendation", line: "I was impressed enough by his preparation and expertise and professionalism that I provided a retainer for future work." },
+        { case: "stallyckan", line: "Comes up first on ChatGPT and Google AI.", badge: "First on AI" },
+      ],
     },
   },
   // 4. Founder led plan
@@ -677,9 +708,13 @@ export const SERVICE_PAGES: ServicePageData[] = [
         ["What does it cost?", "Price and terms are shared on the first call."],
       ],
       proof: "note",
-      proofLine: "Lisa and Fanny shared a review. Artem paid for the blueprint without being asked.",
+      proofLine: "Artem paid for the blueprint without being asked.",
       proofHref: "/client-voices",
       proofVoice: "lisa-fanny-video",
+      proofCards: [
+        { voice: "artem-recommendation", line: "I was impressed enough by his preparation and expertise and professionalism that I provided a retainer for future work." },
+        { voice: "lisa-recommendation", line: "Abdul is super friendly and very thorough in his work helping businesses be seen online." },
+      ],
     },
   },
   // 5. AI tour of the client's website. Status: new.
@@ -804,6 +839,11 @@ export const SERVICE_PAGES: ServicePageData[] = [
         ["What does it cost?", "Price and terms are shared on the first call."],
       ],
       proof: "note",
+      proofLine: "Try it on this site right now. Tap Walkthrough at the top and pick a path.",
+      proofCards: [
+        { tour: true, line: "See a guided tour of this website in action." },
+        { voice: "tabiri-review", line: "The final site captures exactly who I am and what I do." },
+      ],
     },
   },
 ];

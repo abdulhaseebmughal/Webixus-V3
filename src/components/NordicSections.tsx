@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CalendarCheck, Phone, ScanSearch, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, Phone, ScanSearch, Sparkles, type IconType } from "@/components/icons";
 import ServiceCtaButton from "@/components/ServiceCtaButton";
 import { AskToyButton } from "@/components/ServiceToy";
 import { PRIMARY_CTA, TRUST_LINE, type OfferPage } from "@/data/service-pages";
 import { DEFAULT_ACCENT, type Accent } from "@/data/service-toys";
+import ProofCards, { type ProofItem } from "@/components/ProofCards";
 
 /**
  * The lower sections of a service page in the light Scandinavian look (src/components/ServicePage.tsx uses them when
@@ -15,7 +16,7 @@ import { DEFAULT_ACCENT, type Accent } from "@/data/service-toys";
  */
 
 const PASTELS = ["#dfe8f2", "#f3dfe4", "#dde8d2", "#ece8e1"];
-const FLOW_ICONS: LucideIcon[] = [Sparkles, Phone, ScanSearch, CalendarCheck];
+const FLOW_ICONS: IconType[] = [Sparkles, Phone, ScanSearch, CalendarCheck];
 const GRAPH = {
   backgroundImage: "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
   backgroundSize: "20px 20px",
@@ -24,7 +25,7 @@ const GRAPH = {
 /** How It Works: the path in order, joined by a dashed line with a small dot that travels along it */
 export function NordicFlow({ flow, className = "" }: { flow: { title: string; text: string }[]; className?: string }) {
   return (
-    <div id="how-it-works" data-reveal="fade" className={`${className} rounded-[28px] bg-[#13201a] px-7 py-12 text-white sm:px-10 lg:rounded-[32px] lg:px-[64px] lg:py-[76px]`}>
+    <div id="how-it-works" data-tour="how" data-reveal="fade" className={`${className} rounded-[28px] bg-[#13201a] px-7 py-12 text-white sm:px-10 lg:rounded-[32px] lg:px-[64px] lg:py-[76px]`}>
       <div className="lg:flex lg:items-end lg:justify-between lg:gap-20">
         <h2 className="font-display text-[34px] leading-[1.1] tracking-[-0.02em] lg:text-[48px]">How It Works</h2>
         <p className="mt-4 text-[18px] leading-[28px] text-white/65 lg:mt-0 lg:max-w-[520px] lg:text-[20px] lg:leading-[31px]">
@@ -53,13 +54,17 @@ export function NordicFlow({ flow, className = "" }: { flow: { title: string; te
 type Person = { name: string; role: string; image?: string };
 type Story = { href: string; name: string; cta: string };
 
-/** Proof: the confirmed line as a statement, the person behind it, and a small picture of the answer it describes */
+/**
+ * Proof: the confirmed line as a statement, the person behind it and the links on the left. On the right the proof
+ * cards (results, case studies and client voices), or without them a small picture of the answer the line describes.
+ */
 export function NordicProof({
   offer,
   story,
   person,
   voices,
   accent = DEFAULT_ACCENT,
+  items = [],
   className = "",
 }: {
   offer: OfferPage;
@@ -67,10 +72,11 @@ export function NordicProof({
   person?: Person;
   voices: boolean;
   accent?: Accent;
+  items?: ProofItem[];
   className?: string;
 }) {
   return (
-    <div id="proof" data-reveal="fade" className={`${className} lg:grid lg:grid-cols-2 lg:items-center lg:gap-[80px]`}>
+    <div id="proof" data-tour="proof" data-reveal="fade" className={`${className} lg:grid lg:grid-cols-2 lg:items-center lg:gap-[80px]`}>
       <div>
         <h2 className="font-display text-[34px] leading-[1.1] tracking-[-0.02em] text-[#1f2328] lg:text-[48px]">Proof</h2>
         <p className="mt-5 font-display text-[28px] leading-[1.2] tracking-[-0.01em] text-[#1f2328] lg:mt-7 lg:text-[40px]">
@@ -106,8 +112,15 @@ export function NordicProof({
         </div>
       </div>
 
-      {/* A small picture of the answer: the client's name on top. Decoration that shows the proof line */}
-      {story && (
+      {/* The proof cards: results and the stories behind them */}
+      {items.length > 0 && (
+        <div className="mt-10 lg:mt-0">
+          <ProofCards items={items} />
+        </div>
+      )}
+
+      {/* Without cards: a small picture of the answer, the client's name on top. Decoration that shows the proof line */}
+      {items.length === 0 && story && (
         <div aria-hidden className="relative mt-10 flex aspect-[572/454] items-center justify-center overflow-hidden rounded-[20px] lg:mt-0" style={{ backgroundColor: accent.soft, ...GRAPH }}>
           <div className="w-[80%] rounded-[16px] bg-white p-5 shadow-[0_1px_2px_rgba(31,35,40,0.05),0_18px_40px_-22px_rgba(31,35,40,0.3)] lg:p-7">
             <div className="flex gap-2">
@@ -157,7 +170,7 @@ export function NordicBand({
   className?: string;
 }) {
   return (
-    <div id="start" data-reveal="fade" className={`${className} rounded-[28px] px-7 py-14 text-center sm:px-10 lg:rounded-[32px] lg:py-[88px]`} style={{ backgroundColor: accent.wash, ...GRAPH }}>
+    <div id="start" data-tour="start" data-reveal="fade" className={`${className} rounded-[28px] px-7 py-14 text-center sm:px-10 lg:rounded-[32px] lg:py-[88px]`} style={{ backgroundColor: accent.wash, ...GRAPH }}>
       <h2 className="mx-auto max-w-[900px] font-display text-[clamp(34px,3.2vw,60px)] leading-[1.08] tracking-[-0.03em] text-[#1f2328] lg:text-[60px]">{offer.band.title}</h2>
       <p className="mx-auto mt-4 max-w-[640px] text-[18px] leading-[28px] text-[#4b5056] lg:mt-5 lg:text-[21px] lg:leading-[32px]">{offer.band.text}</p>
       {facts.length > 0 && (

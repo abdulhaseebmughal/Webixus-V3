@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { VOICES } from "@/data/client-voices";
 import ReviewMarquee from "@/components/ReviewMarquee";
 import { ReviewCard, type Review } from "@/components/ClientStories";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 /** Plays a Google Drive video in a quiet full-screen overlay. Closes on Esc, the X or a click outside. */
 export default function VideoLightbox({

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/icons";
 import ScrollWords from "@/components/ScrollWords";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { REVEAL_GROUP, REVEAL_ITEM } from "@/components/ui/cards";

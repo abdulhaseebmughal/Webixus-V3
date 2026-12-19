@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play, Volume2, VolumeX, X } from "@/components/icons";
 import { useLang } from "@/components/i18n/LangProvider";
-import { ASK, buildPlan, GOAL_PAGE, NEXT, QUIZ, spoken, stopById, stopSeconds, tourFor, type TourStop } from "@/data/tour";
+import { ASK, buildPlan, GOAL_PAGE, NEXT, pageOf, QUIZ, ROLE_LINE, siteIntro, spoken, stopById, stopSeconds, STRATEGY, tourFor, type Goal, type TourStop } from "@/data/tour";
 import { openGrowthCheck } from "@/lib/growth-check";
 import { WALK_EVENT } from "@/lib/walkthrough";
 
@@ -15,8 +15,10 @@ import { WALK_EVENT } from "@/lib/walkthrough";
  * Two ways in
  * - This page: every stop on the current page, then two questions (what they want and what blocks them) and the
  *   best next page for their answers, which it offers to walk them through as well.
- * - Whole website: three quick taps (who they are, what they want, how much time they have), then a personal tour
- *   across pages built by buildPlan in src/data/tour.ts. It works the same every time and needs no AI call.
+ * - Whole website: three quick taps (who they are, what they want, how much time they have), then their strategy
+ *   (what we would do for them in three steps) and a personal route across pages built by buildPlan in
+ *   src/data/tour.ts. It leads with what fits them. It works the same every time and needs no AI call.
+ * Every stop card says what comes next, and the voice says so when the tour moves to another page.
  * Answers are saved through /api/walkthrough. The run lives in sessionStorage so it carries on across pages.
  */
 
@@ -26,8 +28,8 @@ type Run = {
   queue: string[];
   index: number;
   answers: Answer[];
-  summary?: string;
-  goal?: string;
+  goal?: Goal;
+  role?: string;
 };
 type Phase =
   | { kind: "closed" }
@@ -45,29 +47,27 @@ const fmt = (sec: number) => `${Math.floor(Math.max(0, sec) / 60)}:${String(Math
 const totalOf = (ids: string[]) => ids.reduce((n, id) => n + (stopById(id) ? stopSeconds(stopById(id)!) + 2 : 0), 0);
 
 /**
- * What the voice says at a stop, like a presenter: on the first stop it first says what the tour will cover, then
- * the stop's own spoken line, and on the last stop it closes the tour.
+ * What the voice says at a stop, like a presenter. A whole website tour opens with who they are and what they want
+ * and how long it takes. A page tour says how many stops the page has after its first line. When the next stop is on
+ * another page it says where it goes, and on the last stop it closes the tour.
  */
 function presenterLine(run: Run | null, stop: TourStop, lang: string, t: (s: string) => string) {
   const sv = lang === "sv";
   const line = t(spoken(stop));
   if (!run) return line;
   let out = line;
-  // Like a presenter: greet first (the first line), then say what is coming
-  if (run.index === 0 && run.queue.length > 2) {
-    const n = run.queue.length;
-    const min = Math.max(1, Math.round(totalOf(run.queue) / 60));
-    const mins = sv ? `${min} ${min === 1 ? "minut" : "minuter"}` : `${min} ${min === 1 ? "minute" : "minutes"}`;
-    const next = sv
-      ? run.mode === "site"
-        ? `Jag har valt ${n} korta stopp åt dig, och det tar ungefär ${mins}. Då kör vi!`
-        : `Den här sidan har ${n} korta stopp, och det tar ungefär ${mins}. Då kör vi!`
-      : run.mode === "site"
-        ? `I've picked ${n} short stops just for you, and it takes about ${mins}. Let's go!`
-        : `This page has ${n} short stops, and it takes about ${mins}. Let's go!`;
-    out = `${line} ${next}`;
+  const n = run.queue.length;
+  const min = Math.max(1, Math.round(totalOf(run.queue) / 60));
+  const mins = sv ? `${min} ${min === 1 ? "minut" : "minuter"}` : `${min} ${min === 1 ? "minute" : "minutes"}`;
+  if (run.index === 0) {
+    if (run.mode === "site" && run.goal) out = `${siteIntro(run.role ?? "", run.goal, n, mins, lang)} ${line}`;
+    else if (n > 2) out = `${line} ${sv ? `Den här sidan har ${n} korta stopp, och det tar ungefär ${mins}. Då kör vi!` : `This page has ${n} short stops, and it takes about ${mins}. Let's go!`}`;
   }
-  if (run.index === run.queue.length - 1 && run.queue.length > 1) out += sv ? " Och det var rundturen. Tack för att du lyssnade!" : " And that's the tour. Thanks for listening!";
+  // Moving to another page: say where we go, so the visitor always knows where they are
+  const next = stopById(run.queue[run.index + 1] ?? "");
+  const nextPage = next && next.path !== stop.path ? pageOf(next) : undefined;
+  if (nextPage) out += sv ? ` Nu går vi vidare till sidan ${t(nextPage.name)}.` : ` Next, let's head over to the ${nextPage.name} page.`;
+  if (run.index === n - 1 && n > 1) out += sv ? " Och det var rundturen. Tack för att du lyssnade!" : " And that's the tour. Thanks for listening!";
   return out;
 }
 
@@ -109,6 +109,8 @@ export default function Walkthrough() {
   const [paused, setPaused] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [want, setWant] = useState("");
+  // The stops of this page whose section is really on it (a case study without a video has no voice part)
+  const [here, setHere] = useState<string[]>([]);
   const started = useRef(0);
   const elapsedRef = useRef(0);
   const lastStop = useRef<string | null>(null);
@@ -124,8 +126,11 @@ export default function Walkthrough() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as { run: Run; phase: Phase; voice: boolean } | null;
       if (saved?.run && (saved.phase.kind === "tour" || saved.phase.kind === "ask" || saved.phase.kind === "finish")) {
+        // Only stops that still exist: a run saved before the script changed must not get stuck
+        const queue = saved.run.queue.filter((id) => stopById(id));
+        if (saved.phase.kind === "tour" && !queue.length) return;
         // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a run saved by this tab
-        setRun(saved.run);
+        setRun({ ...saved.run, queue, index: Math.min(saved.run.index, Math.max(0, queue.length - 1)) });
         setPhase(saved.phase);
         setVoice(saved.voice);
       }
@@ -140,6 +145,8 @@ export default function Walkthrough() {
   useEffect(() => {
     const open = () => {
       window.speechSynthesis?.cancel();
+      const p = tourFor(window.location.pathname);
+      setHere(p ? p.stops.filter((s) => document.querySelector(`[data-tour="${s.section}"]`)).map((s) => s.id) : []);
       setRun(null);
       setPaused(false);
       setPhase({ kind: "choose" });
@@ -178,12 +185,14 @@ export default function Walkthrough() {
     (path: string) => {
       const p = tourFor(path);
       if (!p) return;
-      setRun({ mode: "page", queue: p.stops.map((s) => s.id), index: 0, answers: [] });
+      // On this page only the parts it really has. Another page is checked as the tour reaches it
+      const queue = path === pathname && here.length ? here : p.stops.map((s) => s.id);
+      setRun({ mode: "page", queue, index: 0, answers: [] });
       setPaused(false);
       setPhase({ kind: "tour" });
       if (path !== pathname) router.push(path);
     },
-    [pathname, router],
+    [pathname, router, here],
   );
 
   const runRef = useRef(run);
@@ -259,8 +268,8 @@ export default function Walkthrough() {
       const header = document.querySelector("header")?.getBoundingClientRect().height ?? 80;
       const rect = el.getBoundingClientRect();
       const startY = Math.max(0, rect.top + window.scrollY - header - 16);
-      // On phones the tour card sits at the bottom of the screen, so the section has to clear it
-      const card = window.innerWidth < 640 ? (document.querySelector('[role="dialog"][aria-label="Auto Walkthrough"]')?.getBoundingClientRect().height ?? 0) + 12 : 0;
+      // The tour card sits at the bottom of the screen (bottom right on larger screens), so the section has to clear it
+      const card = (document.querySelector('[role="dialog"][aria-label="Auto Walkthrough"]')?.getBoundingClientRect().height ?? 0) + 12;
       // The point where the bottom of the section reaches the bottom of what is visible
       const endY = Math.max(startY, rect.bottom + window.scrollY - (window.innerHeight - card) + 24);
       const travel = endY - startY;
@@ -290,7 +299,8 @@ export default function Walkthrough() {
           if (cancelled || userScroll) return;
           const tSec = (Date.now() - started.current) / 1000;
           const p = Math.min(1, Math.max(0, (tSec - HOLD) / scrollDur));
-          if (tSec > HOLD) window.scrollTo(0, startY + travel * ease(p));
+          // Instant on purpose: the page has smooth scrolling on, and a smooth scroll started every frame never gets going
+          if (tSec > HOLD) window.scrollTo({ top: startY + travel * ease(p), behavior: "instant" });
           if (p < 1) raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
@@ -401,7 +411,7 @@ export default function Walkthrough() {
       return;
     }
     const plan = buildPlan(answers.map((x) => ({ key: x.key ?? "", a: x.a })));
-    const r: Run = { mode: "site", queue: plan.stops, index: 0, answers, summary: plan.summary, goal: plan.goal };
+    const r: Run = { mode: "site", queue: plan.stops, index: 0, answers, goal: plan.goal, role: plan.role };
     setRun(r);
     saveRun(r);
     setPhase({ kind: "plan" });
@@ -409,12 +419,12 @@ export default function Walkthrough() {
 
   if (phase.kind === "closed") return null;
 
-  // The card always sits in the middle of the screen. While choosing and answering the page behind is dimmed.
-  // During the tour there is no dim and clicks pass through around the card, so the section stays easy to see.
-  // On phones the tour card sits at the bottom instead: in the middle it would hide most of a narrow section
+  // While choosing and answering the card sits in the middle of the screen and the page behind is dimmed.
+  // During the tour there is no dim and clicks pass through around the card, so the section stays easy to see:
+  // the card docks at the bottom (bottom right on larger screens) and the scroll keeps each section above it
   const dim = phase.kind !== "tour";
   const shell =
-    "wt-in pointer-events-auto relative flex max-h-[calc(100dvh-24px)] w-full max-w-[680px] overflow-hidden overflow-y-auto rounded-[6px] border border-black/10 bg-white text-[#0a0a0a] shadow-[0_24px_70px_rgba(0,0,0,0.18)]";
+    `wt-in pointer-events-auto relative flex max-h-[calc(100dvh-24px)] w-full ${dim ? "max-w-[680px]" : "max-w-[680px] sm:max-w-[460px]"} overflow-hidden overflow-y-auto rounded-[6px] border border-black/10 bg-white text-[#0a0a0a] shadow-[0_24px_70px_rgba(0,0,0,0.18)]`;
   const primary = "inline-flex h-11 items-center gap-2 rounded-full bg-[#0a0a0a] px-6 text-[15px] text-white transition-opacity duration-150 hover:opacity-80";
   const secondary = "inline-flex h-11 items-center rounded-full border border-black/20 px-5 text-[15px] transition-colors duration-150 hover:border-black";
   const quiet = "inline-flex h-11 items-center px-2 text-[15px] text-black/70 transition-colors duration-150 hover:text-black";
@@ -432,7 +442,7 @@ export default function Walkthrough() {
   );
 
   return (
-    <div className={`fixed inset-0 z-[105] flex justify-center p-3 ${dim ? "wt-fade items-center bg-black/30" : "pointer-events-none items-end sm:items-center"}`}>
+    <div className={`fixed inset-0 z-[105] flex p-3 ${dim ? "wt-fade items-center justify-center bg-black/30" : "pointer-events-none items-end justify-center sm:justify-end sm:p-6"}`}>
       {dim && <div aria-hidden className="absolute inset-0" onClick={close} />}
       <div role="dialog" aria-modal={dim} aria-label="Auto Walkthrough" className={shell}>
       <div className="min-w-0 flex-1">
@@ -443,11 +453,11 @@ export default function Walkthrough() {
               <p className={`mt-4 ${title}`}>Short on time? Let me show you around.</p>
               <p className={body}>We value your time. You see how long it takes before you start and you can pause or stop anytime.</p>
               <div className="mt-5 border-b border-black/10">
-                {page && (
+                {page && here.length > 0 && (
                   <button type="button" onClick={() => startPage(pathname)} className="flex w-full items-center justify-between gap-4 border-t border-black/10 py-4 text-left transition-opacity duration-150 hover:opacity-60">
                     <span>
                       <span className="block text-[17px]">Walk me through this page</span>
-                      <span className="mt-0.5 block text-[14px] text-black/70">{`${page.stops.length} stops · about ${fmt(totalOf(page.stops.map((s) => s.id)))}`}</span>
+                      <span className="mt-0.5 block text-[14px] text-black/70">{`${here.length} stops · about ${fmt(totalOf(here))}`}</span>
                     </span>
                     <ArrowRight className="size-5 shrink-0" strokeWidth={1.5} />
                   </button>
@@ -462,7 +472,7 @@ export default function Walkthrough() {
                 >
                   <span>
                     <span className="block text-[17px]">Walk me through the whole website</span>
-                    <span className="mt-0.5 block text-[14px] text-black/70">Three quick taps. Then a tour made just for you.</span>
+                    <span className="mt-0.5 block text-[14px] text-black/70">Three quick taps. Then a route picked for your goal.</span>
                   </span>
                   <ArrowRight className="size-5 shrink-0" strokeWidth={1.5} />
                 </button>
@@ -506,17 +516,35 @@ export default function Walkthrough() {
 
         {phase.kind === "plan" && run && (
           <div className="pb-6">
-            {head("Your tour is ready")}
+            {head("Your strategy")}
             <div className="px-6">
-              <p className={`mt-4 ${title}`}>Picked for you.</p>
-              {run.summary && <p className={body}>{run.summary}</p>}
-              <ol className="mt-5 grid gap-x-6 border-t border-black/10 pt-4 text-[15px] leading-[26px] sm:grid-cols-2">
-                {run.queue.map((id, i) => (
-                  <li key={id} className="flex gap-3">
-                    <span className="w-4 shrink-0 tabular-nums text-black/55">{`${i + 1}`}</span>
-                    {t(stopById(id)?.title ?? "")}
+              {/* Strategy first: what we would do for them, in three steps. Then the route that shows it */}
+              <p className={`mt-4 ${title}`}>{STRATEGY[run.goal ?? "unsure"].title}</p>
+              {ROLE_LINE[run.role ?? ""] && <p className={body}>{ROLE_LINE[run.role ?? ""]}</p>}
+              <ol className="mt-5 flex flex-col gap-2.5">
+                {STRATEGY[run.goal ?? "unsure"].steps.map((s, i) => (
+                  <li key={s} className="flex items-start gap-3 text-[16px] leading-[24px]">
+                    <span aria-hidden className="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#0a0a0a] text-[12px] tabular-nums text-white">{`${i + 1}`}</span>
+                    {s}
                   </li>
                 ))}
+              </ol>
+              <p className="mt-6 text-[12px] uppercase tracking-[0.14em] text-black/65">Your route</p>
+              <ol className="mt-2 gap-x-6 border-t border-black/10 pt-3 text-[15px] leading-[26px] sm:columns-2">
+                {run.queue.map((id, i) => {
+                  const s = stopById(id);
+                  const p = s ? pageOf(s) : undefined;
+                  const first = !!s && stopById(run.queue[i - 1] ?? "")?.path !== s.path;
+                  return (
+                    <li key={id} className="flex break-inside-avoid gap-3">
+                      <span className="w-4 shrink-0 tabular-nums text-black/55">{`${i + 1}`}</span>
+                      <span>
+                        {t(s?.title ?? "")}
+                        {first && p && p.name !== s?.title && <span className="text-black/50">{` · ${t(p.name)}`}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
               </ol>
               <div className="mt-6 flex items-center justify-between gap-3">
                 <span className="text-[14px] text-black/70">{`About ${fmt(totalOf(run.queue))}`}</span>
@@ -540,6 +568,21 @@ export default function Walkthrough() {
                   {t(stop.tip)}
                 </p>
               )}
+              {/* What comes next, so at every part the visitor knows where the tour goes */}
+              {(() => {
+                const next = stopById(run.queue[run.index + 1] ?? "");
+                const np = next && next.path !== stop.path ? pageOf(next) : undefined;
+                const showPage = !!np && np.name !== next?.title;
+                return (
+                  <p className="mt-2 flex items-baseline gap-2.5 text-[15px] leading-[22px] text-black/70">
+                    <span className="shrink-0 text-[11px] uppercase tracking-[0.14em] text-black/60">Up next</span>
+                    <span>
+                      {next ? t(next.title) : run.mode === "site" ? t("Your next step") : t("Your best next step")}
+                      {showPage && np && <span className="text-black/50">{` · ${t(np.name)}`}</span>}
+                    </span>
+                  </p>
+                );
+              })()}
               <div className="mt-5 h-[2px] bg-black/10" aria-hidden>
                 <span className="block h-full bg-[#0a0a0a] transition-[width] duration-300" style={{ width: `${Math.min(100, ((run.index + Math.min(1, elapsed / Math.max(1, curDur))) / run.queue.length) * 100)}%` }} />
               </div>
@@ -667,8 +710,9 @@ export default function Walkthrough() {
         )}
       </div>
 
-      {/* Quiet line art on the right, like a map of where the visitor is going. Hidden on phones to keep the card small */}
-      <ContourArt className={`hidden shrink-0 sm:block ${dim ? "w-[210px]" : "w-[170px]"}`} />
+      {/* Quiet line art on the right, like a map of where the visitor is going. Left out on phones and during the
+          tour, so the docked tour card stays small and the page stays in view */}
+      {dim && <ContourArt className="hidden w-[210px] shrink-0 sm:block" />}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check } from "@/components/icons";
 import { sendInquiry } from "@/app/contact/actions";
 import { SERVICE_PAGES } from "@/data/service-pages";
 

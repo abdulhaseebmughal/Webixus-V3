@@ -4,6 +4,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLang } from "@/components/i18n/LangProvider";
 
 /* ------------------------------------------------------------------ */
 /*  Icon Folder: a glass folder with icons fanned out of it.           */
@@ -147,6 +148,8 @@ function Tile({ icon, ring, shadow }: { icon: FolderIcon; ring: string; shadow: 
 
 export function IconFolder(props: IconFolderProps) {
   const { title, tags, icons } = { ...DEFAULTS, ...props };
+  // The label joins the title and tags, so each part is translated on its own
+  const { t: tr } = useLang();
   const { theme = "dark", defaultOpen = false, spread = 70, showPill = true, height = 286, pocketHeight = 180, className = "" } = props;
   const t = THEMES[theme];
   const gid = React.useId().replace(/:/g, "");
@@ -198,7 +201,7 @@ export function IconFolder(props: IconFolderProps) {
       ref={rootRef}
       role="link"
       tabIndex={0}
-      aria-label={`${title}: ${tags.join(" · ")}`}
+      aria-label={`${tr(title)}: ${tags.map((x) => tr(x)).join(" · ")}`}
       onClick={go}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;

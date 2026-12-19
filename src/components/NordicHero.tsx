@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp } from "@/components/icons";
 import HeroToy from "@/components/HeroToy";
-import { ToyGlyph } from "@/components/ServiceToy";
+import { ASK_BOX_ID, ToyGlyph } from "@/components/ServiceToy";
 import BotChat, { type ChatOrigin } from "@/components/BotChat";
+import { useLang } from "@/components/i18n/LangProvider";
 import type { BotLook } from "@/data/page-bots";
 import type { HeroDemo } from "@/data/service-pages";
 import { DEFAULT_ACCENT, type Accent } from "@/data/service-toys";
@@ -81,10 +82,14 @@ function Cube({ side, color }: { side: "left" | "right"; color: string }) {
 
 export default function NordicHero({ title, text, asks, demo = DEMO, bot, cta, href, accent = DEFAULT_ACCENT }: Props) {
   const ref = useRef<HTMLElement>(null);
+  // The question is typed letter by letter, so it is translated before it is typed (the page wide translation only sees whole text)
+  const { t } = useLang();
   const [i, setI] = useState(0); // which question
-  const [typed, setTyped] = useState(asks[0]?.length ?? 0);
+  const [typed, setTyped] = useState(Infinity); // the first question shows in full
   const [answer, setAnswer] = useState(3); // answer rows shown
   const [value, setValue] = useState("");
+  // While the cursor is in the box the hint under it says what to do (it otherwise describes the demo)
+  const [focused, setFocused] = useState(false);
   // A typed question goes to this page's AI: its chat opens and answers it
   const [asked, setAsked] = useState<{ q: string; from?: ChatOrigin } | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -111,7 +116,7 @@ export default function NordicHero({ title, text, asks, demo = DEMO, bot, cta, h
     };
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
     const play = (n: number) => {
-      const q = asks[n % asks.length];
+      const q = t(asks[n % asks.length]);
       setI(n);
       setTyped(0);
       setAnswer(0);
@@ -134,9 +139,9 @@ export default function NordicHero({ title, text, asks, demo = DEMO, bot, cta, h
       io.disconnect();
       clear();
     };
-  }, [asks]);
+  }, [asks, t]);
 
-  const q = asks[i % asks.length] ?? "";
+  const q = t(asks[i % asks.length] ?? "");
   const tool = demo.tabs[i % demo.tabs.length];
 
   return (
@@ -164,13 +169,15 @@ export default function NordicHero({ title, text, asks, demo = DEMO, bot, cta, h
           ref={boxRef}
           style={{ opacity: asked ? 0 : 1, transition: asked ? "none" : "opacity 200ms ease" }}
           className="relative mx-auto mt-10 w-full max-w-[760px] rounded-[18px] bg-white/90 text-left shadow-[0_1px_2px_rgba(31,35,40,0.05),0_24px_60px_-34px_rgba(31,35,40,0.45)] transition-shadow duration-200 focus-within:ring-2 focus-within:ring-lime/70 lg:mt-12">
-          <label htmlFor="nordic-ask" className="sr-only">
+          <label htmlFor={ASK_BOX_ID} className="sr-only">
             {demo.hint}
           </label>
           <textarea
-            id="nordic-ask"
+            id={ASK_BOX_ID}
             value={value}
             onChange={(e) => setValue(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -188,7 +195,7 @@ export default function NordicHero({ title, text, asks, demo = DEMO, bot, cta, h
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-4">
-            <span className="pl-2 text-[14px] text-[#8a8f95]">{value.trim() ? "Press Enter or the arrow and our AI answers" : demo.hint}</span>
+            <span className="pl-2 text-[14px] text-[#8a8f95]">{value.trim() ? "Press Enter or the arrow and our AI answers" : focused ? "Type your question and our AI answers right here" : demo.hint}</span>
             <div className="flex items-center gap-2">
             {/* Send the question to this page's AI */}
             <button

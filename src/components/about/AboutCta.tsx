@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import { ROLES } from "@/lib/growth-check";
 import { FOUNDER } from "@/data/about";
 import Eyebrow from "@/components/about/Eyebrow";

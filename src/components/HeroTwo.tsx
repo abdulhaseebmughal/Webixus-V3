@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import CharHorizon from "@/components/ui/char-horizon";
 import HeroFacts from "@/components/HeroFacts";
 import SplitWords from "@/components/i18n/SplitWords";

@@ -10,7 +10,7 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 // Based on the pricing-module component, adapted for Webixus: one-time project

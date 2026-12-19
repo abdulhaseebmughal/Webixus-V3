@@ -44,7 +44,7 @@ export default function StallyckanCase() {
       />
 
       {/* 6. The partnership */}
-      <section id="partnership" className={`scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
+      <section id="partnership" data-tour="partnership" className={`scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-[90px]">
           <div>
             <p data-reveal className={LABEL}>The partnership</p>

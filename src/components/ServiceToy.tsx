@@ -1,6 +1,7 @@
 "use client";
 
 import type { MutableRefObject } from "react";
+import { Sparkles } from "@/components/icons";
 import FuzzyCritter, { type CritterApi, type CritterShape } from "@/components/ui/fuzzy-critter";
 import { serviceToy } from "@/data/service-toys";
 
@@ -77,18 +78,33 @@ export function ToyGlyph({ slug, className = "size-10" }: { slug: string; classN
 /** The event a page sends to open its toy's chat (src/components/HeroToy.tsx listens for it) */
 export const ASK_TOY_EVENT = "webixus-ask-toy";
 
+/** The id of the ask box at the top of a service page (NordicHero), where every question goes to this page's AI */
+export const ASK_BOX_ID = "nordic-ask";
+
 /**
- * A button that opens this page's toy chat from anywhere on the page, with the toy's small drawing on the left.
- * Used as the second next step in the closing band.
+ * The second next step in the closing band. No pop up: it glides back up to the ask box at the top of the page and puts
+ * the cursor in it, so the visitor asks this page's AI there. Without an ask box on the page it opens the toy's chat.
  */
 export function AskToyButton({ slug, label = "Ask our AI anything" }: { slug: string; label?: string }) {
+  const goToAsk = () => {
+    const field = document.getElementById(ASK_BOX_ID) as HTMLTextAreaElement | null;
+    if (!field) {
+      window.dispatchEvent(new CustomEvent(ASK_TOY_EVENT, { detail: { slug } }));
+      return;
+    }
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (field.parentElement ?? field).scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" });
+    field.focus({ preventScroll: true });
+  };
   return (
     <button
       type="button"
-      onClick={() => window.dispatchEvent(new CustomEvent(ASK_TOY_EVENT, { detail: { slug } }))}
-      className="btn-hover inline-flex h-[52px] items-center gap-2.5 rounded-[80px] bg-white pl-3 pr-7 text-[16px] font-semibold tracking-[0.01em] text-black"
+      onClick={goToAsk}
+      className="btn-hover inline-flex h-[52px] items-center gap-2.5 rounded-[80px] bg-white pl-2 pr-7 text-[16px] font-semibold tracking-[0.01em] text-black"
     >
-      <ToyGlyph slug={slug} className="size-8" />
+      <span aria-hidden className="flex size-[38px] items-center justify-center rounded-full bg-black text-lime">
+        <Sparkles className="size-[18px]" strokeWidth={1.8} />
+      </span>
       {label}
     </button>
   );

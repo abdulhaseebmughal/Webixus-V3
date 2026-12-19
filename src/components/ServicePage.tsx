@@ -14,6 +14,7 @@ import { NordicBand, NordicFlow, NordicProof } from "@/components/NordicSections
 import { botLook } from "@/data/page-bots";
 import { serviceAccent } from "@/data/service-toys";
 import { PRIMARY_CTA, TRUST_LINE, type OfferPage, type ServicePageData } from "@/data/service-pages";
+import type { ProofItem } from "@/components/ProofCards";
 
 /** Small uppercase label, the same one the offer cards use inside an opened card */
 const LABEL = "text-[12px] font-semibold uppercase tracking-[0.14em] text-black lg:text-[14px]";
@@ -254,6 +255,27 @@ function OfferSections({ s, offer }: { s: ServicePageData; offer: OfferPage }) {
       : undefined;
   // The person behind the proof: the client voice that belongs to the case study, or the voice itself
   const personVoice = proofCase ? publishedVoices().find((v) => v.caseStudyUrl === `/case-studies/${proofCase.slug}`) : proofVoice;
+  // The proof cards on the right: confirmed data only. A voice card shows only when its sentence is in the approved quote
+  const proofItems: ProofItem[] = (offer.proofCards ?? []).flatMap((p): ProofItem[] => {
+    if ("tour" in p) return [{ label: "Try it now", line: p.line, name: "The tour on this site", sub: "Tap to start it", tour: true }];
+    if ("case" in p) {
+      const c = CASE_STUDIES.find((x) => x.slug === p.case);
+      return c ? [{ label: "Case study", line: p.line, name: c.name, sub: c.kind, image: c.cover, badge: p.badge, href: `/case-studies/${c.slug}` }] : [];
+    }
+    const v = publishedVoices().find((x) => x.id === p.voice);
+    if (!v?.quote?.includes(p.line)) return [];
+    return [
+      {
+        label: "Client voice",
+        line: p.line,
+        name: v.clientName,
+        sub: [v.clientRole, v.businessName].filter(Boolean).join(" of "),
+        image: v.profileImage,
+        round: true,
+        href: v.caseStudyUrl ?? "/client-voices",
+      },
+    ];
+  });
   const person = personVoice
     ? { name: personVoice.clientName, role: [personVoice.clientRole, personVoice.businessName].filter(Boolean).join(" of "), image: personVoice.profileImage }
     : undefined;
@@ -262,14 +284,14 @@ function OfferSections({ s, offer }: { s: ServicePageData; offer: OfferPage }) {
     <>
       {/* The light look: what you get comes first, as the live card system */}
       {s.engine && (
-        <div id="what-you-get" className={GAP}>
+        <div id="what-you-get" data-tour="get" className={GAP}>
           <ServiceEngine engine={s.engine} />
         </div>
       )}
 
       {/* How it fits together: the circles */}
       {s.venn && (
-        <div id="offer-cards" data-reveal="fade" className={GAP}>
+        <div id="offer-cards" data-tour="fit" data-reveal="fade" className={GAP}>
           <ServiceVenn venn={s.venn} palette={nordic ? "nordic" : "green"} tint={nordic ? accent.deep : undefined} />
         </div>
       )}
@@ -349,6 +371,7 @@ function OfferSections({ s, offer }: { s: ServicePageData; offer: OfferPage }) {
           person={person}
           voices={voices}
           accent={accent}
+          items={proofItems}
           className={GAP}
         />
       ) : (
@@ -503,7 +526,8 @@ export default function ServicePage({ service }: { service: ServicePageData }) {
           cta={PRIMARY_CTA.label}
           href={booking.growthCheck ? undefined : booking.href}
         />
-        <section data-tour="offers" id="solutions" className="relative bg-[#f3f1ed] px-6 pb-20 md:px-10 lg:px-[200px] lg:pb-[150px]">
+        {/* The tour stops on its parts (what you get and how it fits and how it works and proof and start) and not on this whole block */}
+        <section id="solutions" className="relative bg-[#f3f1ed] px-6 pb-20 md:px-10 lg:px-[200px] lg:pb-[150px]">
           <OfferSections s={service} offer={offer} />
         </section>
         {/* No FAQ on the service pages (and so no logo circle): the page ends on the offer, then the footer */}

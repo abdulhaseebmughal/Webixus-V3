@@ -1,24 +1,8 @@
 "use server";
 
-import tls from "node:tls";
-import nodemailer from "nodemailer";
 import type { GrowthReport } from "@/lib/growth-check";
 import { save } from "@/lib/mongo";
-
-/**
- * Certificates the mail connection trusts: Node's own list plus the operating system's store, as a browser does.
- * Antivirus mail scanning (Avast Mail Shield on the studio PC) puts its own root certificate in the system store, so
- * without it the connection fails with "self signed certificate in certificate chain". Verification stays on.
- */
-const TRUSTED_CA = (() => {
-  // getCACertificates is in Node 22.15 and later; the installed @types/node does not describe it yet
-  const get = (tls as unknown as { getCACertificates?: (kind: "default" | "system") => string[] }).getCACertificates;
-  try {
-    return typeof get === "function" ? [...get("default"), ...get("system")] : undefined;
-  } catch {
-    return undefined;
-  }
-})();
+import { INBOX, esc, transportFor } from "@/lib/mail";
 
 /**
  * Contact form delivery. Every field of the form (name, email, website URL, company, topic, message, digest) is sent
@@ -32,7 +16,6 @@ const TRUSTED_CA = (() => {
  * through the visitor's own email app. Nothing here ever reaches the browser bundle.
  */
 
-const INBOX = process.env.CONTACT_INBOX || "haseeb@webixus.com";
 
 export type InquiryResult =
   | { ok: true }
@@ -92,22 +75,6 @@ export async function sendInquiry(d: FormData): Promise<InquiryResult> {
   }
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/** The SMTP connection for the account in SMTP_USER (see the note above sendInquiry) */
-function transportFor(user: string, pass: string) {
-  const gmail = /@(gmail|googlemail)\.com$/i.test(user);
-  const port = Number(process.env.SMTP_PORT || (gmail ? 465 : 587));
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || (gmail ? "smtp.gmail.com" : "smtp.hostinger.com"),
-    port,
-    secure: port === 465,
-    requireTLS: port !== 465,
-    auth: { user, pass },
-    connectionTimeout: 20_000,
-    ...(TRUSTED_CA ? { tls: { ca: TRUSTED_CA } } : {}),
-  });
-}
 
 export type GrowthLead = {
   email: string;

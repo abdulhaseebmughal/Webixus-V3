@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import { PROOF_STRIP } from "@/data/about";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { VOICES } from "@/data/client-voices";

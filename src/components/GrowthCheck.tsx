@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, ArrowUpRight, Check, Loader2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Loader2, X } from "@/components/icons";
 import { useLang } from "@/components/i18n/LangProvider";
 import { sendGrowthCheck } from "@/app/contact/actions";
 import { OPEN_EVENT, ROLES, type GrowthReport, type GrowthTurn, type Role } from "@/lib/growth-check";

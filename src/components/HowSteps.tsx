@@ -12,7 +12,7 @@ const FIRST_HALF = "M70 330 C 170 330 200 250 280 228";
 const SECOND_HALF = "M300 222 S 420 165 480 122 S 540 80 548 74";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 
 type Step = {
   /** An extra line under the text with a link */

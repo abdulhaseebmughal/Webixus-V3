@@ -368,7 +368,7 @@ const OWN: Record<string, QA[]> = {
     },
     {
       q: ["Do you have proof", "Show me results", "Has anyone done it", "Any reviews", "Did it help anyone"],
-      a: "Lisa and Fanny shared a review. Artem paid for the blueprint without being asked. You can see them at /client-voices.",
+      a: "Artem paid for the blueprint without being asked. You can read what clients say at /client-voices.",
     },
     {
       q: ["Is it online", "Is it in person", "Where does the walkthrough happen", "How long is the walkthrough", "Is it a call"],

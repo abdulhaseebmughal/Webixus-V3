@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CalendarCheck, Check, Flag, Map, Mail, MessageSquareText, Search, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, Check, Flag, Map, Mail, MessageSquareText, Search, Sparkles, TrendingUp, type IconType } from "@/components/icons";
 
 /**
  * The AI Growth System shown at work, so it is understood at a glance (home page). The steps (Plan, Get Found, Answer,
@@ -37,7 +37,7 @@ const AUTO_MS = 5600;
 
 /* ---------- the small cards beside the table ---------- */
 
-function Card({ icon: Icon, title, children, className = "" }: { icon: LucideIcon; title: string; children: ReactNode; className?: string }) {
+function Card({ icon: Icon, title, children, className = "" }: { icon: IconType; title: string; children: ReactNode; className?: string }) {
   return (
     <div className={`demo-in rounded-[18px] bg-white p-5 shadow-[0_1px_2px_rgba(20,25,20,0.06),0_22px_50px_-26px_rgba(20,25,20,0.35)] ${className}`}>
       <p className="flex items-center gap-2 text-[14px] font-semibold text-[#1f2328]">
@@ -272,7 +272,8 @@ function Table({ col }: { col: number }) {
 
 /* ---------- the section part ---------- */
 
-export default function SystemDemo() {
+/** heading: the button and the heading of the section, shown on the left with the step line on the right */
+export default function SystemDemo({ heading }: { heading?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   // True while the pointer or keyboard focus is on it, so a step can be read without it moving on
@@ -303,21 +304,26 @@ export default function SystemDemo() {
       onMouseLeave={() => (paused.current = false)}
       onFocus={() => (paused.current = true)}
       onBlur={() => (paused.current = false)}
-      className="mt-6 lg:mt-7"
     >
-      {/* The step in use, right under the heading. Room for two lines so the table below never jumps */}
-      <p key={tab.id} aria-live="polite" className="demo-in mx-auto min-h-[84px] max-w-[760px] text-balance text-center text-[18px] leading-[28px] text-[#2b2b2b] md:min-h-[60px] md:text-[20px] md:leading-[30px] lg:min-h-[72px] lg:text-[24px] lg:leading-[36px]">
-        {tab.line}
-        {tab.id === "plan" && (
-          <>
-            {" "}
-            <Link href="/services/growth-blueprint" className="inline-flex items-center gap-1 font-semibold text-black transition-opacity duration-200 hover:opacity-60">
-              The Growth Blueprint
-              <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
-          </>
-        )}
-      </p>
+      {/* The header: heading on the left, the step in use on the right (bottoms aligned). The line keeps room for its
+          longest step and sits at the bottom of that room, so nothing jumps when it changes */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,760px)] lg:items-end lg:gap-[100px]">
+        <div>{heading}</div>
+        <div className="mt-4 flex min-h-[84px] flex-col justify-end md:min-h-[60px] lg:mt-0 lg:min-h-[72px]">
+          <p key={tab.id} aria-live="polite" className="demo-in text-[18px] leading-[28px] text-[#2b2b2b] md:text-[20px] md:leading-[30px] lg:text-[24px] lg:leading-[36px]">
+            {tab.line}
+            {tab.id === "plan" && (
+              <>
+                {" "}
+                <Link href="/services/growth-blueprint" className="inline-flex items-center gap-1 font-semibold text-black transition-opacity duration-200 hover:opacity-60">
+                  The Growth Blueprint
+                  <ArrowUpRight className="size-4" aria-hidden />
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
+      </div>
 
       {/* Desktop: the live table with a card on each side */}
       <div className="relative mt-10 hidden md:block lg:mt-12">

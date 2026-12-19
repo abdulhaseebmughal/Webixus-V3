@@ -1,23 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  BarChart3,
-  BookOpen,
-  CalendarCheck,
-  ClipboardList,
-  FileText,
-  Flag,
-  LayoutList,
-  Map,
-  MessageCircle,
-  ScanSearch,
-  Search,
-  Sparkles,
-  Target,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, BadgeCheck, BarChart3, BookOpen, CalendarCheck, ClipboardList, FileText, Flag, LayoutList, Map, MessageCircle, ScanSearch, Search, Sparkles, Target, Barrier, type IconType } from "@/components/icons";
 import { IconFolder, type FolderIcon } from "@/components/ui/icon-folder";
 import { SERVICE_PAGES, servicePageHref, type ServicePageData } from "@/data/service-pages";
 
@@ -29,7 +11,7 @@ import { SERVICE_PAGES, servicePageHref, type ServicePageData } from "@/data/ser
  */
 
 // One icon per part of a service, by the chip's words
-const ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<string, IconType> = {
   "Found by AI and Google": Search,
   "Answers in your voice": MessageCircle,
   "Booked calls": CalendarCheck,
@@ -40,7 +22,7 @@ const ICONS: Record<string, LucideIcon> = {
   "Answers you approve": BadgeCheck,
   "Guides to a booked call": CalendarCheck,
   Vision: Flag,
-  Friction: Zap,
+  Friction: Barrier,
   Solution: Map,
   "Section by section": LayoutList,
   "Short form first": ClipboardList,

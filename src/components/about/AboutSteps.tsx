@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Video } from "@/components/icons";
 import { WORK_STEPS } from "@/data/about";
 import Eyebrow, { H2 } from "@/components/about/Eyebrow";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 
 /**
  * The last section of the home page: ways to start. AI comes first because it is the main offer, so it gets

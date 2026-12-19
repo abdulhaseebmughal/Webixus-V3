@@ -65,7 +65,7 @@ const HOVER_TINTS = [
 /** overlap: slide over the section above (the page hero). Off when the FAQ comes first on the Resources page */
 export default function ResourcesHub({ overlap = true }: { overlap?: boolean }) {
   return (
-    <section className={`relative z-10 w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-24 pt-[60px] lg:px-[197px] lg:pb-[150px] lg:pt-[151px] ${overlap ? "-mt-[66px]" : ""}`}>
+    <section data-tour="start" className={`relative z-10 w-full rounded-t-[50px] bg-[#fefefe] px-6 pb-24 pt-[60px] lg:px-[197px] lg:pb-[150px] lg:pt-[151px] ${overlap ? "-mt-[66px]" : ""}`}>
       <div className="flex flex-col gap-10 lg:flex-row lg:gap-0">
         <Link href="#faq" data-reveal className={`${PILL} shrink-0 btn-hover`}>
           Resources

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import ServiceToy from "@/components/ServiceToy";
 import type { CritterApi } from "@/components/ui/fuzzy-critter";
 
@@ -66,7 +66,8 @@ export default function AboutServiceCard({
       data-reveal-delay={delay}
       className="group flex flex-col overflow-hidden rounded-[24px] border border-black/10 bg-white"
     >
-      <span className="flex h-[190px] items-end justify-center" style={{ backgroundColor: wash }}>
+      {/* The toy sits in the middle of its coloured panel */}
+      <span className="flex h-[190px] items-center justify-center" style={{ backgroundColor: wash }}>
         {toy}
       </span>
       <div className="flex flex-1 flex-col p-7">

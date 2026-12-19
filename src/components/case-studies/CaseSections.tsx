@@ -53,7 +53,7 @@ export function CaseStudyHero({
   imageAlt: string;
 }) {
   return (
-    <section className="relative w-full overflow-hidden bg-black text-white">
+    <section data-tour="hero" className="relative w-full overflow-hidden bg-black text-white">
       <MeshDriftBg tone="forest" />
       {/* Deeper black where the words sit, so the moving forest light stays behind the text and never under it */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-black/20 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/50 lg:to-black/10" />
@@ -96,7 +96,7 @@ export function CaseStudyHero({
  */
 export function ProjectSnapshot({ rows, id }: { rows: ([string, string] | [string, string, string])[]; id?: string }) {
   return (
-    <section id={id} className={`relative py-12 lg:py-[80px] ${PAD}`}>
+    <section id={id} data-tour="snapshot" className={`relative py-12 lg:py-[80px] ${PAD}`}>
       <p data-reveal className={LABEL}>Project snapshot</p>
       <div data-reveal data-reveal-delay="100" className="mt-10 lg:mt-12">
         <EditorialSlider
@@ -161,7 +161,7 @@ export function FeatureGrid({
   columns?: 2 | 3;
 }) {
   return (
-    <section id={id} className={`relative scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
+    <section id={id} data-tour="built" className={`relative scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
       <div className="max-w-[1000px]">
         <p data-reveal className={LABEL}>{label}</p>
         <h2 data-reveal data-reveal-delay="100" className="mt-4 font-display text-[34px] leading-[1.1] tracking-[-0.02em] text-black md:text-[42px] lg:mt-6 lg:text-[56px]">{title}</h2>
@@ -220,7 +220,7 @@ export function ClientExperience({
   original?: { href: string; label: string };
 }) {
   return (
-    <section id={id} className={`relative scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
+    <section id={id} data-tour="voice" className={`relative scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
       <div className="max-w-[1000px]">
         <p data-reveal className={LABEL}>Client experience</p>
         <h2 data-reveal data-reveal-delay="100" className="mt-4 font-display text-[34px] leading-[1.1] tracking-[-0.02em] text-black md:text-[42px] lg:mt-6 lg:text-[56px]">{title}</h2>
@@ -269,7 +269,7 @@ export function ClientExperience({
 /** The closing call to action, the same on every case study. Only the words change. */
 export function CaseStudyCTA({ headline, text }: { headline: string; text: string }) {
   return (
-    <div className="pt-8 lg:pt-[60px]">
+    <div data-tour="next" className="pt-8 lg:pt-[60px]">
       <CaseCta label="Next step" quote={headline} by={text}>
         <Link href="/contact" data-growth-check className="btn-hover inline-flex h-[56px] items-center justify-center rounded-[80px] bg-lime px-9 text-black lg:h-[64px]">
           <span className="text-[16px] font-semibold">Book a Free Growth Check</span>

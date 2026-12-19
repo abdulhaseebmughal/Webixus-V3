@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { ServiceVenn as Venn } from "@/data/service-pages";
+import { useLang } from "@/components/i18n/LangProvider";
 
 /**
  * How a service fits together, as three circles. Hover a circle, an overlap or the middle (or tap the buttons under
@@ -84,9 +85,32 @@ function arrowHead(i: number) {
   return `M ${fix(x)} ${fix(y)} L ${fix(bx + sin * side)} ${fix(by - cos * side)} L ${fix(bx - sin * side)} ${fix(by + cos * side)} Z`;
 }
 
+/** Splits a translated label over the same number of lines as the English, with the lines about equally long */
+function balance(s: string, n: number) {
+  const words = s.split(" ");
+  if (n <= 1 || words.length <= 1) return [s];
+  const target = s.length / n;
+  const out: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    // Break before this word when that brings the line closer to the target length and lines are left to fill
+    if (cur && out.length < n - 1 && next.length > target && Math.abs(next.length - target) > Math.abs(cur.length - target)) {
+      out.push(cur);
+      cur = w;
+    } else cur = next;
+  }
+  out.push(cur);
+  return out;
+}
+
 /** Words in the diagram. The size is in diagram units; kind lets phones show it larger (globals.css .venn-*) */
 function Lines({ text, x, y, size, weight, fill, opacity = 1, upper = false, kind }: { text: string; x: number; y: number; size: number; weight: number; fill: string; opacity?: number; upper?: boolean; kind: "label" | "pair" | "step" | "center" }) {
-  const lines = text.split("\n");
+  // The page translation leaves text inside drawings alone, so the diagram translates its own words here
+  const { t } = useLang();
+  const english = text.split("\n");
+  const said = t(english.join(" "));
+  const lines = said === english.join(" ") ? english : balance(said, english.length);
   return (
     <text
       x={x}
@@ -112,6 +136,8 @@ function Lines({ text, x, y, size, weight, fill, opacity = 1, upper = false, kin
 /** green: the site look. nordic: soft blue and pink and sage, for pages in the light Scandinavian look */
 export default function ServiceVenn({ venn, palette = "green", tint }: { venn: Venn; palette?: "green" | "nordic"; tint?: string }) {
   const colors = palette === "nordic" ? NORDIC : COLORS;
+  // The label for screen readers joins several parts, so each part is translated on its own
+  const { t, lang } = useLang();
   // The arrows and steps take the page tint from its toy (src/data/service-toys.ts) when given
   const accent = tint ?? (palette === "nordic" ? "#4f7396" : "#5b8a1f");
   const pairInk = palette === "nordic" ? "#3f4a55" : "#3d4a2a";
@@ -229,7 +255,7 @@ export default function ServiceVenn({ venn, palette = "green", tint }: { venn: V
           ref={svg}
           viewBox="-195 -172 390 350"
           role="img"
-          aria-label={`${venn.title}. ${venn.parts.map((p) => p.label.replace(/\n/g, " ")).join(" and ")} meet in ${venn.center.label.replace(/\n/g, " ")}.`}
+          aria-label={`${t(venn.title)}. ${venn.parts.map((p) => t(p.label.replace(/\n/g, " "))).join(lang === "sv" ? " och " : " and ")} ${lang === "sv" ? "möts i" : "meet in"} ${t(venn.center.label.replace(/\n/g, " "))}.`}
           onPointerMove={onMove}
           onPointerDown={onMove}
           onPointerLeave={() => setActive(null)}

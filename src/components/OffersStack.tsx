@@ -11,7 +11,7 @@ type Offer = {
   /** Short name for the chip under the stack */
   label: string;
   tag: string;
-  text: string;
+  text: [string, string];
   items: string[];
   /** Detail page for this offer; the front card and its button open it.  */
   page?: string;
@@ -76,8 +76,8 @@ const OFFERS: Offer[] = SERVICE_PAGES.map((s) => ({
   title: s.card.headline,
   label: s.card.title,
   tag: s.card.badge,
-  // Subline then the small line, as one short paragraph
-  text: `${s.card.subline.replace(/\.?$/, ".")} ${s.card.smallLine}`,
+  // Subline then the small line, as one short paragraph. Kept as two parts so each is translated on its own
+  text: [s.card.subline.replace(/\.?$/, "."), s.card.smallLine],
   items: s.card.chips,
   page: servicePageHref(s),
   theme: LOOK[s.slug].theme,
@@ -273,7 +273,7 @@ export default function OffersStack() {
                       {offer.title}
                     </h3>
                     <p className={`mt-3 text-[15px] leading-[23px] md:text-[16px] md:leading-[25px] lg:mt-4 lg:text-[18px] lg:leading-[28px] ${offer.theme.muted}`}>
-                      {offer.text}
+                      {offer.text[0]} {offer.text[1]}
                     </p>
 
                     <ul className="mt-5 flex flex-wrap gap-2 lg:mt-7 lg:gap-[10px]">

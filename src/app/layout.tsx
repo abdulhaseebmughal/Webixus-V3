@@ -5,6 +5,10 @@ import MotionProvider from "@/components/MotionProvider";
 import LangProvider from "@/components/i18n/LangProvider";
 import GrowthCheck from "@/components/GrowthCheck";
 import Walkthrough from "@/components/Walkthrough";
+import VoiceAgent from "@/components/VoiceAgent";
+
+/** Talk to AI appears only once the Cartesia voice agent is set up (src/app/api/voice/route.ts) */
+const VOICE_ON = Boolean(process.env.CARTESIA_API_KEY && process.env.CARTESIA_AGENT_ID);
 
 // Gilroy and CS Mireka are licensed fonts that are not available here.
 // Urbanist (body) and Cormorant Garamond (display) are the closest free substitutes.
@@ -34,7 +38,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" data-voice={VOICE_ON ? "on" : undefined}>
       <head>
         {/* Enables the scroll-reveal hidden state only when JS runs; falls back to visible if the app never loads. */}
         <script
@@ -57,6 +61,7 @@ export default function RootLayout({
           {children}
           <GrowthCheck />
           <Walkthrough />
+          {VOICE_ON && <VoiceAgent />}
         </LangProvider>
       </body>
     </html>

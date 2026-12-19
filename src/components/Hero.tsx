@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Star } from "@/components/icons";
 import CountUp from "@/components/CountUp";
 import GlowHorizon from "@/components/ui/glow-horizon";
 import SplitWords from "@/components/i18n/SplitWords";

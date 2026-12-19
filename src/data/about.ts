@@ -101,9 +101,18 @@ export const TEAM = [
     band: "#8bc43d",
   },
   {
+    name: "Jenny Makki",
+    role: "Web Developer",
+    photo: "/our%20team/jenny.jpg",
+    linkedin: "https://www.linkedin.com/in/jenny-makki-197614210/",
+    text: "Turns designs into fast and responsive websites that work smoothly on every device.",
+    tags: ["Web", "Frontend", "Speed"],
+    band: "#17382c",
+  },
+  {
     name: "M Faiz Khan",
     role: "Software Developer",
-    photo: "/our%20team/faiz.jpg",
+    photo: "/our%20team/faiz-team.webp",
     linkedin: "https://www.linkedin.com/in/faiz-khan-webixus/",
     text: "Builds the software and systems behind our products with a focus on clean and reliable code.",
     tags: ["Software", "Systems", "Code"],
@@ -117,15 +126,6 @@ export const TEAM = [
     text: "Shapes brand identities that look sharp and feel consistent across every touchpoint.",
     tags: ["Branding", "Identity", "Design"],
     band: "#4d6b3a",
-  },
-  {
-    name: "Jenny Makki",
-    role: "Web Developer",
-    photo: "/our%20team/jenny.jpg",
-    linkedin: "https://www.linkedin.com/in/jenny-makki-197614210/",
-    text: "Turns designs into fast and responsive websites that work smoothly on every device.",
-    tags: ["Web", "Frontend", "Speed"],
-    band: "#17382c",
   },
 ] as const;
 

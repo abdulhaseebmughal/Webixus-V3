@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { SendHorizontal, X } from "lucide-react";
+import { SendHorizontal, X } from "@/components/icons";
 import { useLang } from "@/components/i18n/LangProvider";
 import { plain } from "@/lib/plain";
 import type { BotLook } from "@/data/page-bots";

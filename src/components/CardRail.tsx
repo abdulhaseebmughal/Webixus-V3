@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 
 /**
  * A row of cards that slides sideways (Home, Who We Work With). Phones swipe one card at a time; from md up two cards

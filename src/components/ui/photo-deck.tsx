@@ -3,7 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 import { motion, AnimatePresence, MotionConfig, useMotionValue, useTransform, animate, type PanInfo } from "motion/react"
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { cn } from "@/lib/utils"
 
 /**

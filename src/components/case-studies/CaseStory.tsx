@@ -33,7 +33,7 @@ export default function CaseStory({ slug, name, role, short, tag, title, sub, ch
   const [intro, ...rest] = challenge;
   const product = slug === "team-webixus-ems";
   return (
-    <section id="story" className={`scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
+    <section id="story" data-tour="story" className={`scroll-mt-[90px] py-12 lg:py-[80px] ${PAD}`}>
       <div data-reveal className="rounded-[28px] bg-white/45 p-6 md:p-10 lg:p-[72px]">
         {/* The beginning */}
         <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-[70px]">

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { FOUNDER } from "@/data/about";
 import { BOOKING_URL } from "@/data/booking";
 import Eyebrow, { H2 } from "@/components/about/Eyebrow";

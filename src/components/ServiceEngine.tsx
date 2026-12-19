@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { CalendarCheck, Check, Compass, FileText, Flag, Map as MapIcon, MessageCircle, Search, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Check, Compass, FileText, Flag, Map as MapIcon, MessageCircle, Search, type IconType } from "@/components/icons";
 import type { EngineCard, ServiceEngine as Engine } from "@/data/service-pages";
+import { PixelEdge, TONE_CARD, graphPaper, toneCardStyle } from "@/components/ui/tone-card";
 
 /**
  * What the client gets, as a light card system: a heading with its line beside it, then one card per part. Each card
  * has a soft coloured graph paper area with a small live picture, a stepped pixel edge, and a title and a line below.
  * Light Scandinavian colours on purpose (soft blue, pink, sage on cloud). The pictures are drawn here in code and
  * only move while they are on screen. With reduced motion they stay still. All words come from src/data/service-pages.ts.
+ * The card follows the site standard (src/components/ui/tone-card.tsx): white words inside a border in the card's colour,
+ * soft beige on hover, the same as the cards on the home page.
  */
 
 const TONES = {
@@ -18,8 +21,8 @@ const TONES = {
 } as const;
 type Tone = (typeof TONES)[keyof typeof TONES];
 
-const ICONS: Record<EngineCard["graphic"], LucideIcon> = { answers: Search, pages: FileText, monthly: CalendarCheck, chat: MessageCircle };
-const ICON_SET: Record<NonNullable<EngineCard["icon"]>, LucideIcon> = {
+const ICONS: Record<EngineCard["graphic"], IconType> = { answers: Search, pages: FileText, monthly: CalendarCheck, chat: MessageCircle };
+const ICON_SET: Record<NonNullable<EngineCard["icon"]>, IconType> = {
   search: Search,
   file: FileText,
   calendar: CalendarCheck,
@@ -29,7 +32,6 @@ const ICON_SET: Record<NonNullable<EngineCard["icon"]>, LucideIcon> = {
   map: MapIcon,
 };
 type Art = NonNullable<EngineCard["art"]>;
-const CARD = "#ebe8e2"; // cloud, a shade deeper than the page
 
 /** True while the element is on screen, the tab is open and motion is allowed */
 function useActive(ref: RefObject<HTMLElement | null>) {
@@ -339,12 +341,6 @@ function Chat({ tone, active, art }: { tone: Tone; active: boolean; art: Art }) 
 
 /* ---------- The card ---------- */
 
-// The stepped edge between the picture and the words: 1 is a square in the card colour. The squares scale with the card
-const PIXELS = [
-  [0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0],
-  [1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1],
-];
-
 function Card({ card }: { card: EngineCard }) {
   const ref = useRef<HTMLElement>(null);
   const active = useActive(ref);
@@ -352,36 +348,15 @@ function Card({ card }: { card: EngineCard }) {
   const Icon = card.icon ? ICON_SET[card.icon] : ICONS[card.graphic];
   const art = card.art ?? {};
   return (
-    <article
-      ref={ref}
-      className="group relative overflow-hidden rounded-[20px] transition-colors duration-200 hover:!bg-white"
-      style={{ background: CARD }}
-    >
-      <div
-        aria-hidden
-        className="relative aspect-[572/454] overflow-hidden [container-type:inline-size]"
-        style={{
-          backgroundColor: tone.bg,
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.55) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)",
-          backgroundSize: "16px 16px, 16px 16px, 96px 96px, 96px 96px",
-        }}
-      >
+    <article ref={ref} className={TONE_CARD} style={toneCardStyle(tone)}>
+      <div aria-hidden className="relative aspect-[572/454] overflow-hidden [container-type:inline-size]" style={graphPaper(tone.bg)}>
         {card.graphic === "answers" && <Answers tone={tone} active={active} art={art} />}
         {card.graphic === "pages" && <Pages tone={tone} active={active} art={art} />}
         {card.graphic === "monthly" && <Monthly tone={tone} active={active} art={art} />}
         {card.graphic === "chat" && <Chat tone={tone} active={active} art={art} />}
-        <div className="pointer-events-none absolute bottom-0 left-0 z-20">
-          {PIXELS.map((row, r) => (
-            <div key={r} className="flex h-[4.2cqw]">
-              {row.map((on, c) => (
-                <span key={c} className={`size-[4.2cqw] shrink-0 transition-colors duration-200 ${on ? "group-hover:!bg-white" : ""}`} style={on ? { background: CARD } : undefined} />
-              ))}
-            </div>
-          ))}
-        </div>
+        <PixelEdge />
       </div>
-      <div className="relative px-7 pb-8 pt-6 lg:px-8">
+      <div className="relative flex-1 px-7 pb-8 pt-6 lg:px-8">
         <span aria-hidden className="flex size-9 items-center justify-center rounded-[10px]" style={{ background: tone.bg, color: tone.deep }}>
           <Icon className="size-[18px]" strokeWidth={1.6} />
         </span>

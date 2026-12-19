@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/components/i18n/LangProvider";
 import { openWalkthrough } from "@/lib/walkthrough";
+import { openVoice } from "@/lib/voice";
 import ServiceToy from "@/components/ServiceToy";
 import type { CritterApi } from "@/components/ui/fuzzy-critter";
 
@@ -49,6 +50,16 @@ const CTA_HREF = "/contact"; // no cal.com link exists in the project yet; keeps
 
 function ChevronIcon() {
   return <Image src="/assets/nav/chevron.svg" alt="" width={12} height={7} unoptimized />;
+}
+
+/** A microphone drawn like the Walkthrough play mark next to it */
+function MicIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden>
+      <rect x="6.4" y="1.6" width="5.2" height="9" rx="2.6" />
+      <path d="M3.4 8.4a5.6 5.6 0 0 0 11.2 0M9 14v2.4" />
+    </svg>
+  );
 }
 
 /**
@@ -295,6 +306,19 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
 
       {/* Right side: two quiet text controls and one clear button, so the header keeps its calm */}
       <div className="flex items-center justify-self-end gap-3 sm:gap-6">
+        {/* Talk to AI: a live voice call with our AI (src/components/VoiceAgent.tsx). Shown only once it is set up */}
+        <span className="voice-only">
+          <button
+            type="button"
+            onClick={openVoice}
+            aria-label="Talk to AI"
+            title="Talk to AI"
+            className="hidden items-center justify-center gap-2 text-[16px] tracking-[0.16px] transition-opacity duration-150 hover:opacity-60 lg:flex"
+          >
+            <MicIcon />
+            <span className="hidden whitespace-nowrap xl:inline">Talk to AI</span>
+          </button>
+        </span>
         {/* Auto Walkthrough: a short guided tour for visitors with little time */}
         <button
           type="button"
@@ -489,6 +513,19 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
               Book a Free Growth Check
             </Link>
           </div>
+          <span className="voice-only">
+            <button
+              type="button"
+              onClick={() => {
+                closeAll();
+                openVoice();
+              }}
+              className="mt-3 flex h-[46px] w-full items-center justify-center gap-2 rounded-[80px] border border-black/20 text-[16px] font-semibold tracking-[0.16px]"
+            >
+              <MicIcon />
+              Talk to our AI
+            </button>
+          </span>
         </nav>
       )}
     </header>

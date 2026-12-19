@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 // The earlier map of pills and cards is kept in GrowthMap.tsx
 // import GrowthMap from "@/components/GrowthMap";
 import SystemDemo from "@/components/SystemDemo";
@@ -26,28 +26,24 @@ export default function GrowthSystem() {
       <section
         data-tour="growth-system"
         id="ai-growth-system"
-        className="relative w-full scroll-mt-[90px] bg-cream px-6 py-20 md:px-10 md:py-24 lg:px-[180px] lg:py-[110px]"
+        className="relative w-full scroll-mt-[90px] bg-cream px-6 py-20 md:px-10 md:py-24 lg:px-[200px] lg:py-[110px]"
       >
         <div className="mx-auto max-w-[1560px]">
-          <div className="mx-auto max-w-[1100px] text-center">
-            <Link
-              href="/services/found-trusted-booked"
-              data-reveal
-              className={`${PILL} btn-hover bg-lime`}
-            >
-              The AI Growth System
-            </Link>
-            <h2
-              data-reveal
-              data-reveal-delay="100"
-              className={`mx-auto mt-8 max-w-[900px] text-balance lg:mt-10 ${H2}`}
-            >
-              One System From Your Plan to Your Booked Calls.
-            </h2>
-          </div>
-
-          {/* The system at work: the steps as chips and a live table of today's visitors */}
-          <SystemDemo />
+          {/* The system at work. The header follows the home standard (button and a two line heading on the left, the
+              line on the right); the line on the right is the step the demo shows, so it lives inside SystemDemo */}
+          <SystemDemo
+            heading={
+              <>
+                <Link href="/services/found-trusted-booked" data-reveal className={`${PILL} btn-hover bg-lime`}>
+                  The AI Growth System
+                </Link>
+                <h2 data-reveal data-reveal-delay="100" className={`mt-8 text-balance lg:mt-10 ${H2}`}>
+                  <span className="block">Found. Answered. Booked.</span>
+                  One System That Runs for You.
+                </h2>
+              </>
+            }
+          />
 
         </div>
       </section>

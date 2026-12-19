@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import CardRail from "@/components/CardRail";
-import { ArrowUpRight, Briefcase, Check, GraduationCap, Map as MapIcon, Search, ShoppingBag, type LucideIcon } from "lucide-react";
+import { PixelEdge, TONE_CARD, graphPaper, toneCardStyle } from "@/components/ui/tone-card";
+import { ArrowUpRight, Briefcase, Check, GraduationCap, Map as MapIcon, Search, ShoppingBag, type IconType } from "@/components/icons";
 
 /**
  * Home: who Webixus is for, shown with real people instead of a list of job titles. Everyone here works for themselves
@@ -29,10 +30,9 @@ const TONES = {
   peach: { bg: "#f6ddcc", ink: "#cc8d66", soft: "#f1d0ba", deep: "#a2603b" },
 } as const;
 type Tone = (typeof TONES)[keyof typeof TONES];
-const CARD = "#ebe8e2";
 
 type Kind = "visibility" | "blueprint" | "website";
-type Label = { service: string; href?: string; icon: LucideIcon };
+type Label = { service: string; href?: string; icon: IconType };
 const KINDS: Record<Exclude<Kind, "website">, Label> = {
   visibility: { service: "Found Everywhere", href: "/services/ai-visibility", icon: Search },
   blueprint: { service: "The Growth Blueprint", href: "/services/growth-blueprint", icon: MapIcon },
@@ -115,12 +115,6 @@ const initials = (name: string) =>
     .map((w) => w[0])
     .slice(0, 2)
     .join("");
-
-// The stepped edge between the picture and the words, as on the service pages: 1 is a square in the card colour
-const PIXELS = [
-  [0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0],
-  [1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1],
-];
 
 /** Their photo, or their initials when we have no photo. Sized in container units so it scales with the card. */
 function Face({ p, size, tone }: { p: Person; size: number; tone: Tone }) {
@@ -240,20 +234,8 @@ function Card({ p }: { p: Person }) {
   );
   return (
     // The whole card opens the story: the story link stretches over the card (its ::after), the service link sits above it
-    <article
-      className="group relative flex h-full flex-col overflow-hidden rounded-[20px] border-2 bg-white transition-colors duration-200 hover:bg-[var(--card)]"
-      style={{ borderColor: tone.bg, ["--card" as string]: CARD }}
-    >
-      <div
-        aria-hidden
-        className="relative aspect-[572/420] overflow-hidden [container-type:inline-size]"
-        style={{
-          backgroundColor: tone.bg,
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.55) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)",
-          backgroundSize: "16px 16px, 16px 16px, 96px 96px, 96px 96px",
-        }}
-      >
+    <article className={TONE_CARD} style={toneCardStyle(tone)}>
+      <div aria-hidden className="relative aspect-[572/420] overflow-hidden [container-type:inline-size]" style={graphPaper(tone.bg)}>
         {/* Who they are, as a small tag in the corner */}
         <span className="absolute rounded-full bg-white font-semibold uppercase text-[#1f2328]" style={{ left: "4.5cqw", top: "4.5cqw", fontSize: "2.3cqw", letterSpacing: "0.14em", padding: "1.1cqw 2.6cqw" }}>
           {p.role}
@@ -267,15 +249,7 @@ function Card({ p }: { p: Person }) {
           {p.kind === "website" && <SiteArt p={p} tone={tone} />}
         </div>
         {/* The stepped edge takes the colour of the words below: white at rest, beige on hover */}
-        <div className="pointer-events-none absolute bottom-0 left-0 z-20">
-          {PIXELS.map((row, r) => (
-            <div key={r} className="flex h-[4.2cqw]">
-              {row.map((on, c) => (
-                <span key={c} className={`size-[4.2cqw] shrink-0 transition-colors duration-200 ${on ? "bg-white group-hover:bg-[var(--card)]" : ""}`} />
-              ))}
-            </div>
-          ))}
-        </div>
+        <PixelEdge />
       </div>
 
       <div className="flex flex-1 flex-col px-7 pb-7 pt-6 lg:px-8">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isLite } from "@/lib/perf";
 
 /**
  * A crowd of line-art people walking across the bottom of a section, with one person
@@ -71,7 +72,7 @@ export default function CrowdCanvas({
     let gsap!: Gsap; // loaded on demand (see boot below), so it is not part of the page's first download
 
     const stage = { width: 0, height: 0 };
-    const img = new Image();
+    let sheet: ImageBitmap | HTMLImageElement | null = null; // the sprite sheet, unpacked (see prepare)
     const all: Peep[] = [];
     let available: Peep[] = [];
     let crowd: Peep[] = [];
@@ -86,11 +87,11 @@ export default function CrowdCanvas({
     const heroIndex = hero.row * cols + hero.col;
 
     /** Where a person is actually drawn inside their cell (the cell has empty margins). */
-    const outline = (scratch: CanvasRenderingContext2D, col: number, row: number) => {
-      const w = Math.round(cell.w);
-      const h = Math.round(cell.h);
+    const outline = (scratch: CanvasRenderingContext2D, from: CanvasImageSource, sx: number, sy: number, sw: number, sh: number) => {
+      const w = Math.round(sw);
+      const h = Math.round(sh);
       scratch.clearRect(0, 0, w, h);
-      scratch.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, 0, 0, w, h);
+      scratch.drawImage(from, sx, sy, sw, sh, 0, 0, w, h);
       const d = scratch.getImageData(0, 0, w, h).data;
       let x0 = w, x1 = 0, y0 = h, y1 = 0;
       for (let y = 0; y < h; y++) {
@@ -108,20 +109,21 @@ export default function CrowdCanvas({
     };
 
     // The standing person in brand colour: white parts take the colour, the black line work stays black.
-    const buildHero = (box: { x: number; y: number; w: number; h: number }) => {
+    // Drawn from the full size picture of their cell (at x, y in it), since they are shown much bigger than the walkers.
+    const buildHero = (from: CanvasImageSource, x: number, y: number, box: { x: number; y: number; w: number; h: number }) => {
       const off = document.createElement("canvas");
       off.width = box.w;
       off.height = box.h;
       const o = off.getContext("2d");
       if (!o) return;
-      const sx = hero.col * cell.w + box.x;
-      const sy = hero.row * cell.h + box.y;
-      o.drawImage(img, sx, sy, box.w, box.h, 0, 0, box.w, box.h);
+      const sx = x + box.x;
+      const sy = y + box.y;
+      o.drawImage(from, sx, sy, box.w, box.h, 0, 0, box.w, box.h);
       o.globalCompositeOperation = "multiply";
       o.fillStyle = heroColor;
       o.fillRect(0, 0, box.w, box.h);
       o.globalCompositeOperation = "destination-in";
-      o.drawImage(img, sx, sy, box.w, box.h, 0, 0, box.w, box.h);
+      o.drawImage(from, sx, sy, box.w, box.h, 0, 0, box.w, box.h);
       heroSprite = off;
     };
 
@@ -172,17 +174,20 @@ export default function CrowdCanvas({
       return peep;
     };
 
+    // Pixel ratio set at the last resize: the screen's own, capped at 2 (1.5 on phones and slower computers)
+    let dprUsed = 1;
     const render = () => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = dprUsed;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
       ctx.scale(dpr, dpr);
 
       for (const p of crowd) {
+        if (!sheet) break;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.scale(p.scaleX, 1);
-        ctx.drawImage(img, p.rect[0], p.rect[1], p.rect[2], p.rect[3], 0, 0, p.width, p.height);
+        ctx.drawImage(sheet, p.rect[0], p.rect[1], p.rect[2], p.rect[3], 0, 0, p.width, p.height);
         ctx.restore();
       }
 
@@ -220,7 +225,7 @@ export default function CrowdCanvas({
 
     const resize = () => {
       if (!ready) return;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = (dprUsed = Math.min(window.devicePixelRatio || 1, isLite() ? 1.5 : 2));
       stage.width = wrap.clientWidth;
       stage.height = wrap.clientHeight;
       if (!stage.width || !stage.height) return;
@@ -260,18 +265,64 @@ export default function CrowdCanvas({
       }
     };
 
-    img.onload = () => {
-      if (disposed) return;
-      cell = { w: img.naturalWidth / cols, h: img.naturalHeight / rows };
+    /** Width and height of a PNG, read from its first bytes, so the sheet can be shrunk while it is unpacked. */
+    const pngSize = async (blob: Blob) => {
+      const b = new DataView(await blob.slice(0, 24).arrayBuffer());
+      return b.byteLength === 24 && b.getUint32(0) === 0x89504e47 ? { w: b.getUint32(16), h: b.getUint32(20) } : null;
+    };
+
+    /**
+     * The sheet is a big picture (3600 by 2268). Unpacking it on the page held scrolling for a few hundred
+     * milliseconds right as the section came near, and it was unpacked up to three times. Now it is unpacked once, in
+     * the background (createImageBitmap), already shrunk to the size the walkers are drawn at, with some to spare.
+     * The standing person, shown much bigger, is cut from the full size picture. Older browsers get the plain picture.
+     */
+    const unpack = async () => {
+      try {
+        const blob = await (await fetch(src)).blob();
+        const size = await pngSize(blob);
+        if (!size) throw new Error("not a png");
+        const dpr = Math.min(window.devicePixelRatio || 1, isLite() ? 1.5 : 2);
+        const k = Math.min(1, ((wrap.clientHeight || 210) * 0.52 * dpr * 1.2) / (size.h / rows));
+        const fullCell = { w: size.w / cols, h: size.h / rows };
+        // whole pixels per cell, so no person bleeds into the next cell when shrunk
+        const cw = Math.max(1, Math.round(fullCell.w * k));
+        const ch = Math.max(1, Math.round(fullCell.h * k));
+        const [walkers, heroCell] = await Promise.all([
+          k < 0.95
+            ? createImageBitmap(blob, { resizeWidth: cw * cols, resizeHeight: ch * rows, resizeQuality: "high" })
+            : createImageBitmap(blob),
+          createImageBitmap(blob, Math.round(hero.col * fullCell.w), Math.round(hero.row * fullCell.h), Math.round(fullCell.w), Math.round(fullCell.h)),
+        ]);
+        return { walkers, w: walkers.width, h: walkers.height, hero: { from: heroCell as CanvasImageSource, x: 0, y: 0, w: heroCell.width, h: heroCell.height } };
+      } catch {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        return { walkers: img, w, h, hero: { from: img as CanvasImageSource, x: (hero.col * w) / cols, y: (hero.row * h) / rows, w: w / cols, h: h / rows } };
+      }
+    };
+
+    // The people are measured a few at a time, giving the browser a turn in between, so scrolling never waits on it.
+    const prepare = async () => {
+      const got = await unpack().catch(() => null);
+      if (disposed || !got || !got.w) return;
+      sheet = got.walkers;
+      cell = { w: got.w / cols, h: got.h / rows };
       const scratch = document.createElement("canvas");
-      scratch.width = Math.round(cell.w);
-      scratch.height = Math.round(cell.h);
+      scratch.width = Math.ceil(Math.max(cell.w, got.hero.w));
+      scratch.height = Math.ceil(Math.max(cell.h, got.hero.h));
       const sctx = scratch.getContext("2d", { willReadFrequently: true });
       if (!sctx) return;
+      const h = got.hero;
+      buildHero(h.from, h.x, h.y, outline(sctx, h.from, h.x, h.y, h.w, h.h));
+      if (h.from !== sheet && "close" in h.from) h.from.close();
       for (let i = 0; i < cols * rows; i++) {
         const col = i % cols;
         const row = (i / cols) | 0;
-        const b = outline(sctx, col, row);
+        const b = outline(sctx, sheet, col * cell.w, row * cell.h, cell.w, cell.h);
         all.push({
           rect: [col * cell.w + b.x, row * cell.h + b.y, b.w, b.h],
           width: 0,
@@ -282,7 +333,10 @@ export default function CrowdCanvas({
           scaleX: 1,
           walk: null,
         });
-        if (i === heroIndex) buildHero(b);
+        if (i % 8 === 7) {
+          await new Promise((r) => setTimeout(r));
+          if (disposed) return;
+        }
       }
       ready = true;
       resize();
@@ -297,7 +351,7 @@ export default function CrowdCanvas({
       const mod = await import("gsap");
       if (disposed) return;
       gsap = mod.gsap;
-      img.src = src;
+      void prepare();
     };
     const bootIo = new IntersectionObserver(
       ([e]) => {
@@ -321,6 +375,7 @@ export default function CrowdCanvas({
       ro.disconnect();
       gsap?.ticker.remove(render);
       for (const p of all) p.walk?.kill();
+      if (sheet && "close" in sheet) sheet.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);

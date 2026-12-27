@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { crispDpr, frameJob, isLite } from "@/lib/perf";
 
 /**
  * A clean green shade from the bottom of the hero to the top: dark at the bottom, lighter going up, white at the top.
  * A quiet field of small characters runs through it, drawn on the GPU (WebGL) so it stays smooth: every cell of a fine
  * grid picks a character by how deep the shade is there. It rises on load and brightens a little near the cursor.
  * Calm on purpose: no bursts and no flashing. With reduced motion it shows one still frame. Without WebGL the section's
- * own CSS gradient shows instead.
+ * own CSS gradient shows instead. Light on purpose too (src/lib/perf.ts): every frame while it rises and while the
+ * cursor moves, 30 a second while it only drifts, and a lower pixel cap on phones and slower computers.
  */
 
 const VERTEX = "attribute vec2 point; void main(){ gl_Position = vec4(point, 0.0, 1.0); }";
@@ -145,10 +147,11 @@ export default function CharHorizon({ className = "" }: { className?: string }) 
     let ty = 0.25;
     let strength = 0;
     let target = 0;
+    let lastMove = -1e9;
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = crispDpr(1.5, 1.25);
       canvas.width = Math.max(1, Math.round(r.width * dpr));
       canvas.height = Math.max(1, Math.round(r.height * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -171,6 +174,8 @@ export default function CharHorizon({ className = "" }: { className?: string }) 
       tx = (e.clientX - r.left) / r.width;
       ty = 1 - (e.clientY - r.top) / r.height;
       target = e.pointerType === "mouse" ? 1.6 : 0;
+      lastMove = performance.now();
+      job.wake();
     };
     const leave = () => {
       target = 0;
@@ -181,36 +186,46 @@ export default function CharHorizon({ className = "" }: { className?: string }) 
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!still) elapsed += dt;
-      x += (tx - x) * 0.1;
-      y += (ty - y) * 0.1;
-      strength += (target - strength) * 0.05;
+      // The same easing at any frame rate
+      const k = 1 - Math.pow(0.9, dt * 60);
+      x += (tx - x) * k;
+      y += (ty - y) * k;
+      strength += (target - strength) * (1 - Math.pow(0.95, dt * 60));
       const rise = still ? 1 : 1 - Math.pow(1 - Math.min(elapsed / 2.4, 1), 3);
       gl.uniform1f(uniforms.clock, elapsed);
       gl.uniform2f(uniforms.mouse, x, y);
       gl.uniform1f(uniforms.light, still ? 0 : strength);
       gl.uniform1f(uniforms.rise, rise);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      if (!still && visible) raf = requestAnimationFrame(draw);
     };
     drawRef = draw;
 
+    // On the site's shared clock (src/lib/perf.ts), so the page is not woken on every screen refresh
+    const job = frameJob(draw, () => {
+      const busy = performance.now() - lastMove < 1500 || elapsed < 2.6;
+      return isLite() ? (busy ? 30 : 24) : busy ? 60 : 30;
+    });
+
     // Only animate while the hero is on screen
     const io = new IntersectionObserver(([entry]) => {
-      const was = visible;
       visible = entry.isIntersecting;
-      if (visible && !was && !still) {
+      if (still) return;
+      if (!visible) job.stop();
+      else if (!job.running) {
         last = performance.now();
-        raf = requestAnimationFrame(draw);
+        job.start();
       }
     });
     io.observe(canvas);
 
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
-    raf = requestAnimationFrame(draw);
+    if (still) raf = requestAnimationFrame(draw);
+    else job.start();
 
     return () => {
       cancelAnimationFrame(raf);
+      job.stop();
       observer.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", move);

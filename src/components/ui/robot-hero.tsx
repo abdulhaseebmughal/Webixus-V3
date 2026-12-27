@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import type { ToyHat } from "@/data/toys";
+import { frameJob, isLite } from "@/lib/perf";
 
 /**
  * The Webixus robot. It follows the pointer and blinks, shows heart eyes when tapped and calls
@@ -558,6 +559,39 @@ function RobotPrototype({
   );
 }
 
+/**
+ * How often the robot is drawn, on the site's shared clock (src/lib/perf.ts). While the pointer moves (and a moment
+ * after, so it can settle) it gets every frame; when it only stands and blinks, 24 frames a second look the same and
+ * cost far less. Phones get 30 and 20. advance draws the frame right away (the canvas runs frameloop demand).
+ */
+function Pace({ live }: { live: boolean }) {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    if (!live) return;
+    let busyUntil = performance.now() + 2500;
+    const job = frameJob(
+      (now) => advance(now),
+      () => {
+        const busy = performance.now() < busyUntil;
+        return isLite() ? (busy ? 30 : 20) : busy ? 60 : 24;
+      },
+    );
+    const wake = () => {
+      busyUntil = performance.now() + 2500;
+      job.wake();
+    };
+    job.start();
+    window.addEventListener("pointermove", wake, { passive: true });
+    window.addEventListener("pointerdown", wake, { passive: true });
+    return () => {
+      job.stop();
+      window.removeEventListener("pointermove", wake);
+      window.removeEventListener("pointerdown", wake);
+    };
+  }, [live, advance]);
+  return null;
+}
+
 /** Reads the group scale ResponsiveGroup will use, so the robot knows how far it may walk */
 function ScaledRobot(props: Omit<React.ComponentProps<typeof RobotPrototype>, "groupScale"> & { scale: number }) {
   const { viewport } = useThree();
@@ -596,6 +630,9 @@ export function RobotHero({
   const wrapRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(true);
 
+  // Phones, tablets and slower computers get a softer shadow and a lower pixel cap (src/lib/perf.ts)
+  const [lite] = useState(isLite);
+
   // Stop rendering while the robot is off screen or the tab is hidden
   useEffect(() => {
     const el = wrapRef.current;
@@ -619,23 +656,30 @@ export function RobotHero({
       {/* resize offsetSize: measure the layout size. Pages scale the whole desktop canvas with CSS zoom, and the
           on screen size would set the canvas too big on wide screens (the robot got cut off at the bottom) and too
           small on smaller ones (the robot sat off centre). */}
+      {/* frameloop demand: Pace below decides when a frame is drawn, so a robot that is only blinking costs little */}
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, lite ? 1.25 : 1.5]}
         resize={{ offsetSize: true }}
-        frameloop={live ? "always" : "never"}
+        frameloop={live ? "demand" : "never"}
         camera={{ position: [0, 0.2, 6], fov: 40 }}
-        gl={{ alpha: true, antialias: true }}
+        gl={{ alpha: true, antialias: true, powerPreference: "default" }}
+        // Each shader's build report is fetched from the graphics process, a wait that shows on a busy page: only in development
+        onCreated={({ gl }) => {
+          gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
+        }}
         style={{ background: "transparent" }}
       >
+        <Pace live={live} />
         <ambientLight intensity={1.15} color="#ffffff" />
-        <directionalLight position={[2, 4, 4]} intensity={1.1} color="#ffffff" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005}>
+        <directionalLight position={[2, 4, 4]} intensity={1.1} color="#ffffff" castShadow shadow-mapSize={[512, 512]} shadow-bias={-0.0005}>
           <orthographicCamera attach="shadow-camera" args={[-1.5, 1.5, 1.5, -1.5, 0.1, 20]} />
         </directionalLight>
         <directionalLight position={[-5, 2, -3]} intensity={0.45} color="#dfffe0" />
 
         <ResponsiveGroup scale={scale}>
-          <ContactShadows position={[0, -0.79, 0]} opacity={0.45} scale={15} resolution={1024} blur={1.7} far={2.5} color="#000000" />
+          {/* The shadow is a soft blur, so a small texture looks the same as a big one */}
+          <ContactShadows position={[0, -0.79, 0]} opacity={0.45} scale={15} resolution={lite ? 256 : 512} blur={1.7} far={2.5} color="#000000" />
           <ScaledRobot
             scale={scale}
             color={color}

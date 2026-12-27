@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
+import { frameLimiter, isLite } from "@/lib/perf"
+import { buildInBackground, whenLinked } from "@/lib/webgl"
 
 export type ShaderMetalTheme = "light" | "dark" | "auto"
 
@@ -385,7 +387,10 @@ export function createShaderMetal(
 
   // Builds every GL resource. Runs at startup and again after a lost
   // context is restored, since a restore hands back a blank context.
+  // The program then builds in the background: finishGl runs once it is done
+  // (see whenLinked), so the page does not freeze while it builds.
   const initGl = () => {
+    buildInBackground(gl)
     vs = compile(gl, gl.VERTEX_SHADER, VERT)
     fs = compile(gl, gl.FRAGMENT_SHADER, FRAG)
     if (!vs || !fs) {
@@ -403,6 +408,10 @@ export function createShaderMetal(
     gl.attachShader(program, vs)
     gl.attachShader(program, fs)
     gl.linkProgram(program)
+    return true
+  }
+  const finishGl = () => {
+    if (!program) return false
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       if (isDev()) {
         console.warn(
@@ -413,6 +422,7 @@ export function createShaderMetal(
       gl.deleteProgram(program)
       gl.deleteShader(vs)
       gl.deleteShader(fs)
+      program = null
       return false
     }
     gl.useProgram(program)
@@ -483,6 +493,8 @@ export function createShaderMetal(
   let raf = 0
   let destroyed = false
   let lost = false
+  let ready = false // the program has finished building
+  let stopWaiting = () => {}
   let last = 0
   let clock = 0
 
@@ -490,7 +502,7 @@ export function createShaderMetal(
 
   function wake() {
     // An observer callback can still arrive after destroy.
-    if (raf || destroyed || lost) return
+    if (raf || destroyed || lost || !ready) return
     last = performance.now()
     raf = requestAnimationFrame(tick)
   }
@@ -504,10 +516,17 @@ export function createShaderMetal(
     Math.abs(pullTarget - pull) > 1e-3 ||
     Math.abs((dark ? 1 : 0) - darkMix) > 1e-3
 
+  // The ribbons drift slowly, so while nothing eases toward the pointer 30 frames a second look the same as 60.
+  const gate = frameLimiter()
+
   // An arrow, not a declaration, so TypeScript keeps `gl` narrowed inside.
-  const tick = (now: number) => {
+  const tick = (now: number, force = false) => {
     raf = 0
     if (lost) return
+    if (!force && visible() && !settling() && !gate(now, isLite() ? 24 : 30)) {
+      raf = requestAnimationFrame(tick)
+      return
+    }
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
     last = now
     if (!visible()) return
@@ -551,11 +570,11 @@ export function createShaderMetal(
    * would show it blank for one.
    */
   const redraw = () => {
-    if (destroyed || lost) return
+    if (destroyed || lost || !ready) return
     cancelAnimationFrame(raf)
     raf = 0
     last = performance.now()
-    tick(last)
+    tick(last, true)
   }
 
   const ro = new ResizeObserver(() => {
@@ -616,17 +635,26 @@ export function createShaderMetal(
     raf = 0
   }
   const onRestored = () => {
-    if (destroyed || !initGl()) return
-    lost = false
-    f0Key = ""
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    wake()
+    if (destroyed || !initGl() || !program) return
+    stopWaiting = whenLinked(gl, program, () => {
+      if (destroyed || !finishGl()) return
+      lost = false
+      f0Key = ""
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      wake()
+    })
   }
   canvas.addEventListener("webglcontextlost", onLost)
   canvas.addEventListener("webglcontextrestored", onRestored)
 
   resize()
-  wake()
+  if (program) {
+    stopWaiting = whenLinked(gl, program, () => {
+      if (destroyed || lost || !finishGl()) return
+      ready = true
+      wake()
+    })
+  }
 
   return {
     setOptions(next) {
@@ -641,6 +669,7 @@ export function createShaderMetal(
     },
     destroy() {
       destroyed = true
+      stopWaiting()
       cancelAnimationFrame(raf)
       raf = 0
       ro.disconnect()

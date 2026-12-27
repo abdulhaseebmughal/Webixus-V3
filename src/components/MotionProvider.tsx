@@ -7,6 +7,9 @@ import { useEffect } from "react";
  *  - [data-reveal]          fades/rises in when it enters the viewport
  *  - [data-reveal-delay=ms] optional stagger delay
  *  - [data-parallax=speed]  moves slightly against the scroll (desktop only)
+ *  - section, footer        get data-offscreen while well off screen, which pauses their looping CSS animations
+ *                           (globals.css): unseen, they still woke the page up or repainted it on every frame
+ *  - SVG drawings with their own animations (animateMotion) are paused the same way while off screen
  * New elements (client-side navigation) are picked up automatically.
  */
 export default function MotionProvider() {
@@ -50,6 +53,23 @@ export default function MotionProvider() {
       { threshold: 0, rootMargin: "0px 0px 7% 0px" },
     );
 
+    const offIo = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.toggleAttribute("data-offscreen", !e.isIntersecting)),
+      { rootMargin: "300px 0px" },
+    );
+    const sections = new WeakSet<Element>();
+    // SVG's own animations (the travelling dots) cannot be paused from CSS: the whole drawing pauses instead
+    const smilIo = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const svg = e.target as SVGSVGElement;
+          if (e.isIntersecting) svg.unpauseAnimations();
+          else svg.pauseAnimations();
+        }),
+      { rootMargin: "300px 0px" },
+    );
+    const drawings = new WeakSet<Element>();
+
     // The elements that move or fill with scroll. Looked up when the page changes, not on every scroll frame.
     const watched = new WeakSet<Element>();
     let par: HTMLElement[] = [];
@@ -65,6 +85,18 @@ export default function MotionProvider() {
           shown.add(el);
           el.classList.add("is-visible");
         } else io.observe(el);
+      });
+      document.querySelectorAll("section, footer").forEach((el) => {
+        if (sections.has(el)) return;
+        sections.add(el);
+        offIo.observe(el);
+      });
+      document.querySelectorAll<SVGElement>("animateMotion, animateTransform, animate").forEach((a) => {
+        let svg = a.ownerSVGElement;
+        while (svg?.ownerSVGElement) svg = svg.ownerSVGElement;
+        if (!svg || drawings.has(svg)) return;
+        drawings.add(svg);
+        smilIo.observe(svg);
       });
       par = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
       prog = [...document.querySelectorAll<HTMLElement>("[data-scroll-progress]")];
@@ -143,6 +175,8 @@ export default function MotionProvider() {
 
     return () => {
       io.disconnect();
+      offIo.disconnect();
+      smilIo.disconnect();
       mo.disconnect();
       fillMo.disconnect();
       window.removeEventListener("scroll", onScroll);

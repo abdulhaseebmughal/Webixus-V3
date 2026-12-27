@@ -2,11 +2,17 @@
 
 import * as React from "react";
 import type * as THREE from "three";
+import { crispDpr, frameJob, isLite } from "@/lib/perf";
+import { buildInBackground } from "@/lib/webgl";
 
 /*
  * A single fuzzy creature: instanced-fur WebGL toy. Adapted from the Fuzzy Critter footer.
  * It looks after the cursor, blinks, breathes, ruffles when brushed, hops when clicked and
  * makes its neighbours glance over. Three.js is only fetched once the creature is near the viewport.
+ *
+ * Kept light (src/lib/perf.ts): a capped pixel ratio, 24 frames a second while it only sways (60 while it looks at
+ * the cursor or hops), fewer strands on phones and slower computers, and shaders compiled in the background so a
+ * creature coming into view never stalls the scroll.
  */
 
 /** funnel, pin, bubble, bars and play are the five service toys' own shapes (src/data/service-toys.ts) */
@@ -303,7 +309,10 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
       }
       const S = size, id = nextId++;
       const unit = unitPx, floor = floorPx, r = bodyR, baseY = floor + r;
-      gl.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+      gl.setPixelRatio(crispDpr(1.5, 1.25));
+      // Each shader's build report is fetched from the graphics process, a wait that shows on a busy page: only in development
+      gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
+      buildInBackground(gl.getContext());
       gl.setClearColor(0x000000, 0);
       gl.setSize(S, H, false);
       gl.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none";
@@ -331,7 +340,7 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
       })();
       const card = strandCard();
       const white = new T.MeshBasicMaterial({ color: new T.Color(eyeColor) });
-      const strands = Math.round((strandsProp ?? Math.min(9000, Math.max(5000, size * 42))) * (window.innerWidth < 768 ? 0.7 : 1));
+      const strands = Math.round((strandsProp ?? Math.min(9000, Math.max(5000, size * 42))) * (isLite() ? 0.65 : window.innerWidth < 768 ? 0.7 : 1));
 
       const geo = bodyGeometry(L, shape);
       geo.computeBoundingBox();
@@ -434,6 +443,7 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
         hop.v = 6.2 * unit * strength;
         spinV += (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 3);
         wobV += (Math.random() - 0.5) * 6;
+        job.wake();
       };
       hopRef.current = () => {
         doHop();
@@ -460,9 +470,10 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
         if (Math.abs(hvx) > 4000 || Math.abs(hvy) > 4000 || !ptr.seen) hvx = hvy = 0;
         ptr = { x: e.clientX, y: e.clientY, seen: true };
         lastMove = now;
+        job.wake();
       };
 
-      let onScreen = false, raf = 0, last = performance.now(), time = 0, calm = false, skip = false;
+      let last = performance.now(), time = 0, calm = false;
       const render = () => gl.render(scene, cam);
 
       const pose = (dt: number, now: number) => {
@@ -567,42 +578,53 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
         }
       };
 
-      const frame = (now: number) => {
-        raf = 0;
-        if (!onScreen) return;
-        // Resting and unobserved: 30 fps is plenty for the fur sway and saves half the GPU work
-        if (calm && (skip = !skip)) { raf = requestAnimationFrame(frame); return; }
-        const dt = Math.min(0.033, (now - last) / 1000);
-        last = now;
-        time += dt;
-        clock.value = time;
-        pose(dt, now);
-        render();
-        raf = requestAnimationFrame(frame);
-      };
+      // On the site's shared clock (src/lib/perf.ts). Resting and unobserved the fur only sways, and 24 frames a second
+      // look the same as 60; the cursor or a hop brings back every frame. Phones draw at most 30
+      const job = frameJob(
+        (now) => {
+          const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
+          last = now;
+          time += dt;
+          clock.value = time;
+          pose(dt, now);
+          render();
+        },
+        () => {
+          const lite = isLite();
+          const resting = calm && performance.now() - lastMove > 800;
+          return resting ? (lite ? 20 : 24) : lite ? 30 : 60;
+        },
+      );
 
       let io: IntersectionObserver | null = null;
-      if (reduced) {
-        pose(0.016, performance.now());
-        render();
-      } else {
-        window.addEventListener("pointermove", onMove, { passive: true });
-        window.addEventListener("webixus-critter", onGlance);
-        window.addEventListener("scroll", syncRect, { passive: true });
-        io = new IntersectionObserver(([en]) => {
-          onScreen = en.isIntersecting;
-          if (onScreen && !raf) {
-            last = performance.now();
-            syncRect();
-            raf = requestAnimationFrame(frame);
-          }
-        });
-        io.observe(box);
-      }
-      setReady(true);
+      let alive = true;
+      const begin = () => {
+        if (!alive) return;
+        if (reduced) {
+          pose(0.016, performance.now());
+          render();
+        } else {
+          window.addEventListener("pointermove", onMove, { passive: true });
+          window.addEventListener("webixus-critter", onGlance);
+          window.addEventListener("scroll", syncRect, { passive: true });
+          io = new IntersectionObserver(([en]) => {
+            if (!en.isIntersecting) job.stop();
+            else if (!job.running) {
+              last = performance.now();
+              syncRect();
+              job.start();
+            }
+          });
+          io.observe(box);
+        }
+        setReady(true);
+      };
+      // Compile the shaders in the background where the browser allows it, then start drawing
+      gl.compileAsync(scene, cam).then(begin, begin);
 
       return () => {
-        cancelAnimationFrame(raf);
+        alive = false;
+        job.stop();
         io?.disconnect();
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("webixus-critter", onGlance);
@@ -638,29 +660,45 @@ export default function FuzzyCritter({ shape, colors, eyes, eyeColor = "#ffffff"
         /* no WebGL: the page simply has no mascot */
       }
     };
-    // Build when near the viewport and release the WebGL context when far away, so a long page never holds many at once.
-    let gen = 0, building = false;
-    const io0 = new IntersectionObserver(
-      ([en]) => {
-        if (en.isIntersecting) {
-          if (!teardown && !building) {
-            building = true;
-            const g = ++gen;
-            void start().then(() => { building = false; if (g !== gen) { teardown?.(); teardown = null; } });
-          }
-        } else {
-          gen++;
+    // Build when near the viewport. Release the WebGL context only once it is well away, so a long page never holds
+    // many at once and scrolling a little up and down never builds the same creature again and again.
+    let gen = 0, building = false, isNear = false;
+    const make = () => {
+      if (teardown || building) return;
+      building = true;
+      const g = ++gen;
+      void start().then(() => {
+        building = false;
+        if (g !== gen) {
           teardown?.();
           teardown = null;
+          if (isNear && !disposed) make();
         }
+      });
+    };
+    const near = new IntersectionObserver(
+      ([en]) => {
+        isNear = en.isIntersecting;
+        if (isNear) make();
       },
       { rootMargin: "600px" },
     );
-    io0.observe(box);
+    const far = new IntersectionObserver(
+      ([en]) => {
+        if (en.isIntersecting) return;
+        gen++;
+        teardown?.();
+        teardown = null;
+      },
+      { rootMargin: isLite() ? "1000px" : "1600px" },
+    );
+    near.observe(box);
+    far.observe(box);
     return () => {
       disposed = true;
       gen++;
-      io0.disconnect();
+      near.disconnect();
+      far.disconnect();
       teardown?.();
     };
   }, [shape, rootCol, tipCol, eyes, eyeColor, furLen, gaze, strandsProp, size, scale, seed, H, unitPx, floorPx, bodyR, api]);

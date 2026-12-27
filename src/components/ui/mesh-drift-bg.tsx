@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { frameJob, isLite } from "@/lib/perf";
 
 /**
  * "Mesh drift" hero background. A fullscreen triangle drawn with plain WebGL1 and no libraries.
- * The canvas sits behind the hero content, ignores the pointer, caps devicePixelRatio at 2 and
- * pauses its frame loop while the tab is hidden or the hero is off screen.
+ * The canvas sits behind the hero content, ignores the pointer and pauses its frame loop while the tab is hidden or
+ * the hero is off screen.
+ *
+ * Light on purpose: the light is soft and slow, so it is drawn at half the page's pixels (less on phones) and
+ * 30 times a second (24 on phones), and the browser scales it up. That is many times less work for the graphics chip
+ * and looks the same. The film grain would turn blurry when scaled, so it sits on top as a still CSS layer instead.
  */
 
 const VERTEX = `
@@ -300,12 +305,34 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
   return sh;
 }
 
+/** The film grain the shader used to add: a small tile of random light and dark specks, made once per visit */
+let grainUrl = "";
+function grainTile() {
+  if (grainUrl) return grainUrl;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d");
+  if (!x) return "";
+  const img = x.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = Math.random() - 0.5; // the same spread as the shader: plus or minus 0.045 of brightness
+    const v = n > 0 ? 255 : 0;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = Math.round(Math.abs(n) * 0.09 * 255);
+  }
+  x.putImageData(img, 0, 0);
+  grainUrl = `url(${c.toDataURL()})`;
+  return grainUrl;
+}
+
 export default function MeshDriftBg({ className = "", tone = "default" }: { className?: string; tone?: "default" | "forest" }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const grainRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    if (grainRef.current) grainRef.current.style.backgroundImage = grainTile();
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
     if (!gl) return;
 
@@ -335,7 +362,7 @@ export default function MeshDriftBg({ className = "", tone = "default" }: { clas
     gl.uniform3fv(loc("u_colors"), tone === "forest" ? FOREST : COLORS);
     gl.uniform4f(loc("u_shape"), 1.16, 0.34, 0.5, 0.0);
     gl.uniform4f(loc("u_surface"), 2.4, 1.16, 0.0, 1.0);
-    gl.uniform4f(loc("u_finish"), 0.0, 0.0, 0.0, 0.09);
+    gl.uniform4f(loc("u_finish"), 0.0, 0.0, 0.0, 0.0); // grain 0: the CSS layer above draws it at full sharpness
     gl.uniform4f(loc("u_transform"), 1453.0, 0.0, 0.0, 0.0);
     gl.uniform4f(loc("u_space"), 0.0, 0.0, 0.0, 0.0);
     gl.uniform4f(loc("u_cursor"), 0.0, 2.0, 0.65, 0.46); // presence 0 means the cursor is off
@@ -343,9 +370,10 @@ export default function MeshDriftBg({ className = "", tone = "default" }: { clas
     let width = 0;
     let height = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      // Pixels per page pixel. The light is a soft blur, so this is plenty, and it ignores the screen's density
+      const k = isLite() ? 0.4 : 0.5;
+      const w = Math.max(1, Math.round(canvas.clientWidth * k));
+      const h = Math.max(1, Math.round(canvas.clientHeight * k));
       if (w !== width || h !== height) {
         width = w;
         height = h;
@@ -358,29 +386,28 @@ export default function MeshDriftBg({ className = "", tone = "default" }: { clas
     // Elapsed time only counts while the loop runs, so a pause never makes the motion jump
     let elapsed = 0;
     let last = 0;
-    let raf = 0;
     let inView = true;
     const draw = () => {
       resize();
       gl.uniform4f(uScene, width, height, elapsed * TIME_SCALE, 4.0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const frame = (now: number) => {
-      elapsed += (now - last) / 1000;
-      last = now;
-      draw();
-      raf = requestAnimationFrame(frame);
-    };
+    // On the site's shared clock (src/lib/perf.ts), so the page is not woken on every screen refresh
+    const job = frameJob(
+      (now) => {
+        elapsed += Math.max(0, now - last) / 1000;
+        last = now;
+        draw();
+      },
+      () => (isLite() ? 24 : 30),
+    );
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = () => {
-      if (raf || reduce || document.hidden || !inView) return;
+      if (job.running || reduce || document.hidden || !inView) return;
       last = performance.now();
-      raf = requestAnimationFrame(frame);
+      job.start();
     };
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
+    const stop = () => job.stop();
     const onVisibility = () => (document.hidden ? stop() : start());
 
     elapsed = 4; // start on a pleasing frame, which is also the still frame for reduced motion
@@ -395,7 +422,7 @@ export default function MeshDriftBg({ className = "", tone = "default" }: { clas
     });
     io.observe(canvas);
     const ro = new ResizeObserver(() => {
-      if (!raf) draw();
+      if (!job.running) draw();
     });
     ro.observe(canvas);
 
@@ -411,5 +438,10 @@ export default function MeshDriftBg({ className = "", tone = "default" }: { clas
     };
   }, [tone]);
 
-  return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 -z-0 h-full w-full ${tone === "forest" ? "bg-black" : "bg-[#03120E]"} ${className}`} />;
+  return (
+    <>
+      <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 -z-0 h-full w-full ${tone === "forest" ? "bg-black" : "bg-[#03120E]"} ${className}`} />
+      <div ref={grainRef} aria-hidden className={`pointer-events-none absolute inset-0 -z-0 h-full w-full ${className}`} />
+    </>
+  );
 }

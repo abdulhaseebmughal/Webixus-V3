@@ -1,17 +1,42 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { crispDpr, frameLimiter, isLite } from "@/lib/perf";
+import { buildInBackground } from "@/lib/webgl";
 
 /**
  * The Webixus mark as a real 3D model (public/models/webixus-mark.glb) in brushed green metal,
  straight on the page background. It turns slowly all the time, leans towards the cursor, and can be
  * dragged to spin (it keeps its momentum, then settles back into the slow turn).
- * three.js is loaded only when the panel is about to scroll into view.
+ * three.js is loaded only when the panel is about to scroll into view. While it only turns by itself it is drawn 30
+ * times a second (the turn is slow, so it looks the same); a drag or the cursor brings back every frame.
+ * Its shaders are built in the background before the first draw (see prebuild), so scrolling never stops for them.
  */
 const MODEL = "/models/webixus-mark.glb";
 const TURN_SPEED = 0.33; // radians per second for the slow 360° turn (a full turn in about 19 s)
 const BASE_Z = 4.15; // camera distance: smaller is closer
 const MAX_TILT = 0.32; // radians the mark leans towards the cursor
+
+type Renderer = import("three").WebGLRenderer;
+
+/**
+ * Building the shaders for the soft reflections and the metal froze the page for about a second, right as the
+ * panel scrolled into view. This runs work once with every draw turned into a background build
+ * (compileAsync), then waits until all of them are built. The real run after it then takes a few milliseconds.
+ */
+async function prebuild(renderer: Renderer, work: () => void) {
+  const draw = renderer.render;
+  const builds: Promise<unknown>[] = [];
+  renderer.render = (scene, camera) => {
+    builds.push(renderer.compileAsync(scene, camera));
+  };
+  try {
+    work();
+  } finally {
+    renderer.render = draw;
+  }
+  await Promise.all(builds);
+}
 
 export default function Mark3D({ className = "" }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -38,7 +63,10 @@ export default function Mark3D({ className = "" }: { className?: string }) {
         if (disposed) return;
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(crispDpr(2, 1.5));
+        // Each shader's build report is fetched from the graphics process, a wait that shows on a busy page: only in development
+        renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
+        buildInBackground(renderer.getContext());
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.9;
@@ -48,7 +76,18 @@ export default function Mark3D({ className = "" }: { className?: string }) {
 
         const scene = new THREE.Scene();
         const pmrem = new THREE.PMREMGenerator(renderer);
-        const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        const room = new RoomEnvironment();
+        // the model downloads while the shaders build
+        const modelLoad = new GLTFLoader().loadAsync(MODEL);
+        modelLoad.catch(() => {});
+        await prebuild(renderer, () => pmrem.fromScene(room, 0.04).dispose());
+        if (disposed) {
+          pmrem.dispose();
+          renderer.dispose();
+          canvas.remove();
+          return;
+        }
+        const envTexture = pmrem.fromScene(room, 0.04).texture;
         scene.environment = envTexture;
         scene.add(new THREE.AmbientLight(0xffffff, 0.15));
         const key = new THREE.DirectionalLight(0xeaffb8, 1.1);
@@ -64,9 +103,10 @@ export default function Mark3D({ className = "" }: { className?: string }) {
         const pivot = new THREE.Group(); // gets the turning, leaning and floating
         scene.add(pivot);
 
-        const gltf = await new GLTFLoader().loadAsync(MODEL);
+        const gltf = await modelLoad;
         if (disposed) {
           renderer.dispose();
+          canvas.remove();
           return;
         }
         gltf.scene.traverse((o) => {
@@ -74,6 +114,12 @@ export default function Mark3D({ className = "" }: { className?: string }) {
           if (m.isMesh) (m.material as import("three").MeshStandardMaterial).envMapIntensity = 0.8;
         });
         pivot.add(gltf.scene);
+        await renderer.compileAsync(scene, camera);
+        if (disposed) {
+          renderer.dispose();
+          canvas.remove();
+          return;
+        }
 
         // State
         let yaw = -0.5;
@@ -105,8 +151,14 @@ export default function Mark3D({ className = "" }: { className?: string }) {
         const ro = new ResizeObserver(size);
         ro.observe(host);
 
+        const gate = frameLimiter();
         const frame = (now: number) => {
           raf = 0;
+          const idle = !dragging && vyaw === 0 && vpitch === 0 && auto > 0.99 && Math.abs(hoverX - tiltX) + Math.abs(hoverY - tiltY) < 0.004;
+          if (idle && !gate(now, isLite() ? 24 : 30)) {
+            if (visible) raf = requestAnimationFrame(frame);
+            return;
+          }
           const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
           last = now;
 

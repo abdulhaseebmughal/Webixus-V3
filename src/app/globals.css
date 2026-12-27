@@ -1623,6 +1623,10 @@ html[data-voice] .voice-only { display: contents; }
 @keyframes voice-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.7); opacity: 0; } }
 @keyframes voice-wait { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .voice-orb, .voice-orb::after, .voice-in { animation: none !important; transition: none !important; } }
+/* The flat hero robot, for browsers without 3D: a slow float */
+.robot-bob { animation: robot-bob 3.4s ease-in-out infinite; }
+@keyframes robot-bob { 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .robot-bob { animation: none; } }
 /* The Talk to Webi launcher at the bottom right. It steps aside while the Auto Walkthrough or the phone menu is open */
 html[data-walk] .webi-launch, html:has(#mobile-menu) .webi-launch { display: none; }
 .webi-dot::after { content: ""; position: absolute; inset: -5px; border-radius: 9999px; border: 2px solid #bcea3e; opacity: 0; animation: webi-pulse 2.8s ease-out infinite; }

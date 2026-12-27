@@ -1247,6 +1247,7 @@ export const SV: Record<string, string> = {
   "Just talk. Our AI guide shows you the parts that fit you.": "Prata bara. Vår AI guide visar dig delarna som passar dig.",
   "Rather say it out loud? Talk to Webi": "Vill du hellre säga det högt? Prata med Webi",
   "Ask Webi": "Fråga Webi",
+  "Chat with the robot": "Chatta med roboten",
   "Connecting": "Ansluter",
   "Listening": "Lyssnar",
   "Speaking": "Pratar",

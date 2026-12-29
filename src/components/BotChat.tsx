@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import { SendHorizontal, X } from "@/components/icons";
 import { useLang } from "@/components/i18n/LangProvider";
 import { plain } from "@/lib/plain";
-import { splitChoices } from "@/lib/chat-choices";
+import { splitChoices, startsGrowthCheck } from "@/lib/chat-choices";
+import { openGrowthCheck } from "@/lib/growth-check";
 import type { BotLook } from "@/data/page-bots";
 
 const LEAVE_MS = 220;
@@ -231,7 +232,7 @@ export default function BotChat({ bot, onClose: done, first, from, avatar }: { b
           style={{ opacity: 0, transition: "opacity 420ms ease" }}
         />
       )}
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Chat with ${bot.name.startsWith("The ") ? "" : "the "}${bot.name}`} className={S.panel}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Chat with ${bot.name.endsWith(" Bot") && !bot.name.startsWith("The ") ? "the " : ""}${bot.name}`} className={S.panel}>
         <div ref={innerRef} className="flex min-h-0 flex-1 flex-col">
         <header className={S.header}>
           <span aria-hidden className={S.avatar}>
@@ -274,7 +275,18 @@ export default function BotChat({ bot, onClose: done, first, from, avatar }: { b
           {(msgs.length === 1 || next.length > 0) && (
             <div className="flex flex-wrap gap-2 pt-1">
               {(msgs.length === 1 ? bot.suggestions : next).map((s) => (
-                <button key={s} type="button" onClick={() => ask(s)} className={S.chip}>
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    // Start the Growth Check opens it right away, once the chat has closed (each locks the page scroll)
+                    if (startsGrowthCheck(s)) {
+                      onClose();
+                      setTimeout(openGrowthCheck, 450);
+                    } else ask(s);
+                  }}
+                  className={S.chip}
+                >
                   {s}
                 </button>
               ))}

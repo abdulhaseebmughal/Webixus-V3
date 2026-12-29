@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/components/i18n/LangProvider";
 import { openWalkthrough } from "@/lib/walkthrough";
-import { openVoice } from "@/lib/voice";
+import { openVoice, VOICE_READY, WEBI_LABEL } from "@/lib/voice";
 import ServiceToy from "@/components/ServiceToy";
 import type { CritterApi } from "@/components/ui/fuzzy-critter";
 
@@ -58,6 +58,15 @@ function MicIcon() {
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden>
       <rect x="6.4" y="1.6" width="5.2" height="9" rx="2.6" />
       <path d="M3.4 8.4a5.6 5.6 0 0 0 11.2 0M9 14v2.4" />
+    </svg>
+  );
+}
+
+/** A speech bubble: Chat with Webi, while the voice guide is off (src/lib/voice.ts) */
+function ChatIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 9.6c0-3.4 2.9-5.9 6.5-5.9s6.5 2.5 6.5 5.9-2.9 5.9-6.5 5.9c-.9 0-1.8-.15-2.6-.45L4 16.3l.95-3.1C4 12.2 3.5 11 3.5 9.6Z" />
     </svg>
   );
 }
@@ -306,17 +315,18 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
 
       {/* Right side: two quiet text controls and one clear button, so the header keeps its calm */}
       <div className="flex items-center justify-self-end gap-3 sm:gap-6">
-        {/* Talk to Webi: a live voice call with our AI voice guide (src/components/VoiceAgent.tsx). Shown only once it is set up */}
+        {/* Talk to Webi: a live voice call with our AI voice guide (src/components/VoiceAgent.tsx). While the voice is off
+            it says Chat with Webi and opens the text chat (src/components/WebiChat.tsx) */}
         <span className="voice-only">
           <button
             type="button"
             onClick={() => openVoice()}
-            aria-label="Talk to Webi"
-            title="Talk to Webi"
+            aria-label={WEBI_LABEL}
+            title={WEBI_LABEL}
             className="hidden items-center justify-center gap-2 text-[16px] tracking-[0.16px] transition-opacity duration-150 hover:opacity-60 lg:flex"
           >
-            <MicIcon />
-            <span className="hidden whitespace-nowrap xl:inline">Talk to Webi</span>
+            {VOICE_READY ? <MicIcon /> : <ChatIcon />}
+            <span className="hidden whitespace-nowrap xl:inline">{WEBI_LABEL}</span>
           </button>
         </span>
         {/* Auto Walkthrough: a short guided tour for visitors with little time */}
@@ -522,8 +532,8 @@ export default function Navbar({ active = "Home" }: { active?: string }) {
               }}
               className="mt-3 flex h-[46px] w-full items-center justify-center gap-2 rounded-[80px] border border-black/20 text-[16px] font-semibold tracking-[0.16px]"
             >
-              <MicIcon />
-              Talk to Webi our AI guide
+              {VOICE_READY ? <MicIcon /> : <ChatIcon />}
+              {VOICE_READY ? "Talk to Webi our AI guide" : "Chat with Webi our AI guide"}
             </button>
           </span>
         </nav>

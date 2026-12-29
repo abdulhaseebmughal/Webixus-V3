@@ -1,3 +1,7 @@
+/** A tap answer that starts the Free Growth Check: the chats open the Growth Check itself instead of sending it */
+export const startsGrowthCheck = (choice: string) =>
+  /^(yes\s+)?(start|open|take|begin|book|try|do)\b.*growth check/i.test(choice.trim()) || /^(ja\s+)?(starta|öppna|boka|gör|ta)\b.*tillväxtkoll/i.test(choice.trim());
+
 /**
  * The AI chats end most replies with a line of short answers the visitor can tap: "Choices: a / b / c"
  * (see src/lib/chat-guide.ts). This splits that line from the words shown in the bubble.

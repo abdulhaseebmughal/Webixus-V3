@@ -1611,7 +1611,8 @@ label {
 @keyframes wt-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .wt-fade { animation: wt-fade 0.3s ease both; }
 
-/* Talk to AI (src/components/VoiceAgent.tsx). Its buttons show only when layout.tsx marks <html data-voice> */
+/* Talk to AI (src/components/VoiceAgent.tsx). Its buttons show only when layout.tsx marks <html data-voice>:
+   "on" for the voice guide, "chat" while the voice is off and the same buttons open Chat with Webi (WebiChat.tsx) */
 .voice-only { display: none; }
 html[data-voice] .voice-only { display: contents; }
 .voice-in { animation: wt-in 0.28s ease both; }
@@ -1628,7 +1629,7 @@ html[data-voice] .voice-only { display: contents; }
 .robot-bob { animation: robot-bob 3.4s ease-in-out infinite; }
 @keyframes robot-bob { 50% { translate: 0 -10px; } }
 @media (prefers-reduced-motion: reduce) { .robot-bob { animation: none; } }
-/* The Talk to Webi launcher at the bottom right. It steps aside while the Auto Walkthrough or the phone menu is open */
+/* The Talk to Webi or Chat with Webi launcher at the bottom right. It steps aside while the Auto Walkthrough or the phone menu is open */
 html[data-walk] .webi-launch, html:has(#mobile-menu) .webi-launch { display: none; }
 .webi-dot::after { content: ""; position: absolute; inset: -5px; border-radius: 9999px; border: 2px solid #bcea3e; opacity: 0; animation: webi-pulse 2.8s ease-out infinite; }
 @keyframes webi-pulse { 0% { transform: scale(0.85); opacity: 0.8; } 70%, 100% { transform: scale(1.3); opacity: 0; } }

@@ -4,7 +4,7 @@ import { SERVICE_PAGES } from "@/data/service-pages";
 import { COMPANY } from "@/data/critter-knowledge";
 import { plain } from "@/lib/plain";
 import { ROLES, type GrowthReport, type GrowthTurn } from "@/lib/growth-check";
-import { aiAttempts, aiRefusal, aiRequest } from "@/lib/ai-providers";
+import { aiAttempts, aiRefusal, aiRequest, aiRest, aiResting } from "@/lib/ai-providers";
 
 /**
  * The Free Growth Check conversation. One call is one turn: the visitor's answers so far come in, the next question
@@ -166,6 +166,7 @@ export async function POST(req: Request) {
   if (attempts.length) {
     const opening: Msg = { role: "user", content: `I am a ${role}. Start my growth check.` };
     for (const a of attempts) {
+      if (aiResting(a)) continue;
       const model = a.model;
       try {
         const res = await aiRequest(
@@ -185,7 +186,9 @@ export async function POST(req: Request) {
           30_000,
         );
         if (!res.ok) {
-          console.error("[growth-check]", a.provider, model, await aiRefusal(res));
+          const why = await aiRefusal(res);
+          console.error("[growth-check]", a.provider, model, why);
+          aiRest(a, res.status, why);
           continue;
         }
         const data = await res.json();

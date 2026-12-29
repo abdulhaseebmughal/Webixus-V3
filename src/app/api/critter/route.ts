@@ -7,7 +7,8 @@ import { SERVICE_PAGES, getServicePage, type ServicePageData } from "@/data/serv
 import { cardFocus, serviceFacts, type CardPart } from "@/lib/service-page-facts";
 import { APPROACH, BEGINNING, CHALLENGE, JEANETTE_FACTS, JEANETTE_QUOTE, JEANETTE_REVIEW } from "@/data/stallyckan";
 import { SERVICE_ROUTES, STUDIO_GUIDE, talk, type Guide } from "@/lib/chat-guide";
-import { aiAttempts, aiRefusal, aiRequest, type AiAttempt } from "@/lib/ai-providers";
+import { aiAttempts, aiRefusal, aiRequest, aiRest, aiResting, type AiAttempt } from "@/lib/ai-providers";
+import { offlineReply, type OfflinePlace } from "@/lib/offline-guide";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -284,6 +285,14 @@ Rules for facts
 ${talk(cardGuide(page, part))}`;
 }
 
+/** Where the chat is, for the built-in guide that answers when no AI can (src/lib/offline-guide.ts) */
+function placeOf(sc: Scope): OfflinePlace {
+  if (sc.kind === "case" || sc.kind === "jeanette") return { story: true };
+  if (sc.kind === "service-card") return { service: sc.page.slug };
+  if (sc.kind === "page" && sc.bot.live?.includes("service-page")) return { service: sc.bot.service };
+  return {};
+}
+
 function systemPrompt(sc: Scope) {
   if (sc.kind === "service-card") return serviceCardPrompt(sc.page, sc.part);
   if (sc.kind === "case") return casePrompt(sc.c, sc.slug);
@@ -293,9 +302,6 @@ function systemPrompt(sc: Scope) {
 }
 
 export async function POST(req: Request) {
-  const all = aiAttempts(FALLBACKS, "Webixus mascot");
-  if (!all.length) return Response.json({ error: "Chat is not configured." }, { status: 503 });
-
   const origin = req.headers.get("origin");
   if (origin) {
     try {
@@ -329,6 +335,16 @@ export async function POST(req: Request) {
   // The chat starts with the AI's greeting, which asks the first question, so the AI knows what the visitor answers.
   // Some models need the user to speak first: mark the moment the visitor opened the chat.
   if (messages[0].role === "assistant") messages.unshift({ role: "user", content: "[The visitor opened the chat]" });
+
+  const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+  // No AI can answer (none set up, no credits, every free one used up or busy): the built-in guide answers instead,
+  // one question at a time like the AI, so the chats never go silent
+  const offline = (why: string) => {
+    console.error("[critter] offline guide answered:", why);
+    return new Response(offlineReply(messages, placeOf(scope), body.lang), { headers });
+  };
+  const all = aiAttempts(FALLBACKS, "Webixus mascot");
+  if (!all.length) return offline("no AI key is set");
 
   // The visitor switched the site to Swedish: answer in Swedish unless they write in another language.
   const swedish =
@@ -372,12 +388,16 @@ export async function POST(req: Request) {
   const attempts = all.map((a) => ({ ...a, max: a.thinks ? 1000 : 280 }));
   let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
   let first = "";
-  // Free models are often busy for a moment (429): when every one of them was, wait a little and ask them once more
-  const free = attempts.filter((a) => !a.paid);
-  const rounds = [attempts, free];
-  for (let round = 0; round < rounds.length && !reader; round++) {
-    if (round > 0) await new Promise((ok) => setTimeout(ok, 1500));
-    for (const a of rounds[round]) {
+  // Free models are often busy for a moment (429): when every one of them was, wait a little and ask them once more.
+  // Models resting after a lasting no (src/lib/ai-providers.ts) are skipped.
+  for (let round = 0; round < 2 && !reader; round++) {
+    const list = round === 0 ? attempts : attempts.filter((a) => !a.paid && !aiResting(a));
+    if (round > 0) {
+      if (!list.length) break;
+      await new Promise((ok) => setTimeout(ok, 1500));
+    }
+    for (const a of list) {
+      if (aiResting(a)) continue;
       try {
         let res = await call(a, a.max);
         if (res.status === 402 && a.provider === "openrouter" && a.paid) {
@@ -385,12 +405,15 @@ export async function POST(req: Request) {
           const afford = Number(/afford (\d+)/.exec(await res.text())?.[1] ?? 0);
           if (afford < 80) {
             console.error("[critter]", a.provider, a.model, "needs OpenRouter credits: the balance covers", afford, "tokens");
+            aiRest(a, 402);
             continue;
           }
           res = await call(a, Math.min(a.max, afford - 10));
         }
         if (!res.ok || !res.body) {
-          console.error("[critter]", a.provider, a.model, await aiRefusal(res));
+          const why = await aiRefusal(res);
+          console.error("[critter]", a.provider, a.model, why);
+          aiRest(a, res.status, why);
           continue;
         }
         const r = res.body.getReader();
@@ -420,7 +443,7 @@ export async function POST(req: Request) {
       }
     }
   }
-  if (!reader) return Response.json({ error: "The mascot is napping. Try again shortly." }, { status: 502 });
+  if (!reader) return offline("no AI could answer");
 
   const live = reader;
   const stream = new ReadableStream<Uint8Array>({
@@ -439,5 +462,5 @@ export async function POST(req: Request) {
       void live.cancel();
     },
   });
-  return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  return new Response(stream, { headers });
 }

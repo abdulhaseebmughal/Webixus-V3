@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLang } from "@/components/i18n/LangProvider";
 import { plain } from "@/lib/plain";
-import { splitChoices } from "@/lib/chat-choices";
+import { splitChoices, startsGrowthCheck } from "@/lib/chat-choices";
+import { openGrowthCheck } from "@/lib/growth-check";
 import FuzzyCritter, { type CritterApi, type CritterEyes, type CritterShape } from "@/components/ui/fuzzy-critter";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -185,7 +186,13 @@ export default function CritterChat({
                 <button
                   key={s}
                   type="button"
-                  onClick={() => void ask(s)}
+                  onClick={() => {
+                    // Start the Growth Check opens it right away, once the chat has closed (each locks the page scroll)
+                    if (startsGrowthCheck(s)) {
+                      onClose();
+                      setTimeout(openGrowthCheck, 450);
+                    } else void ask(s);
+                  }}
                   className="rounded-full border border-black/15 bg-white/60 px-3.5 py-1.5 text-[13.5px] text-black outline-none transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-black/60"
                 >
                   {s}

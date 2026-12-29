@@ -353,7 +353,20 @@ export const SITE_BOT: PageBot = {
   live: ["faq"],
 };
 
-export const botFor = (id: string) => PAGE_BOTS.find((b) => b.id === id) ?? SITE_BOT;
+/** Webi: Chat with Webi at the bottom right of every page (src/components/WebiChat.tsx). Knows the whole site */
+export const WEBI_BOT: PageBot = {
+  ...SITE_BOT,
+  id: "webi",
+  where: "Chat with Webi: the button at the bottom right of every page. Visitors open it from any page.",
+  name: "Webi",
+  greeting: "Hi I am Webi the Webixus guide. I help you find what fits you on this site in a few quick questions. What brings you here today?",
+  placeholder: "Ask Webi anything",
+  moods: ["Hi I am Webi", "Ask me anything"],
+  instructions:
+    "You are Webi the friendly AI guide of Webixus. You know the whole site. Your job is to answer fast and send people to the right page by its path.",
+};
+
+export const botFor = (id: string) => PAGE_BOTS.find((b) => b.id === id) ?? (id === WEBI_BOT.id ? WEBI_BOT : SITE_BOT);
 
 /** What the robot on the page needs: no prompts, so nothing private reaches the browser */
 export type BotLook = Pick<PageBot, "id" | "name" | "greeting" | "placeholder" | "moods" | "suggestions" | "more">;

@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Mic, Pause, Play, Volume2, VolumeX, X } from "@/components/icons";
+import { ArrowLeft, ArrowRight, MessageCircle, Mic, Pause, Play, Volume2, VolumeX, X } from "@/components/icons";
 import { useLang } from "@/components/i18n/LangProvider";
 import { ASK, buildPlan, GOAL_PAGE, NEXT, pageOf, QUIZ, ROLE_LINE, siteIntro, spoken, stopById, stopSeconds, STRATEGY, tourFor, type Goal, type TourStop } from "@/data/tour";
 import { openGrowthCheck } from "@/lib/growth-check";
-import { openVoice, VOICE_EVENT } from "@/lib/voice";
+import { openVoice, VOICE_EVENT, VOICE_READY } from "@/lib/voice";
 import { WALK_EVENT } from "@/lib/walkthrough";
+
+/** The Webi buttons show a microphone while the voice guide is on and a speech bubble while it is off */
+const WebiIcon = VOICE_READY ? Mic : MessageCircle;
 
 /**
  * The Auto Walkthrough. For visitors with little time: it shows them around, section by section,
@@ -446,12 +449,13 @@ export default function Walkthrough() {
   const primary = "inline-flex h-11 items-center gap-2 rounded-full bg-[#0a0a0a] px-6 text-[15px] text-white transition-opacity duration-150 hover:opacity-80";
   const secondary = "inline-flex h-11 items-center rounded-full border border-black/20 px-5 text-[15px] transition-colors duration-150 hover:border-black";
   const quiet = "inline-flex h-11 items-center px-2 text-[15px] text-black/70 transition-colors duration-150 hover:text-black";
-  // Switch to talking: Webi picks up from here. Shown only when voice is set up (globals.css .voice-only)
+  // Switch to talking: Webi picks up from here. Shown only when voice is set up (globals.css .voice-only).
+  // While the voice is off the same buttons open Chat with Webi (src/components/WebiChat.tsx)
   const talkInstead = (
     <span className="voice-only">
       <button type="button" onClick={() => openVoice({ entry: "tour_start" })} className="mt-5 flex items-center gap-2 text-[14px] text-black/70 transition-colors duration-150 hover:text-black">
-        <Mic className="size-4" strokeWidth={1.5} />
-        Rather say it out loud? Talk to Webi
+        <WebiIcon className="size-4" strokeWidth={1.5} />
+        {VOICE_READY ? "Rather say it out loud? Talk to Webi" : "Rather ask a question? Chat with Webi"}
       </button>
     </span>
   );
@@ -505,11 +509,11 @@ export default function Walkthrough() {
                 <span className="voice-only">
                   <button type="button" onClick={() => openVoice({ entry: "tour_start" })} className="flex w-full items-center justify-between gap-4 border-t border-black/10 py-4 text-left transition-opacity duration-150 hover:opacity-60">
                     <span>
-                      <span className="block text-[17px]">Talk it through with Webi</span>
-                      <span className="mt-0.5 block text-[14px] text-black/70">Just talk. Our AI guide shows you the parts that fit you.</span>
+                      <span className="block text-[17px]">{VOICE_READY ? "Talk it through with Webi" : "Chat it through with Webi"}</span>
+                      <span className="mt-0.5 block text-[14px] text-black/70">{VOICE_READY ? "Just talk. Our AI guide shows you the parts that fit you." : "Just ask. Our AI guide shows you the parts that fit you."}</span>
                     </span>
                     <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-lime">
-                      <Mic className="size-4" strokeWidth={1.6} />
+                      <WebiIcon className="size-4" strokeWidth={1.6} />
                     </span>
                   </button>
                 </span>
@@ -629,7 +633,7 @@ export default function Walkthrough() {
                 <div className="flex items-center gap-1.5">
                   <span className="voice-only">
                     <button type="button" onClick={() => openVoice({ entry: "tour_stop", topic: stop.id })} aria-label="Ask Webi" className="flex h-9 items-center gap-1.5 rounded-full bg-lime px-2.5 text-[14px] font-semibold transition-opacity duration-150 hover:opacity-80 sm:px-3.5">
-                      <Mic className="size-4" strokeWidth={1.6} />
+                      <WebiIcon className="size-4" strokeWidth={1.6} />
                       <span className="hidden sm:inline">Ask Webi</span>
                     </button>
                   </span>

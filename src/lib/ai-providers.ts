@@ -67,6 +67,16 @@ export function aiRequest(a: AiAttempt, body: Record<string, unknown>, timeoutMs
   });
 }
 
+// Models that said a lasting no (no credits, no access, the daily limit used up) rest for ten minutes, so visitors do
+// not wait on them on every question. Kept per server instance: a new deploy starts fresh.
+const resting = new Map<string, number>();
+const restKey = (a: AiAttempt) => `${a.provider}:${a.model}`;
+export const aiResting = (a: AiAttempt) => (resting.get(restKey(a)) ?? 0) > Date.now();
+/** After a refusal: rest the model when the no will last. A plain busy (429) does not count */
+export function aiRest(a: AiAttempt, status: number, reason = "") {
+  if (status === 401 || status === 402 || status === 403 || (status === 429 && /per.day|daily|quota|credits/i.test(reason))) resting.set(restKey(a), Date.now() + 10 * 60_000);
+}
+
 /** A short reason for the server log when a provider says no (never the key) */
 export async function aiRefusal(res: Response) {
   const text = await res.text().catch(() => "");

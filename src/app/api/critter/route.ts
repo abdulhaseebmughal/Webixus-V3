@@ -7,13 +7,14 @@ import { SERVICE_PAGES, getServicePage, type ServicePageData } from "@/data/serv
 import { cardFocus, serviceFacts, type CardPart } from "@/lib/service-page-facts";
 import { APPROACH, BEGINNING, CHALLENGE, JEANETTE_FACTS, JEANETTE_QUOTE, JEANETTE_REVIEW } from "@/data/stallyckan";
 import { SERVICE_ROUTES, STUDIO_GUIDE, talk, type Guide } from "@/lib/chat-guide";
+import { aiAttempts, aiRefusal, aiRequest, type AiAttempt } from "@/lib/ai-providers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
-// Used when the main model cannot be paid for or is busy, so the mascot keeps answering. Free models that answered
-// when tested (28 December 2026); they come and go on OpenRouter: OPENROUTER_FALLBACK_MODELS replaces this list.
+// Which AI answers: src/lib/ai-providers.ts (Grok, then Groq, then OpenRouter).
+// OpenRouter's free models, used when the others cannot answer. Free models that answered when tested
+// (28 December 2026); they come and go on OpenRouter: OPENROUTER_FALLBACK_MODELS replaces this list.
 const FALLBACKS = (
   process.env.OPENROUTER_FALLBACK_MODELS ||
   "nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free"
@@ -292,8 +293,8 @@ function systemPrompt(sc: Scope) {
 }
 
 export async function POST(req: Request) {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key) return Response.json({ error: "Chat is not configured." }, { status: 503 });
+  const all = aiAttempts(FALLBACKS, "Webixus mascot");
+  if (!all.length) return Response.json({ error: "Chat is not configured." }, { status: 503 });
 
   const origin = req.headers.get("origin");
   if (origin) {
@@ -337,23 +338,11 @@ export async function POST(req: Request) {
 
   // The service toys answer from their facts and answer bank: a low temperature keeps them on those words
   const strict = scope.kind === "page" && !!scope.bot.live?.includes("service-page");
-  const call = (model: string, maxTokens: number) =>
-    fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "Webixus mascot" },
-      body: JSON.stringify({
-        model,
-        stream: true,
-        max_tokens: maxTokens,
-        temperature: strict ? 0.2 : 0.5,
-        // Reasoning models would spend the whole answer budget thinking; the mascot just needs to reply.
-        reasoning: { enabled: false },
-        messages: [{ role: "system", content: systemPrompt(scope) + swedish }, ...messages],
-      }),
-      signal: AbortSignal.timeout(45_000),
-    });
+  const system = systemPrompt(scope) + swedish;
+  const call = (a: AiAttempt, maxTokens: number) =>
+    aiRequest(a, { stream: true, max_tokens: maxTokens, temperature: strict ? 0.2 : 0.5, messages: [{ role: "system", content: system }, ...messages] }, 45_000);
 
-  // Pull the text out of OpenRouter's server-sent events; `bad` means the provider reported an error mid-stream.
+  // Pull the text out of the provider's server-sent events; `bad` means the provider reported an error mid-stream.
   const dec = new TextDecoder(), enc = new TextEncoder();
   let buf = "";
   const parse = (chunk: Uint8Array) => {
@@ -378,8 +367,9 @@ export async function POST(req: Request) {
 
   // Try the paid model first (within what the balance still covers), then each free model in turn.
   // A model counts only once it has produced its first words, so a provider that errors mid-stream is skipped.
-  // Room for a short reply plus its line of tap answers, also in Swedish, which takes more tokens
-  const attempts: { model: string; max: number; paid: boolean }[] = [{ model: MODEL, max: 260, paid: true }, ...FALLBACKS.map((m) => ({ model: m, max: 280, paid: false }))];
+  // Room for a short reply plus its line of tap answers, also in Swedish, which takes more tokens.
+  // Thinking models (Groq's gpt-oss) need room to think first.
+  const attempts = all.map((a) => ({ ...a, max: a.thinks ? 1000 : 280 }));
   let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
   let first = "";
   // Free models are often busy for a moment (429): when every one of them was, wait a little and ask them once more
@@ -389,18 +379,18 @@ export async function POST(req: Request) {
     if (round > 0) await new Promise((ok) => setTimeout(ok, 1500));
     for (const a of rounds[round]) {
       try {
-        let res = await call(a.model, a.max);
-        if (res.status === 402 && a.paid) {
+        let res = await call(a, a.max);
+        if (res.status === 402 && a.provider === "openrouter" && a.paid) {
           // OpenRouter says how many tokens the balance can still cover: retry within that.
           const afford = Number(/afford (\d+)/.exec(await res.text())?.[1] ?? 0);
           if (afford < 80) {
-            console.error("[critter]", a.model, "needs OpenRouter credits: the balance covers", afford, "tokens");
+            console.error("[critter]", a.provider, a.model, "needs OpenRouter credits: the balance covers", afford, "tokens");
             continue;
           }
-          res = await call(a.model, Math.min(a.max, afford - 10));
+          res = await call(a, Math.min(a.max, afford - 10));
         }
         if (!res.ok || !res.body) {
-          console.error("[critter]", a.model, "status", res.status);
+          console.error("[critter]", a.provider, a.model, await aiRefusal(res));
           continue;
         }
         const r = res.body.getReader();
@@ -418,7 +408,7 @@ export async function POST(req: Request) {
           bad = p.bad;
         }
         if (!text.trim()) {
-          console.error("[critter]", a.model, "gave no answer");
+          console.error("[critter]", a.provider, a.model, "gave no answer");
           void r.cancel();
           continue;
         }
@@ -426,7 +416,7 @@ export async function POST(req: Request) {
         first = text;
         break;
       } catch (e) {
-        console.error("[critter]", a.model, "failed:", (e as Error).message);
+        console.error("[critter]", a.provider, a.model, "failed:", (e as Error).message);
       }
     }
   }

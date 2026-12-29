@@ -4,6 +4,7 @@ import { SERVICE_PAGES } from "@/data/service-pages";
 import { COMPANY } from "@/data/critter-knowledge";
 import { plain } from "@/lib/plain";
 import { ROLES, type GrowthReport, type GrowthTurn } from "@/lib/growth-check";
+import { aiAttempts, aiRefusal, aiRequest } from "@/lib/ai-providers";
 
 /**
  * The Free Growth Check conversation. One call is one turn: the visitor's answers so far come in, the next question
@@ -17,8 +18,8 @@ import { ROLES, type GrowthReport, type GrowthTurn } from "@/lib/growth-check";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
-// Free models that answered in clean JSON when tested (December 2026; ernie and nemotron ultra left in late December).
+// Which AI answers: src/lib/ai-providers.ts (Grok, then Groq, then OpenRouter).
+// OpenRouter's free models that answered in clean JSON when tested (December 2026; ernie and nemotron ultra left in late December).
 // Free models come and go on OpenRouter:
 // GROWTH_CHECK_FALLBACK_MODELS replaces this list without a code change.
 const FALLBACKS = (
@@ -161,19 +162,18 @@ export async function POST(req: Request) {
   const mustFinish = answers >= MAX_ANSWERS;
   const swedish = body.lang === "sv";
 
-  const key = process.env.OPENROUTER_API_KEY;
-  if (key) {
+  const attempts = aiAttempts(FALLBACKS, "Webixus growth check");
+  if (attempts.length) {
     const opening: Msg = { role: "user", content: `I am a ${role}. Start my growth check.` };
-    for (const model of [MODEL, ...FALLBACKS]) {
+    for (const a of attempts) {
+      const model = a.model;
       try {
-        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "Webixus growth check" },
-          body: JSON.stringify({
-            model,
-            max_tokens: mustFinish ? 1200 : 450,
+        const res = await aiRequest(
+          a,
+          {
+            // Thinking models (Groq's gpt-oss) need room to think before the JSON
+            max_tokens: (mustFinish ? 1200 : 450) + (a.thinks ? 800 : 0),
             temperature: 0.6,
-            reasoning: { enabled: false },
             // Earlier questions go back in the JSON shape, so the model keeps answering in it.
             messages: [
               { role: "system", content: systemPrompt(role, answers, swedish) },
@@ -181,11 +181,11 @@ export async function POST(req: Request) {
               ...messages.map((m) => (m.role === "assistant" ? { role: m.role, content: JSON.stringify({ stage: "vision", message: m.content, choices: [] }) } : m)),
               ...(mustFinish ? [{ role: "user", content: "That is all my answers. Now write my growth check as the finishing JSON with the report." }] : []),
             ],
-          }),
-          signal: AbortSignal.timeout(30_000),
-        });
+          },
+          30_000,
+        );
         if (!res.ok) {
-          console.error("[growth-check]", model, "status", res.status);
+          console.error("[growth-check]", a.provider, model, await aiRefusal(res));
           continue;
         }
         const data = await res.json();
@@ -198,9 +198,9 @@ export async function POST(req: Request) {
         if (!j && !mustFinish && q && q.length <= 300 && !raw.includes("{")) {
           return Response.json({ stage: answers < 2 ? "vision" : "friction", message: q, choices: [] } satisfies GrowthTurn);
         }
-        console.error("[growth-check]", model, "gave no usable answer:", raw.slice(0, 300));
+        console.error("[growth-check]", a.provider, model, "gave no usable answer:", raw.slice(0, 300));
       } catch (e) {
-        console.error("[growth-check]", model, "failed:", (e as Error).message);
+        console.error("[growth-check]", a.provider, model, "failed:", (e as Error).message);
       }
     }
   }

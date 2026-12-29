@@ -18,11 +18,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
-// Free models that answered in clean JSON when tested (December 2026). Free models come and go on OpenRouter:
+// Free models that answered in clean JSON when tested (December 2026; ernie and nemotron ultra left in late December).
+// Free models come and go on OpenRouter:
 // GROWTH_CHECK_FALLBACK_MODELS replaces this list without a code change.
 const FALLBACKS = (
   process.env.GROWTH_CHECK_FALLBACK_MODELS ||
-  "nvidia/nemotron-3.5-super-vl:free,baidu/ernie-5.5-flash-preview:free,nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free"
+  "nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free"
 )
   .split(",")
   .map((m) => m.trim())

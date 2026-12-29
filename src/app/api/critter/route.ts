@@ -11,8 +11,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
-// Used when the main model cannot be paid for or is busy, so the mascot keeps answering.
-const FALLBACKS = (process.env.OPENROUTER_FALLBACK_MODELS || "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free")
+// Used when the main model cannot be paid for or is busy, so the mascot keeps answering. Free models that answered
+// when tested (28 December 2026); they come and go on OpenRouter: OPENROUTER_FALLBACK_MODELS replaces this list.
+const FALLBACKS = (
+  process.env.OPENROUTER_FALLBACK_MODELS ||
+  "nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free"
+)
   .split(",")
   .map((m) => m.trim())
   .filter(Boolean);

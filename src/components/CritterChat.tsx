@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLang } from "@/components/i18n/LangProvider";
 import { plain } from "@/lib/plain";
+import { splitChoices } from "@/lib/chat-choices";
 import FuzzyCritter, { type CritterApi, type CritterEyes, type CritterShape } from "@/components/ui/fuzzy-critter";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -41,7 +42,10 @@ export default function CritterChat({
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const mascot = useRef<CritterApi | null>(null);
-  const suggestions = suggestionsProp ?? [`What is included in ${solution.title}?`, "Who is this for?", "How do we get started?", "How much does it cost?"];
+  const suggestions = useMemo(
+    () => suggestionsProp ?? [`What is included in ${solution.title}?`, "Who is this for?", "How do we get started?", "How much does it cost?"],
+    [suggestionsProp, solution.title],
+  );
 
   // Dialog basics: lock page scroll, focus the field, close on Escape, give focus back afterwards.
   useEffect(() => {
@@ -69,7 +73,9 @@ export default function CritterChat({
     async (text: string) => {
       const q = text.trim();
       if (!q || busy) return;
-      const history: Msg[] = [...msgs.filter((_, i) => i > 0), { role: "user", content: q }];
+      // The greeting goes along too with its tap answers: it asks the first question, so the AI knows what the visitor is
+      // answering and sees the Choices line it should keep giving (src/lib/chat-guide.ts)
+      const history: Msg[] = [...msgs.map((m, i) => (i === 0 && suggestions.length ? { ...m, content: `${m.content}\nChoices: ${suggestions.join(" / ")}` } : m)), { role: "user", content: q }];
       setMsgs((m) => [...m, { role: "user", content: q }, { role: "assistant", content: "" }]);
       setInput("");
       setBusy(true);
@@ -106,11 +112,13 @@ export default function CritterChat({
         setBusy(false);
       }
     },
-    [busy, msgs, solution.id, lang],
+    [busy, msgs, solution.id, lang, suggestions],
   );
 
   const last = msgs[msgs.length - 1];
-  const waiting = busy && last.role === "assistant" && !last.content;
+  const waiting = busy && last.role === "assistant" && !splitChoices(last.content, true).body;
+  // Under the latest answer: the short replies the AI offers to tap. Before the first question: the suggestions.
+  const chips = msgs.length === 1 ? suggestions : !busy && last.role === "assistant" ? splitChoices(last.content).choices : [];
 
   return createPortal(
     <div className="crit-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-black/35 p-3 sm:justify-end sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -153,26 +161,27 @@ export default function CritterChat({
         </header>
 
         <div ref={listRef} className="flex min-h-[220px] flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-5 py-2" aria-live="polite">
-          {msgs.map((m, i) =>
-            m.content || m.role === "user" ? (
+          {msgs.map((m, i) => {
+            const text = m.role === "assistant" ? plain(splitChoices(m.content, busy && i === msgs.length - 1).body) : m.content;
+            return text || m.role === "user" ? (
               <p
                 key={i}
                 className={`crit-msg max-w-[86%] whitespace-pre-wrap break-words rounded-[18px] px-4 py-2.5 text-[15px] leading-[22px] ${
                   m.role === "user" ? "self-end rounded-br-[6px] bg-black text-white" : "self-start rounded-bl-[6px] bg-white/90 text-[#262a25]"
                 }`}
               >
-                {m.role === "assistant" ? plain(m.content) : m.content}
+                {text}
               </p>
-            ) : null,
-          )}
+            ) : null;
+          })}
           {waiting && (
             <span className="crit-msg self-start rounded-[18px] rounded-bl-[6px] bg-white/90 px-4 py-2.5" aria-label="The mascot is thinking">
               <span className="crit-dots"><i /><i /><i /></span>
             </span>
           )}
-          {msgs.length === 1 && (
+          {chips.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-2">
-              {suggestions.map((s) => (
+              {chips.map((s) => (
                 <button
                   key={s}
                   type="button"

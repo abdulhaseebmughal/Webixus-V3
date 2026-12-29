@@ -84,8 +84,8 @@ export default function AboutMascot() {
           solution={{ id: "studio", title: "Webixus", label: "AI Studio" }}
           tint={TINT}
           look={look}
-          greeting="Hi I am the Webixus studio mascot. Need a quick answer or looking for something? Ask me and I will help you find it."
-          suggestions={["What does Webixus do?", "Which service is right for me?", "Show me your work", "How do we get started?"]}
+          greeting="Hi I am the Webixus guide. We help people who work for themselves get found online and booked by AI. Tell me a little about you and I will show you what fits. What kind of work do you do?"
+          suggestions={["I am a consultant", "I am a coach", "I run a small business", "Just looking around"]}
           onClose={() => setChat(false)}
         />
       )}

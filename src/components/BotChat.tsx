@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { SendHorizontal, X } from "@/components/icons";
 import { useLang } from "@/components/i18n/LangProvider";
 import { plain } from "@/lib/plain";
+import { splitChoices } from "@/lib/chat-choices";
 import type { BotLook } from "@/data/page-bots";
 
 const LEAVE_MS = 220;
@@ -122,7 +123,9 @@ export default function BotChat({ bot, onClose: done, first, from, avatar }: { b
     async (text: string) => {
       const q = text.trim();
       if (!q || busy) return;
-      const history: Msg[] = [...msgs.filter((_, i) => i > 0), { role: "user", content: q }];
+      // The greeting goes along too with its tap answers: it asks the first question, so the AI knows what the visitor is
+      // answering and sees the Choices line it should keep giving (src/lib/chat-guide.ts)
+      const history: Msg[] = [...msgs.map((m, i) => (i === 0 && bot.suggestions.length ? { ...m, content: `${m.content}\nChoices: ${bot.suggestions.join(" / ")}` } : m)), { role: "user", content: q }];
       setMsgs((m) => [...m, { role: "user", content: q }, { role: "assistant", content: "" }]);
       setInput("");
       setBusy(true);
@@ -156,7 +159,7 @@ export default function BotChat({ bot, onClose: done, first, from, avatar }: { b
         setBusy(false);
       }
     },
-    [busy, msgs, lang, bot.id],
+    [busy, msgs, lang, bot.id, bot.suggestions],
   );
 
   // Send the question typed before the chat opened, once. A timer so a quick remount (React dev mode) does not abort it
@@ -171,12 +174,16 @@ export default function BotChat({ bot, onClose: done, first, from, avatar }: { b
   }, [first, ask]);
 
   const last = msgs[msgs.length - 1];
-  const waiting = busy && last.role === "assistant" && !last.content;
-  // The next questions after an answer: the ones offered at the start and the bot's own list, not yet asked
+  const waiting = busy && last.role === "assistant" && !splitChoices(last.content, true).body;
+  // After an answer: the short replies the AI offers to tap. When it offers none, the questions from the bot's own
+  // list (more) not asked yet
   const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.content.trim().toLowerCase()));
-  const next =
-    bot.more?.length && msgs.length > 1 && !busy && last.role === "assistant" && last.content
-      ? [...bot.suggestions, ...bot.more].filter((q, i, all) => all.indexOf(q) === i && !asked.has(q.toLowerCase())).slice(0, 3)
+  const answered = msgs.length > 1 && !busy && last.role === "assistant" && !!last.content;
+  const offered = answered ? splitChoices(last.content).choices : [];
+  const next = offered.length
+    ? offered
+    : answered && bot.more?.length
+      ? bot.more.filter((q, i, all) => all.indexOf(q) === i && !asked.has(q.toLowerCase())).slice(0, 3)
       : [];
 
   // Sizes: the small robot popup, or the big chat that grew out of the ask box
@@ -260,7 +267,7 @@ export default function BotChat({ bot, onClose: done, first, from, avatar }: { b
           {msgs.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
               <p className={`${S.bubble} ${m.role === "user" ? "bg-[#bcea3e] text-black" : S.bot}`}>
-                {(m.role === "assistant" ? plain(m.content) : m.content) || (waiting && i === msgs.length - 1 ? "Thinking" : "")}
+                {(m.role === "assistant" ? plain(splitChoices(m.content, busy && i === msgs.length - 1).body) : m.content) || (waiting && i === msgs.length - 1 ? "Thinking" : "")}
               </p>
             </div>
           ))}

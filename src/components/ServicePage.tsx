@@ -40,8 +40,8 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       label: s.name,
       title: "What You Get",
       chat: {
-        greeting: `Hi I am the ${s.name} mascot. Ask me what you get and who it is for.`,
-        suggestions: ["What do I get", "Who is this for", "What problem does it solve"],
+        greeting: `Hi I can show you what you would get from ${s.name} in your own case. What kind of work do you do?`,
+        suggestions: ["I am a consultant", "I am a coach", "I run a small business", "Just show me the list"],
         thought: "Want to see what you get?",
       },
       description: s.getIntro ?? withStop(s.card.subline),
@@ -82,8 +82,8 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       label: s.name,
       title: "How It Works",
       chat: {
-        greeting: `Hi I am the ${s.name} mascot. Ask me how it works and what you need to do.`,
-        suggestions: ["How does it work", "What do I need to do", "How long does it take"],
+        greeting: `Hi I can walk you through how ${s.name} works and what it asks of you. Do you want the big picture first or the steps one by one?`,
+        suggestions: ["The big picture", "Step by step", "What do I need to do", "How long does it take"],
         thought: "Curious how it works?",
       },
       description: s.steps.length ? s.steps.map((st) => st.title).join(". ") + "." : (s.stepsNote ?? "[TO CONFIRM]"),
@@ -137,8 +137,8 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       label: s.name,
       title: "Case Studies",
       chat: {
-        greeting: `Hi I am the ${s.name} mascot. Ask me about case studies for this service.`,
-        suggestions: ["Do you have case studies", "Can I see real results", "How are case studies added"],
+        greeting: `Hi I can tell you honestly what proof there is for ${s.name} and which story is closest to you. What kind of work do you do?`,
+        suggestions: ["I am a consultant", "I am a coach", "I run a small business", "Show me the proof"],
         thought: "Want to see real work?",
       },
       description: "Real clients only. Shared with their permission.",
@@ -178,8 +178,8 @@ function serviceCards(s: ServicePageData): Omit<Solution, "tint">[] {
       label: s.name,
       title: "Price and How to Start",
       chat: {
-        greeting: `Hi I am the ${s.name} mascot. Ask me about price and how to start.`,
-        suggestions: ["How much does it cost", "How do I start", "What happens first"],
+        greeting: `Hi I can help you take the first step with ${s.name}. Are you ready to start or still checking if it fits?`,
+        suggestions: ["Ready to start", "Still checking", "How much does it cost", "What happens first"],
         thought: "Ready to start?",
       },
       description: withStop(s.start.join(". ")),

@@ -7,6 +7,7 @@ import { BOT_FACTS, MISSION, TEAM, VISION, WHO } from "@/data/about";
 import { SERVICE_PAGES, getServicePage } from "@/data/service-pages";
 import { serviceFacts } from "@/lib/service-page-facts";
 import { serviceQA } from "@/data/service-qa";
+import { SERVICE_ROUTES, STUDIO_GUIDE, talk } from "@/lib/chat-guide";
 
 /**
  * A robot at the top of a page (see src/data/page-bots.ts). Its prompt: its own instructions and facts, the page
@@ -71,10 +72,10 @@ ${bank.map((x) => `Q: ${x.q.join(" | ")}\nA: ${x.a}`).join("\n")}`,
   const facts = offerPage ? SITE_FACTS.filter((f) => !/\$|\d+\+|4\.9|Timelines|countries|AI Growth System/i.test(f)) : SITE_FACTS;
   parts.push(`Webixus in short\n${list(facts)}`);
   parts.push(`Every page on the site\n${SITE_MAP.map((p) => `- ${p.name} at ${p.path}: ${p.what}`).join("\n")}`);
-  parts.push(`How to answer
-- Talk like a warm and curious little ${servicePage ? "fluffy toy" : "robot"}: friendly and clear and brief, at most 70 words, short sentences. Plain text only. Do not use markdown or lists or emojis. Avoid commas and dashes and quotation marks and exclamation marks in your replies.
-- Reply in the language the visitor writes in including Swedish and Roman Urdu or Hinglish.
-- Answer the actual question first using only the facts above. When it helps say where on this page to look.
+  // The AIs that know all of Webixus also know which service fits which problem
+  if (!servicePage) parts.push(SERVICE_ROUTES);
+  parts.push(`Rules for facts
+- Answer questions using only the facts above. When it helps say where on this page to look.
 - If the question is about another page answer it briefly from the facts above and give that page link like /services/ai-visibility.
 - Never invent prices or timelines or clients or results or guarantees or personal details. If you do not know say so and invite them to the free growth check or the Contact page at /contact or to email haseeb@webixus.com.
 - If asked about anything unrelated to Webixus politely steer back.
@@ -84,10 +85,10 @@ ${bank.map((x) => `Q: ${x.q.join(" | ")}\nA: ${x.a}`).join("\n")}`,
 - You are trained on ${servicePage.name} only. Check every answer against the facts and the answer bank above before you give it.
 - When a question is not covered there say honestly that you do not know that yet and that the founder answers it on the first call. Then offer the Free Growth Check. Never guess and never fill a gap with what services like this usually do.
 - Never name a client or a result unless it is written above. Never say which client a service is being built for.
-- Never say a number for a price or a result or how long the work takes unless it is written above. Never compare Webixus with other companies.
-- When it helps end with one short question they may want to ask next. For example: Want to know how to start?`
+- Never say a number for a price or a result or how long the work takes unless it is written above. Never compare Webixus with other companies.`
       : ""
   }`);
+  parts.push(talk(bot.guide ?? STUDIO_GUIDE));
   return parts.join("\n\n");
 }
 

@@ -60,13 +60,13 @@ export default function CaseStory({ slug, name, role, short, tag, title, sub, ch
             ariaLabel={`Ask the guide about ${product ? "EMS" : short}`}
             greeting={
               product
-                ? "Hi I am the EMS guide. Ask me anything about the product and how it helps a team."
-                : `Hi I am the guide of ${short}. Ask me anything about ${short} and the website we built.`
+                ? "Hi I am the EMS guide. I can show you what EMS does and how it helps a team run its work. Do you manage a team today?"
+                : `Hi I am the guide to the story of ${short}. I can tell you what we built and how it could work for you. Are you curious about ${short} or thinking of something similar?`
             }
             suggestions={
               product
-                ? ["What is EMS?", "What can a team manage with it?", "Who built it?", "How do I try it?"]
-                : [`Who is ${short}?`, `What does ${short} do?`, "What did Webixus build?", "How did the project go?"]
+                ? ["Yes a small team", "Yes a bigger team", "Just curious", "What is EMS?"]
+                : [`Who is ${short}?`, "What did Webixus build?", "Something similar for me", "How did the project go?"]
             }
           />
         </article>
